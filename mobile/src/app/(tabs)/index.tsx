@@ -1,12 +1,18 @@
 
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet } from 'react-native';
+
+import { ThemedView } from '@/components/themed-view';
+import { ThemedText } from '@/components/themed-text';
 
 export default function HomeScreen() {
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Welcome to ParkEZ</Text>
-      <Text>Your Home screen will be built here.</Text>
-    </View>
+    <ThemedView style={styles.container}>
+      <ThemedText type="title">Welcome to ParkEZ</ThemedText>
+
+      <ThemedText type="default">
+        Your Home screen will be built here.
+      </ThemedText>
+    </ThemedView>
   );
 }
 
@@ -15,11 +21,6 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    marginBottom: 10,
+    padding: 24,
   },
 });

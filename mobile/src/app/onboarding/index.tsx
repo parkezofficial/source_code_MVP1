@@ -1,136 +1,105 @@
-
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { useFonts, Inter_700Bold } from '@expo-google-fonts/inter';
 import { FontAwesome, MaterialCommunityIcons } from '@expo/vector-icons';
 import {
-  Alert,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-const COLORS = {
-  background: '#FFFFFF',
-  black: '#080808',
-  text: '#202020',
-  muted: '#6B6B6B',
-  subtle: '#F3F3F3',
-};
+import { Fonts } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 
-export default function HomeScreen() {
+export default function WelcomeScreen() {
   const router = useRouter();
-  const [fontsLoaded] = useFonts({
-    Inter_700Bold,
-  });
+  const theme = useTheme();
 
-  const features: {
-    icon: React.ComponentProps<typeof MaterialCommunityIcons>['name'];
-    title: string;
-    description: string;
-  }[] = [
-      {
-        icon: 'shield-check-outline',
-        title: '100% Verified Community',
-        description: 'Residents & lot operators identity-checked',
-      },
-      {
-        icon: 'currency-inr',
-        title: 'Transparent Cash Pricing',
-        description: 'Zero hidden platform fees or online card surcharges',
-      },
-      {
-        icon: 'car-outline',
-        title: 'Guaranteed Driveway Bays',
-        description: 'Smart fit dimensions prevent tight squeeze parking',
-      },
-    ];
-
-  const handleGoogleSignIn = () => {
+  const handleContinue = () => {
     router.push('/onboarding/phone');
   };
 
-  if (!fontsLoaded) {
-    return null;
-  }
-
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <ScrollView
-        contentContainerStyle={styles.container}
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.brand}>
-          <View style={styles.brandIcon}>
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.background }]}>
+      <View style={styles.heroSection}>
+        <View style={styles.brandRow}>
+          <View style={[styles.brandIcon, { backgroundColor: theme.primary }]}>
             <Text style={styles.brandIconText}>P</Text>
           </View>
-          <Text style={styles.brandName}>ParkEZ</Text>
+          <Text style={[styles.brandName, { color: theme.text }]}>ParkEZ</Text>
         </View>
 
-        <View style={styles.headingSection}>
-          <Text style={styles.tagline}>
-            Effortless Cars & Bikes Parking in Your Neighborhood
-          </Text>
+        <View style={styles.illustrationStage}>
+          <View style={[styles.floatingPillTop, { backgroundColor: theme.surface }]}>
+            <MaterialCommunityIcons name="shield-check" size={20} color={theme.text} />
+            <Text style={[styles.floatingPillText, { color: theme.text }]}>Verified</Text>
+          </View>
+
+          <View style={[styles.floatingPillRight, { backgroundColor: theme.surface }]}>
+            <MaterialCommunityIcons name="currency-inr" size={18} color={theme.text} />
+            <Text style={[styles.floatingPillText, { color: theme.text }]}>Cash only</Text>
+          </View>
+
+          <View style={[styles.heroCircle, { backgroundColor: theme.background }]}>
+            <Image
+              source={require('../../../assets/images/img.png')}
+              style={styles.carImage}
+              contentFit="contain"
+            />
+          </View>
         </View>
+      </View>
 
-        <View style={styles.carSection}>
-          <Image
-            source={require('../../../assets/images/img.png')}
-            style={styles.carImage}
-            contentFit="contain"
-          />
-        </View>
+      <View style={[styles.bottomCard, { backgroundColor: theme.surface }]}>
+        <Text style={styles.headline}>
+          <Text style={{ color: theme.textSecondary }}>Best </Text>
+          <Text style={{ color: theme.text }}>for </Text>
+          <Text style={{ color: theme.textSecondary }}>your{'\n'}</Text>
+          <Text style={{ color: theme.text }}>daily parking</Text>
+        </Text>
 
-        <View style={styles.features}>
-          {features.map((feature) => (
-            <View key={feature.title} style={styles.featureRow}>
-              <View style={styles.featureIcon}>
-                <MaterialCommunityIcons
-                  name={feature.icon}
-                  size={24}
-                  color={COLORS.black}
-                />
-              </View>
+        <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
+          Find verified neighborhood driveways and lots with transparent cash pricing.
+        </Text>
 
-              <View style={styles.featureContent}>
-                <Text style={styles.featureTitle}>
-                  {feature.title}
-                </Text>
-                <Text style={styles.featureDescription}>
-                  {feature.description}
-                </Text>
-              </View>
-            </View>
-          ))}
-        </View>
-
-        <View style={styles.footer}>
+        <View style={styles.actionsRow}>
           <Pressable
+            accessibilityLabel="Continue with Google"
             style={({ pressed }) => [
-              styles.googleButton,
-              pressed && styles.buttonPressed,
+              styles.iconButton,
+              { backgroundColor: theme.buttonSecondary },
+              pressed && styles.pressed,
             ]}
-            onPress={handleGoogleSignIn}
+            onPress={handleContinue}
           >
-            <FontAwesome name="google" size={19} color="#4285F4" />
-            <Text style={styles.googleButtonText}>
-              Continue with Google
-            </Text>
+            <FontAwesome name="google" size={20} color="#4285F4" />
           </Pressable>
 
-          <Text style={styles.terms}>
-            By continuing, you agree to our{' '}
-            <Text style={styles.termsLink}>Terms</Text>
-            {' '}and{' '}
-            <Text style={styles.termsLink}>
-              Community Guidelines.
-            </Text>
-          </Text>
+          <Pressable
+            accessibilityLabel="Continue with Apple"
+            style={({ pressed }) => [
+              styles.iconButton,
+              { backgroundColor: theme.buttonSecondary },
+              pressed && styles.pressed,
+            ]}
+            onPress={handleContinue}
+          >
+            <FontAwesome name="apple" size={21} color={theme.text} />
+          </Pressable>
+
+          <Pressable
+            style={({ pressed }) => [
+              styles.primaryButton,
+              { backgroundColor: theme.primary },
+              pressed && styles.pressed,
+            ]}
+            onPress={handleContinue}
+          >
+            <Text style={styles.primaryButtonText}>Sign in</Text>
+          </Pressable>
         </View>
-      </ScrollView>
+      </View>
     </SafeAreaView>
   );
 }
@@ -138,130 +107,126 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: COLORS.background,
   },
-  container: {
-    flexGrow: 1,
-    paddingHorizontal: 24,
-    paddingTop: 16,
-    paddingBottom: 24,
+  heroSection: {
+    flex: 1,
+    paddingHorizontal: 20,
+    paddingTop: 12,
   },
-  brand: {
+  brandRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    marginBottom: 32,
   },
   brandIcon: {
-    width: 42,
-    height: 42,
-    borderRadius: 12,
-    backgroundColor: COLORS.black,
+    width: 36,
+    height: 36,
+    borderRadius: 11,
     alignItems: 'center',
     justifyContent: 'center',
   },
   brandIconText: {
-    color: '#FFFFFF',
-    fontSize: 25,
-    fontWeight: '800',
+    color: '#040404',
+    fontFamily: Fonts.heading,
+    fontSize: 20,
   },
   brandName: {
-    color: COLORS.black,
-    fontSize: 25,
-    fontWeight: '800',
-    letterSpacing: -1,
+    fontFamily: Fonts.heading,
+    fontSize: 21,
+    letterSpacing: -0.6,
   },
-  headingSection: {
-    marginBottom: 8,
-  },
-  tagline: {
-    fontFamily: 'Inter_700Bold',
-    color: COLORS.black,
-    fontSize: 34,
-    lineHeight: 40,
-    letterSpacing: -1,
-    textAlign: 'left',
-  },
-  carSection: {
-    width: '100%',
-    height: 200,
-    marginTop: 8,
-    marginBottom: 28,
-    justifyContent: 'center',
+  illustrationStage: {
+    flex: 1,
     alignItems: 'center',
-    backgroundColor: '#F5F5F5',
-    borderRadius: 20,
+    justifyContent: 'center',
+    position: 'relative',
+  },
+  heroCircle: {
+    width: 350,
+    height: 260,
+    borderRadius: 130,
+    alignItems: 'center',
+    justifyContent: 'center',
     overflow: 'hidden',
   },
   carImage: {
-    width: '110%',
-    height: '100%',
+    width: '108%',
+    height: '108%',
   },
-  features: {
-    gap: 22,
-  },
-  featureRow: {
+  floatingPillTop: {
+    position: 'absolute',
+    top: 25,
+    left: 12,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 15,
+    gap: 6,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 20,
+    zIndex: 2,
   },
-  featureIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: 14,
-    backgroundColor: COLORS.subtle,
+  floatingPillRight: {
+    position: 'absolute',
+    bottom: 28,
+    right: 8,
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
+    gap: 5,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: 20,
+    zIndex: 2,
   },
-  featureIconText: {
-    fontSize: 25,
-    fontWeight: '600',
-    color: COLORS.black,
+  floatingPillText: {
+    fontFamily: Fonts.bodySemiBold,
+    fontSize: 13,
   },
-  featureContent: {
-    flex: 1,
+  bottomCard: {
+    marginHorizontal: 14,
+    marginBottom: 12,
+    borderRadius: 32,
+    paddingHorizontal: 24,
+    paddingTop: 28,
+    paddingBottom: 24,
   },
-  featureTitle: {
-    fontSize: 16,
+  headline: {
+    fontFamily: Fonts.heading,
+    fontSize: 34,
+    lineHeight: 40,
+    letterSpacing: -0.8,
+  },
+  subtitle: {
+    fontFamily: Fonts.body,
+    fontSize: 15,
     lineHeight: 22,
-    fontWeight: '700',
-    color: COLORS.black,
+    marginTop: 12,
   },
-  featureDescription: {
-    marginTop: 3,
-    fontSize: 12,
-    lineHeight: 17,
-    color: COLORS.muted,
-  },
-  footer: {
-    marginTop: 32,
-  },
-  googleButton: {
-    minHeight: 58,
-    borderRadius: 12,
-    backgroundColor: COLORS.black,
+  actionsRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 10,
+    marginTop: 26,
+  },
+  iconButton: {
+    width: 54,
+    height: 54,
+    borderRadius: 14,
+    alignItems: 'center',
     justifyContent: 'center',
-    gap: 14,
   },
-  googleButtonText: {
+  primaryButton: {
+    flex: 1,
+    height: 54,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  primaryButtonText: {
+    color: '#040404',
+    fontFamily: Fonts.bodyBold,
     fontSize: 16,
-    fontWeight: '700',
-    color: '#FFFFFF',
   },
-  buttonPressed: {
-    opacity: 0.75,
-  },
-  terms: {
-    marginTop: 16,
-    textAlign: 'center',
-    fontSize: 11,
-    lineHeight: 17,
-    color: COLORS.muted,
-  },
-  termsLink: {
-    color: COLORS.black,
-    fontWeight: '700',
+  pressed: {
+    opacity: 0.78,
   },
 });

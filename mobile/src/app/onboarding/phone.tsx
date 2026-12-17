@@ -11,9 +11,12 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { useTheme } from '@/hooks/use-theme';
+
 export default function PhoneScreen() {
 
     const router = useRouter();
+    const theme = useTheme();
 
     const [phone, setPhone] = useState('');
 
@@ -29,26 +32,34 @@ export default function PhoneScreen() {
     };
 
     return (
-        <SafeAreaView style={styles.container}>
+        <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
             <View style={styles.content}>
-                <Text style={styles.step}>STEP 1 OF 4</Text>
+                <Text style={[styles.step, { color: theme.textSecondary }]}>STEP 1 OF 4</Text>
 
-                <Text style={styles.title}>What's your phone number?</Text>
+                <Text style={[styles.title, { color: theme.text }]}>What's your phone number?</Text>
 
-                <Text style={styles.description}>
+                <Text style={[styles.description, { color: theme.textSecondary }]}>
                     We'll use your number to verify your account and help keep ParkEZ
                     secure.
                 </Text>
 
-                <Text style={styles.label}>PHONE NUMBER</Text>
+                <Text style={[styles.label, { color: theme.textSecondary }]}>PHONE NUMBER</Text>
 
-                <View style={styles.inputContainer}>
-                    <Text style={styles.countryCode}>🇮🇳 +91</Text>
+                <View
+                    style={[
+                        styles.inputContainer,
+                        {
+                            borderColor: theme.backgroundElement,
+                            backgroundColor: theme.buttonSecondary,
+                        },
+                    ]}
+                >
+                    <Text style={[styles.countryCode, { color: theme.text }]}>🇮🇳 +91</Text>
 
                     <TextInput
-                        style={styles.input}
+                        style={[styles.input, { color: theme.text }]}
                         placeholder="Enter 10-digit number"
-                        placeholderTextColor="#999999"
+                        placeholderTextColor={theme.textSecondary}
                         keyboardType="number-pad"
                         maxLength={10}
                         value={phone}
@@ -59,15 +70,16 @@ export default function PhoneScreen() {
                 <Pressable
                     style={[
                         styles.button,
+                        { backgroundColor: theme.buttonDark },
                         !isValidPhone && styles.buttonDisabled,
                     ]}
                     disabled={!isValidPhone}
                     onPress={handleContinue}
                 >
-                    <Text style={styles.buttonText}>Continue</Text>
+                    <Text style={[styles.buttonText, { color: theme.background }]}>Continue</Text>
                 </Pressable>
 
-                <Text style={styles.privacy}>
+                <Text style={[styles.privacy, { color: theme.textSecondary }]}>
                     Your phone number will only be used for account verification.
                 </Text>
             </View>
@@ -78,7 +90,6 @@ export default function PhoneScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#FFFFFF',
     },
     content: {
         flex: 1,
@@ -89,26 +100,22 @@ const styles = StyleSheet.create({
         fontSize: 12,
         fontWeight: '700',
         letterSpacing: 1,
-        color: '#777777',
         marginBottom: 24,
     },
     title: {
         fontSize: 32,
         fontWeight: '800',
-        color: '#080808',
         lineHeight: 39,
     },
     description: {
         fontSize: 15,
         lineHeight: 23,
-        color: '#6B6B6B',
         marginTop: 14,
         marginBottom: 42,
     },
     label: {
         fontSize: 11,
         fontWeight: '700',
-        color: '#777777',
         letterSpacing: 1,
         marginBottom: 12,
     },
@@ -116,7 +123,6 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'center',
         borderWidth: 1,
-        borderColor: '#DADADA',
         borderRadius: 12,
         paddingHorizontal: 16,
         height: 60,
@@ -124,33 +130,28 @@ const styles = StyleSheet.create({
     countryCode: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#202020',
         marginRight: 14,
     },
     input: {
         flex: 1,
         fontSize: 16,
-        color: '#080808',
     },
     button: {
         height: 58,
-        backgroundColor: '#080808',
         borderRadius: 12,
         alignItems: 'center',
         justifyContent: 'center',
         marginTop: 28,
     },
     buttonDisabled: {
-        backgroundColor: '#AAAAAA',
+        opacity: 0.4,
     },
     buttonText: {
-        color: '#FFFFFF',
         fontSize: 16,
         fontWeight: '700',
     },
     privacy: {
         fontSize: 12,
-        color: '#888888',
         textAlign: 'center',
         marginTop: 20,
         lineHeight: 18,

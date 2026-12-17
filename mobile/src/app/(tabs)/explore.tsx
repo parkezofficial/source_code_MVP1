@@ -1,14 +1,19 @@
 
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet } from 'react-native';
+
+import { ThemedText } from '@/components/themed-text';
+import { ThemedView } from '@/components/themed-view';
 
 export default function ExploreScreen() {
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Explore Parking</Text>
-      <Text style={styles.subtitle}>
+    <ThemedView style={styles.container}>
+      <ThemedText type="subtitle" style={styles.title}>
+        Explore Parking
+      </ThemedText>
+      <ThemedText type="small" themeColor="textSecondary" style={styles.subtitle}>
         Find available parking spaces near you.
-      </Text>
-    </View>
+      </ThemedText>
+    </ThemedView>
   );
 }
 
@@ -17,18 +22,13 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
     padding: 24,
   },
   title: {
-    fontSize: 24,
-    fontWeight: 'bold',
     marginBottom: 10,
-    color: '#111111',
+    textAlign: 'center',
   },
   subtitle: {
-    fontSize: 15,
-    color: '#666666',
     textAlign: 'center',
   },
 });

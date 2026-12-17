@@ -11,8 +11,11 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { useTheme } from '@/hooks/use-theme';
+
 export default function OtpScreen() {
     const router = useRouter();
+    const theme = useTheme();
     const { phone } = useLocalSearchParams<{ phone: string }>();
 
     const [otp, setOtp] = useState('');
@@ -51,23 +54,23 @@ export default function OtpScreen() {
     const digits = Array.from({ length: 6 }, (_, index) => otp[index] || '');
 
     return (
-        <SafeAreaView style={styles.container}>
+        <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
             <View style={styles.content}>
                 <Pressable onPress={() => router.back()} style={styles.backButton}>
-                    <Text style={styles.backText}>← Back</Text>
+                    <Text style={[styles.backText, { color: theme.text }]}>← Back</Text>
                 </Pressable>
 
-                <Text style={styles.step}>STEP 2 OF 4</Text>
+                <Text style={[styles.step, { color: theme.textSecondary }]}>STEP 2 OF 4</Text>
 
-                <Text style={styles.title}>Verify your number</Text>
+                <Text style={[styles.title, { color: theme.text }]}>Verify your number</Text>
 
-                <Text style={styles.description}>
+                <Text style={[styles.description, { color: theme.textSecondary }]}>
                     Enter the 6-digit verification code sent to
                 </Text>
 
-                <Text style={styles.phone}>+91 {phone}</Text>
+                <Text style={[styles.phone, { color: theme.text }]}>+91 {phone}</Text>
 
-                <Text style={styles.label}>VERIFICATION CODE</Text>
+                <Text style={[styles.label, { color: theme.textSecondary }]}>VERIFICATION CODE</Text>
 
                 <View style={styles.otpContainer}>
                     {digits.map((digit, index) => (
@@ -75,10 +78,17 @@ export default function OtpScreen() {
                             key={index}
                             style={[
                                 styles.otpBox,
-                                otp.length === index && styles.activeOtpBox,
+                                {
+                                    borderColor: theme.backgroundElement,
+                                    backgroundColor: theme.buttonSecondary,
+                                },
+                                otp.length === index && {
+                                    borderColor: theme.text,
+                                    borderWidth: 2,
+                                },
                             ]}
                         >
-                            <Text style={styles.otpDigit}>{digit}</Text>
+                            <Text style={[styles.otpDigit, { color: theme.text }]}>{digit}</Text>
                         </View>
                     ))}
 
@@ -97,12 +107,12 @@ export default function OtpScreen() {
 
                 <View style={styles.resendContainer}>
                     {countdown > 0 ? (
-                        <Text style={styles.resendText}>
+                        <Text style={[styles.resendText, { color: theme.textSecondary }]}>
                             Resend code in 00:{String(countdown).padStart(2, '0')}
                         </Text>
                     ) : (
                         <Pressable onPress={handleResend}>
-                            <Text style={styles.resendLink}>Resend OTP</Text>
+                            <Text style={[styles.resendLink, { color: theme.text }]}>Resend OTP</Text>
                         </Pressable>
                     )}
                 </View>
@@ -110,15 +120,16 @@ export default function OtpScreen() {
                 <Pressable
                     style={[
                         styles.button,
+                        { backgroundColor: theme.buttonDark },
                         otp.length !== 6 && styles.buttonDisabled,
                     ]}
                     disabled={otp.length !== 6}
                     onPress={handleVerify}
                 >
-                    <Text style={styles.buttonText}>Verify & Continue</Text>
+                    <Text style={[styles.buttonText, { color: theme.background }]}>Verify & Continue</Text>
                 </Pressable>
 
-                <Text style={styles.privacy}>
+                <Text style={[styles.privacy, { color: theme.textSecondary }]}>
                     Your number helps us keep the ParkEZ community secure.
                 </Text>
             </View>
@@ -129,7 +140,6 @@ export default function OtpScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#FFFFFF',
     },
     content: {
         flex: 1,
@@ -142,37 +152,31 @@ const styles = StyleSheet.create({
     backText: {
         fontSize: 15,
         fontWeight: '600',
-        color: '#202020',
     },
     step: {
         fontSize: 12,
         fontWeight: '700',
         letterSpacing: 1,
-        color: '#777777',
         marginBottom: 24,
     },
     title: {
         fontSize: 32,
         fontWeight: '800',
-        color: '#080808',
     },
     description: {
         fontSize: 15,
         lineHeight: 23,
-        color: '#6B6B6B',
         marginTop: 14,
     },
     phone: {
         fontSize: 17,
         fontWeight: '700',
-        color: '#080808',
         marginTop: 8,
         marginBottom: 42,
     },
     label: {
         fontSize: 11,
         fontWeight: '700',
-        color: '#777777',
         letterSpacing: 1,
         marginBottom: 14,
     },
@@ -185,19 +189,13 @@ const styles = StyleSheet.create({
         width: 43,
         height: 54,
         borderWidth: 1,
-        borderColor: '#DADADA',
         borderRadius: 10,
         alignItems: 'center',
         justifyContent: 'center',
     },
-    activeOtpBox: {
-        borderColor: '#080808',
-        borderWidth: 2,
-    },
     otpDigit: {
         fontSize: 23,
         fontWeight: '700',
-        color: '#080808',
     },
     hiddenInput: {
         position: 'absolute',
@@ -212,32 +210,27 @@ const styles = StyleSheet.create({
     },
     resendText: {
         fontSize: 13,
-        color: '#777777',
     },
     resendLink: {
         fontSize: 14,
         fontWeight: '700',
-        color: '#080808',
     },
     button: {
         height: 58,
-        backgroundColor: '#080808',
         borderRadius: 12,
         alignItems: 'center',
         justifyContent: 'center',
         marginTop: 30,
     },
     buttonDisabled: {
-        backgroundColor: '#AAAAAA',
+        opacity: 0.4,
     },
     buttonText: {
-        color: '#FFFFFF',
         fontSize: 16,
         fontWeight: '700',
     },
     privacy: {
         fontSize: 12,
-        color: '#888888',
         textAlign: 'center',
         marginTop: 20,
         lineHeight: 18,
