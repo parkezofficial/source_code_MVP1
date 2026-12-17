@@ -4,49 +4,46 @@
 
 import { Platform } from 'react-native';
 
+
 export const Colors = {
   light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
+    primary: '#AAF466',
+    text: '#040404',
+    background: '#ecececff',
+    backgroundElement: '#fcfffbff',
+    backgroundSelected: '#AAF466',
+    textSecondary: '#666666',
+    buttonSecondary: '#EFEFEF',
+    buttonDark: '#67bb3dff',
+    surface: '#FFFFFF',
   },
   dark: {
-    text: '#ffffff',
+    primary: '#AAF466',
+    text: '#FFFFFF',
     background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
+    backgroundElement: '#1C1C1C',
+    backgroundSelected: '#AAF466',
+    textSecondary: '#AAAAAA',
+    buttonSecondary: '#1C1C1C',
+    buttonDark: '#AAF466',
+    surface: '#141414',
   },
 } as const;
 
+
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
 
-export const Fonts = Platform.select({
-  ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
-    sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
-    serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
-    rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
-    mono: 'ui-monospace',
-  },
-  default: {
-    sans: 'normal',
-    serif: 'serif',
-    rounded: 'normal',
-    mono: 'monospace',
-  },
-  web: {
-    sans: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-    serif: "Georgia, 'Times New Roman', serif",
-    rounded: "'SF Pro Rounded', 'Hiragino Maru Gothic ProN', sans-serif",
-    mono: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
-  },
-});
+
+export const Fonts = {
+  heading: 'Manrope_700Bold',
+  headingMedium: 'Manrope_600SemiBold',
+  body: 'DMSans_400Regular',
+  bodyMedium: 'DMSans_500Medium',
+  bodySemiBold: 'DMSans_600SemiBold',
+  bodyBold: 'DMSans_700Bold',
+  mono: 'monospace',
+} as const;
+
 
 export const Spacing = {
   half: 2,
