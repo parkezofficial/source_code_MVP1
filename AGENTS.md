@@ -18,8 +18,13 @@ Read this file, [`docs/DECISIONS.md`](./docs/DECISIONS.md), and [`docs/MIGRATION
    - Commercial Lots have **no in-app chat** (`ROLE_TABS.commercial` excludes `chat-profile`).
 3. **Package Manager & Lockfile:**
    - `mobile/` uses `bun.lock`. If using `npm`, pass `--no-package-lock` so `package-lock.json` is not committed.
-4. **Update `docs/DECISIONS.md`:**
-   - Whenever you make a non-obvious architectural, schema, or UX decision, append a short entry to `docs/DECISIONS.md` with your name/author, what was decided, why, and what other agents must take care of.
+4. **Mandatory Sync Before Finishing Every Task (`docs/DECISIONS.md` & Shared Docs):**
+   - **Every time** you complete a task, feature, or PR, you **must** update [`docs/DECISIONS.md`](./docs/DECISIONS.md) (at the top) with:
+     - **Author / Teammate** name
+     - **Decision** (what was built, changed, or decided)
+     - **Why** (rationale / trade-offs)
+     - **Take Care Of** (gotchas, conventions, or files other agents must preserve)
+   - If your work changes project structure, module status, or setup commands, also update `AGENTS.md`, `docs/MIGRATION_PLAN.md`, and `README.md` so every teammate's agent stays in sync.
 
 ## 3. Verification Before Finishing Any Task
 Run inside `mobile/`:
@@ -28,4 +33,4 @@ npx tsc --noEmit
 npm test
 npx expo lint
 ```
-All checks must pass with 0 errors before committing or opening a PR.
+All checks must pass with 0 errors, and `docs/DECISIONS.md` (plus any affected shared docs) must be updated before committing or opening a PR.
