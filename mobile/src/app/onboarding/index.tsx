@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Fonts } from '@/constants/theme';
+import { Colors, Fonts } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 export default function WelcomeScreen() {
@@ -126,7 +126,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   brandIconText: {
-    color: '#040404',
+    color: Colors.light.text,
     fontFamily: Fonts.heading,
     fontSize: 20,
   },
@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   primaryButtonText: {
-    color: '#040404',
+    color: Colors.light.text,
     fontFamily: Fonts.bodyBold,
     fontSize: 16,
   },
