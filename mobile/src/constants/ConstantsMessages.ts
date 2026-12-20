@@ -1,10 +1,78 @@
-import type { ApiError } from '@/types/api';
+import { API_ERROR_CODES } from '@/constants/ConstantsDomain';
+import type { ApiError } from '@/types/TypesApi';
+
+export const CONST_WELCOME_MSG = 'Welcome to ParkEZ' as const;
 
 /**
  * Centralized user-facing & error messages dictionary.
  * All screens and services must import strings/formatters from here rather than hardcoding duplicates.
  */
 export const MESSAGES = {
+  onboarding: {
+    WELCOME_TITLE: CONST_WELCOME_MSG,
+    HOME_PLACEHOLDER: 'Your Home screen will be built here.',
+    PHONE_TITLE: "What's your phone number?",
+    PHONE_DESCRIPTION: "We'll use your number to verify your account and help keep ParkEZ secure.",
+    INVALID_OTP_TITLE: 'Invalid OTP',
+    INVALID_OTP_BODY: 'Please enter the correct OTP.',
+    OTP_RESENT_TITLE: 'OTP Resent',
+    OTP_RESENT_DEMO_BODY: 'Demo mode: no actual SMS was sent.',
+    ROLE_SCREEN_TITLE: 'How will you use ParkEZ?',
+    ROLE_SCREEN_SUBTITLE: 'You can switch or add roles anytime from Profile.',
+    TERMS_SCREEN_TITLE: 'Community Terms',
+    TERMS_SCREEN_SUBTITLE: 'Please review our core rules before using ParkEZ.',
+    SUBSCRIPTION_TITLE: 'Commercial Lot Plans',
+    SUBSCRIPTION_SUBTITLE: 'Choose a tier based on the total number of parking bays you operate.',
+    SUBSCRIPTION_PREVIEW_NOTICE:
+      'Your plan choice is saved for this local preview. No payment method or online checkout is collected here.',
+  },
+  vehicleFit: {
+    FITS_BIKE_BAY: 'Fits this bike bay',
+    LENGTH_EXCEEDED: (maxLengthM: number): string =>
+      `Vehicle length exceeds ${maxLengthM.toFixed(1)}m bay`,
+    WIDTH_EXCEEDED: (maxWidthM: number): string =>
+      `Vehicle width exceeds ${maxWidthM.toFixed(1)}m bay`,
+    HEIGHT_EXCEEDED: (maxHeightM: number): string =>
+      `Vehicle height exceeds ${maxHeightM.toFixed(1)}m clearance`,
+    FITS_VEHICLE: (vehicleName: string): string => `Fits ${vehicleName}`,
+  },
+  vehicles: {
+    LIST_TITLE: 'My Vehicles',
+    LIST_SUBTITLE: 'Select your active vehicle for Smart Fit checks',
+    FORM_TITLE: 'Add Vehicle',
+    FORM_SUBTITLE: 'Dimensions power Smart Vehicle Fit checks',
+    MISSING_DETAILS_TITLE: 'Missing details',
+    MISSING_DETAILS_BODY: 'Please enter vehicle name and plate number.',
+    FILTER_ALL: 'All',
+    FILTER_CARS: 'Cars',
+    FILTER_BIKES: 'Bikes',
+    TYPE_CAR_LABEL: 'Car',
+    TYPE_BIKE_LABEL: 'Bike',
+    TYPE_BIKE_OPTION: 'Bike / Scooter',
+    DEFAULT_CATEGORY_CAR: 'Sedan',
+    DEFAULT_CATEGORY_BIKE: 'Standard',
+    DEFAULT_COLOR: 'Silver',
+  },
+  explore: {
+    DRIVER_MODE_LABEL: 'Driver mode',
+    ALL_SPACES_LABEL: 'All spaces',
+    LOCKED_CASH_RATE_LABEL: 'Locked Cash Rate',
+    CASH_BOOKING_PREVIEW_TITLE: 'Cash Booking Preview',
+    CASH_BOOKING_PREVIEW_BODY: (rateText: string, spotName: string): string =>
+      `Locked rate: ${rateText}/hr at ${spotName}. Booking Summary & Live Session screens will be wired in the next step.`,
+    FIT_CLEARED: 'Smart Fit: Cleared',
+    FIT_TOO_TIGHT: 'Smart Fit: Too Tight',
+    HOME_DRIVEWAY_LABEL: 'Home Driveway',
+    COMMERCIAL_LOT_LABEL: 'Commercial Lot',
+    COVERED_BADGE: 'Covered',
+    DRIVEWAY_BADGE: 'Driveway',
+    LOT_BADGE: 'Lot',
+  },
+  bookings: {
+    MY_BOOKINGS_TITLE: 'My Bookings',
+    ACTIVE_OR_UPCOMING: (count: number): string => `${count} active or upcoming`,
+    PLACEHOLDER: 'Bookings list and active parking session shortcuts will live here.',
+  },
   notFound: {
     SPOT_NOT_FOUND: 'This parking spot could not be found or is no longer listed.',
     BOOKING_NOT_FOUND: 'We could not find that booking.',
@@ -65,40 +133,40 @@ export function resolveApiErrorMessage(error: Partial<ApiError> | null | undefin
     typeof error.details?.retryAfterSeconds === 'number' ? error.details.retryAfterSeconds : undefined;
 
   switch (error.code) {
-    case 'SPOT_NOT_FOUND':
+    case API_ERROR_CODES.SPOT_NOT_FOUND:
       return MESSAGES.notFound.SPOT_NOT_FOUND;
-    case 'BOOKING_NOT_FOUND':
+    case API_ERROR_CODES.BOOKING_NOT_FOUND:
       return MESSAGES.notFound.BOOKING_NOT_FOUND;
-    case 'CHAT_THREAD_NOT_FOUND':
+    case API_ERROR_CODES.CHAT_THREAD_NOT_FOUND:
       return MESSAGES.notFound.CHAT_THREAD_NOT_FOUND;
-    case 'VEHICLE_NOT_EXIST':
+    case API_ERROR_CODES.VEHICLE_NOT_EXIST:
       return MESSAGES.notExist.VEHICLE_NOT_EXIST;
-    case 'USER_NOT_EXIST':
+    case API_ERROR_CODES.USER_NOT_EXIST:
       return MESSAGES.notExist.USER_NOT_EXIST;
-    case 'OTP_EXPIRED':
+    case API_ERROR_CODES.OTP_EXPIRED:
       return MESSAGES.auth.OTP_EXPIRED;
-    case 'OTP_RATE_LIMITED':
+    case API_ERROR_CODES.OTP_RATE_LIMITED:
       return retryAfterSeconds !== undefined
         ? MESSAGES.auth.OTP_RESEND_WAIT(retryAfterSeconds)
         : MESSAGES.network.GENERIC_ERROR;
-    case 'SESSION_EXPIRED':
-    case 'UNAUTHORIZED':
+    case API_ERROR_CODES.SESSION_EXPIRED:
+    case API_ERROR_CODES.UNAUTHORIZED:
       return MESSAGES.auth.SESSION_EXPIRED;
-    case 'GOV_ID_REQUIRED':
+    case API_ERROR_CODES.GOV_ID_REQUIRED:
       return MESSAGES.auth.GOV_ID_REQUIRED;
-    case 'QUOTA_EXHAUSTED':
+    case API_ERROR_CODES.QUOTA_EXHAUSTED:
       return MESSAGES.booking.QUOTA_EXHAUSTED;
-    case 'SPOT_OCCUPIED':
+    case API_ERROR_CODES.SPOT_OCCUPIED:
       return MESSAGES.booking.SPOT_OCCUPIED;
-    case 'BOOKING_ALREADY_ACCEPTED':
+    case API_ERROR_CODES.BOOKING_ALREADY_ACCEPTED:
       return MESSAGES.booking.BOOKING_ALREADY_ACCEPTED;
-    case 'PIN_LOCKED_OUT':
+    case API_ERROR_CODES.PIN_LOCKED_OUT:
       return MESSAGES.booking.PIN_LOCKED_OUT(retryAfterSeconds);
-    case 'DISPUTE_WINDOW_CLOSED':
+    case API_ERROR_CODES.DISPUTE_WINDOW_CLOSED:
       return MESSAGES.booking.DISPUTE_WINDOW_CLOSED;
-    case 'NETWORK_OFFLINE':
+    case API_ERROR_CODES.NETWORK_OFFLINE:
       return MESSAGES.network.OFFLINE;
-    case 'REQUEST_TIMEOUT':
+    case API_ERROR_CODES.REQUEST_TIMEOUT:
       return MESSAGES.network.TIMEOUT;
     default:
       return error.message && error.message.trim().length > 0

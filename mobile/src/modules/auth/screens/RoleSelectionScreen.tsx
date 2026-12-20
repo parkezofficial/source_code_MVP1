@@ -7,13 +7,15 @@ import { Building2, CarFront, Check, Home } from 'lucide-react-native';
 import { AppButton } from '@/components/AppButton';
 import { Pill } from '@/components/Pill';
 import { ScreenHeader } from '@/components/ScreenHeader';
-import { ROLE_NAMES } from '@/constants/parkez';
-import { Fonts } from '@/constants/theme';
+import { DEFAULT_ROLE, ROLES } from '@/constants/ConstantsDomain';
+import { MESSAGES } from '@/constants/ConstantsMessages';
+import { ROLE_NAMES } from '@/constants/ConstantsAppConfig';
+import { Fonts } from '@/constants/ConstantsTheme';
 import { useTheme } from '@/hooks/use-theme';
-import { useParkezStore } from '@/store/useParkezStore';
-import type { Role } from '@/types/domain';
+import { useRoleStore } from '@/store/role.store';
+import type { Role } from '@/types/TypesDomain';
 
-type SelectableRole = Exclude<Role, 'admin'>;
+type SelectableRole = Exclude<Role, typeof ROLES.ADMIN>;
 
 const ROLE_OPTIONS: {
   role: SelectableRole;
@@ -23,23 +25,23 @@ const ROLE_OPTIONS: {
   icon: typeof CarFront;
 }[] = [
   {
-    role: 'driver',
-    title: 'Driver / Rider',
+    role: ROLES.DRIVER,
+    title: ROLE_NAMES[ROLES.DRIVER],
     description:
       'Find & reserve empty driveways, parking spaces, and commercial garage bays across the city.',
     note: 'Free to Join · Pay Cash at Spot',
     icon: CarFront,
   },
   {
-    role: 'homeowner',
-    title: 'Homeowner',
+    role: ROLES.HOMEOWNER,
+    title: ROLE_NAMES[ROLES.HOMEOWNER],
     description:
       'Turn your empty private driveway or carport into extra income when you are away. 100% direct cash.',
     note: '100% Free Listing · Zero Commission',
     icon: Home,
   },
   {
-    role: 'commercial',
+    role: ROLES.COMMERCIAL,
     title: 'Commercial Parking Lot Owner',
     description:
       'List commercial multi-bay facilities, monitor quotas, and accept instant parkers via QR.',
@@ -51,15 +53,15 @@ const ROLE_OPTIONS: {
 export function RoleSelectionScreen() {
   const router = useRouter();
   const theme = useTheme();
-  const currentRole = useParkezStore((s) => s.role);
-  const setRole = useParkezStore((s) => s.setRole);
+  const currentRole = useRoleStore((s) => s.activeRole);
+  const setRole = useRoleStore((s) => s.setRole);
   const [selectedRole, setSelectedRole] = useState<SelectableRole>(
-    currentRole === 'admin' ? 'driver' : currentRole,
+    currentRole === ROLES.ADMIN ? DEFAULT_ROLE : currentRole,
   );
 
   const handleContinue = () => {
     setRole(selectedRole);
-    if (selectedRole === 'commercial') {
+    if (selectedRole === ROLES.COMMERCIAL) {
       router.push('/onboarding/subscription' as Href);
       return;
     }
@@ -73,8 +75,8 @@ export function RoleSelectionScreen() {
         showsVerticalScrollIndicator={false}
       >
         <ScreenHeader
-          title="How will you use ParkEZ?"
-          subtitle="You can switch or add roles anytime from Profile."
+          title={MESSAGES.onboarding.ROLE_SCREEN_TITLE}
+          subtitle={MESSAGES.onboarding.ROLE_SCREEN_SUBTITLE}
           showBack
         />
 
@@ -113,7 +115,7 @@ export function RoleSelectionScreen() {
                 >
                   <Icon
                     size={22}
-                    color={isSelected ? '#040404' : theme.text}
+                    color={isSelected ? theme.onPrimary : theme.text}
                   />
                 </View>
 
@@ -146,7 +148,7 @@ export function RoleSelectionScreen() {
                   ]}
                 >
                   {isSelected ? (
-                    <Check size={14} color="#040404" strokeWidth={3} />
+                    <Check size={14} color={theme.onPrimary} strokeWidth={3} />
                   ) : null}
                 </View>
               </Pressable>

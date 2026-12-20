@@ -94,7 +94,7 @@ mobile/src/
 │   ├── profile/        # Self/Public Profile, Gov ID Verification, Role Switcher
 │   └── disputes/       # 24h Report Issue modal & evidence upload
 ├── components/         # Shared UI design-system primitives (AppButton, Card, Pill, etc.)
-├── constants/          # SINGLE Constants & Messages Library (index.ts, theme.ts, parkez.ts, messages.ts)
+├── constants/          # SINGLE Constants & Messages Library (ConstantsDomain.ts, ConstantsStorageKeys.ts, ConstantsApi.ts, ConstantsTheme.ts, ConstantsAppConfig.ts, ConstantsMessages.ts)
 ├── hooks/              # Reusable hooks (timers, app-state sync, location permissions)
 ├── middlewares/        # Request/response interceptors & app lifecycle sync
 ├── services/           # API client + domain services (mock-first, backend-ready)
@@ -121,7 +121,7 @@ src/modules/<feature>/
 | Layer / Tool | What It Does | Why We Use It (Scaling & Collaboration) | Where It Fits in ParkEZ |
 | :--- | :--- | :--- | :--- |
 | **`utils/`** (`parkez-model` logic) | Pure TypeScript functions for vehicle fit, cash pricing, overstay, and spot filtering. | Zero React/RN dependencies—100% unit-testable with Jest and reusable across any screen. | Used by `explore`, `booking`, `vehicles`, `homeowner`, and `commercial`. |
-| **`constants/`** (Constants & Messages Library) | Single centralized home for `theme.ts`, `parkez.ts` (roles, amenities, rules), and `messages.ts` (`notFound`, `notExist`, `validation`, `network`, `booking` strings). | Prevents developers from creating duplicate constants or hardcoding conflicting error/not-found strings across screens. | Imported directly (`@/constants/theme`, `@/constants/messages`, `@/constants/parkez`) to avoid barrel-file overhead. |
+| **`constants/`** (Constants & Messages Library) | Single centralized home for `ConstantsDomain.ts` (roles, vehicle/parking types, durations, statuses, error codes, filter defaults), `ConstantsStorageKeys.ts` (MMKV/SecureStore keys), `ConstantsApi.ts` (API base URL, timeouts, path segments), `ConstantsTheme.ts`, `ConstantsAppConfig.ts` (tabs, amenities, rules, onboarding terms), and `ConstantsMessages.ts` (`CONST_WELCOME_MSG`, `onboarding`, `explore`, `vehicles`, `vehicleFit`, `notFound`, `notExist`, `validation`, `network`, `booking` strings). | Prevents developers from creating duplicate constants or hardcoding raw role/type literals or conflicting error/not-found strings across screens, stores, and services. | Imported directly (`@/constants/ConstantsDomain`, `@/constants/ConstantsStorageKeys`, `@/constants/ConstantsApi`, `@/constants/ConstantsTheme`, `@/constants/ConstantsMessages`, `@/constants/ConstantsAppConfig`) to avoid barrel-file overhead. |
 | **`components/`** (UI Kit) | `AppButton`, `Card`, `Pill`, `SectionTitle`, `GlassContainer`, `ScreenHeader`, `NoticeBanner`. | Gives the whole team identical building blocks matching the web design system, preventing UI drift. | Composed by every screen in `modules/`. |
 | **`zustand`** (`store/`) | Lightweight client-side UI state split into small stores (`auth`, `role`, `exploreFilter`, `ui`). | Holds **client/UI state only** (never duplicates server data owned by TanStack Query), preventing stale state and merge conflicts. | Holds active role, selected vehicle ID, active filters, and UI notices. |
 | **`@tanstack/react-query`** | Manages all server state: async fetching, caching, loading/error states, and cache invalidation. | Standardizes how every developer fetches spots, bookings, and logs. Eliminates manual `isLoading`/`error` boilerplate. | Wraps all `services/` calls in `modules/*/hooks/`. |
@@ -168,21 +168,22 @@ To let every team member pick up a module and code with **minimum interdependenc
 * **Where it fits:** The bedrock layer imported by every other module.
 * **Files to create (in order):**
   1. **Common Types (`src/types/`):**
-     - `src/types/domain.ts` — `Role`, `VehicleType`, `ParkingType`, `TabId`, `Vehicle`, `Booking`, `BookingStatus`, `ParkingRecord`, `ChatMessage`, `RatingTarget`.
-     - `src/types/api.ts` — Split `PublicSpotDTO` (Explore/Details) from `HostSpaceDTO` & `CommercialLotDTO` (Owner/Lot config); define cursor-paginated `PaginatedResponse<T>` (`{ items, nextCursor }`) and standard `ApiError` (`{ code, message, requestId, details }`).
+     - `src/types/TypesDomain.ts` — `Role`, `VehicleType`, `ParkingType`, `TabId`, `Vehicle`, `Booking`, `BookingStatus`, `ParkingRecord`, `ChatMessage`, `RatingTarget`.
+     - `src/types/TypesApi.ts` — Split `PublicSpotDTO` (Explore/Details) from `HostSpaceDTO` & `CommercialLotDTO` (Owner/Lot config); define cursor-paginated `PaginatedResponse<T>` (`{ items, nextCursor }`) and standard `ApiError` (`{ code, message, requestId, details }`).
   2. **Constants & Messages Library (`src/constants/`):**
-     - `src/constants/theme.ts` — Convert `frontend/src/styles.css` `oklch` tokens (`cobalt`, `marine`, `alabaster`, `canvas`, `sage`, `terra`, `line`, `softBlue`, `mapGround`, `mapRoad`) to Hex/RGBA light & dark palettes, plus `tabular-nums` typography helpers and card radii (`20`).
-     - `src/constants/parkez.ts` — `ROLE_TABS`, `ROLE_NAMES`, `SETTLEMENT_METHODS`, `AMENITY_CHOICES`, `ISSUE_REASONS`, `ISSUE_WINDOW_SECONDS` *(never store `CHECK_IN_PIN` here; keep mock PINs strictly inside `services/mockData.ts`)*.
-     - `src/constants/messages.ts` — Centralized `MESSAGES` dictionary grouped by domain:
-       - `notFound` / `notExist`: user-facing empty/missing states (`SPOT_NOT_FOUND`, `BOOKING_NOT_FOUND`, `VEHICLE_NOT_EXIST`, `USER_NOT_EXIST`, `CHAT_THREAD_NOT_FOUND`, `ROUTE_NOT_FOUND`).
-       - `validation` / `auth` / `booking` / `network`: form validation errors, OTP/session expiry, `409 Conflict` / quota messages, offline & generic fallback errors.
+     - `src/constants/ConstantsDomain.ts` — All canonical domain string constants (`CONST_ROLE_*`, `ROLES`, `DEFAULT_ROLE`, `VEHICLE_TYPES`, `PARKING_TYPES`, `SPOT_AVAILABILITY`, `PRICING_DURATIONS`, `CONST_SETTLEMENT_CASH`, `BOOKING_STATUS`, `RECORD_STATES`, `CHAT_SENDERS`, `RATING_DIRECTIONS`, `NOTICE_TONES`, `FILTER_DEFAULTS`, `API_ERROR_CODES`, `HTTP_STATUS`, `HTTP_METHODS`, `API_HEADERS`) with zero runtime imports so `src/types/TypesDomain.ts` derives union types directly from them.
+     - `src/constants/ConstantsStorageKeys.ts` — `STORAGE_KEYS` (MMKV) and `SECURE_KEYS` (Expo SecureStore).
+     - `src/constants/ConstantsApi.ts` — `API_CONFIG` and `API_PATH_SEGMENTS` for API client & endpoints.
+     - `src/constants/ConstantsTheme.ts` — Convert `frontend/src/styles.css` `oklch` tokens (`cobalt`, `marine`, `alabaster`, `canvas`, `sage`, `terra`, `line`, `softBlue`, `mapGround`, `mapRoad`) to Hex/RGBA light & dark palettes, plus `tabular-nums` typography helpers and card radii (`20`).
+     - `src/constants/ConstantsAppConfig.ts` — `SWITCHABLE_ROLES`, `ROLE_TABS`, `ROLE_NAMES`, `SETTLEMENT_METHODS`, `AMENITY_CHOICES`, `AMENITY_KEYS`, `ISSUE_REASONS`, `ISSUE_WINDOW_SECONDS`, `ONBOARDING_TERMS`, `COMMERCIAL_PRO_PLAN` *(never store `CHECK_IN_PIN` here; keep mock PINs strictly inside `services/__mocks__/mockData.ts`)*.
+     - `src/constants/ConstantsMessages.ts` — Centralized `CONST_WELCOME_MSG` and `MESSAGES` dictionary (`onboarding`, `vehicleFit`, `vehicles`, `explore`, `bookings`, `notFound`, `notExist`, `validation`, `auth`, `booking`, `network`) plus `resolveApiErrorMessage()`.
   3. **Pure Business Logic (`src/utils/`):**
      - `src/utils/formatters.ts` — `formatMoney`, `formatClock`, `formatShortTime`, `formatDuration`.
      - `src/utils/vehicleFit.ts` — `checkVehicleFit()`.
      - `src/utils/pricing.ts` — `calculateCashTotal()` (for **pre-booking estimates & live UI previews only**; backend owns the final settlement ledger), `getSpotRate()`.
      - `src/utils/spotFilters.ts` — `filterSpots()`, `AMENITY_ALIASES`.
-     - `src/utils/__tests__/parkezModel.test.ts` — Port all tests from `frontend/src/lib/parkez-model.test.ts`.
-* **Done Check:** `npx tsc --noEmit` passes, `MESSAGES` is exported from `@/constants/messages`, and all Jest tests in `parkezModel.test.ts` pass.
+     - `src/utils/__tests__/domainLogic.test.ts` — Port all tests from `frontend/src/lib/parkez-model.test.ts`.
+* **Done Check:** `npx tsc --noEmit` passes, `MESSAGES` is exported from `@/constants/ConstantsMessages`, and all Jest tests in `domainLogic.test.ts` pass.
 
 ---
 
@@ -446,7 +447,7 @@ The `frontend/` app is an MVP prototype running on hardcoded local state. Taking
 To keep the codebase clean as multiple developers work in parallel, every PR must follow these rules:
 
 ### A. Common-First & No Unnecessary Files
-1. **One Common Place for Constants & Messages:** All shared constants, theme colors, and user/error messages (`notFound`, `notExist`, `validation`, `network`, etc.) live **only** in `src/constants/` (imported directly from `@/constants/theme`, `@/constants/parkez`, `@/constants/messages`). Never create a local `constants.ts` or `messages.ts` inside a feature module or hardcode repeated error/empty-state strings in screens.
+1. **One Common Place for Constants & Messages (Zero Hardcoded Literals):** All domain string constants (`ROLES`, `VEHICLE_TYPES`, `PARKING_TYPES`, `PRICING_DURATIONS`, `BOOKING_STATUS`, `FILTER_DEFAULTS`, `API_ERROR_CODES`), storage keys (`STORAGE_KEYS`, `SECURE_KEYS`), API config/segments (`API_CONFIG`, `API_PATH_SEGMENTS`), theme colors, and user/error messages live **only** in `src/constants/` (imported directly from `@/constants/ConstantsDomain`, `@/constants/ConstantsStorageKeys`, `@/constants/ConstantsApi`, `@/constants/ConstantsTheme`, `@/constants/ConstantsAppConfig`, `@/constants/ConstantsMessages`). Never create a local `constants.ts` or `messages.ts` inside a feature module, and never hardcode role/type/status literals or repeated UI/error strings in stores, utils, services, or screens.
 2. **Production Error Reporting (No `console.log` in Release):** Report unexpected errors via Sentry in `error.interceptor.ts` and `ErrorBoundary` (including `requestId`). Any temporary debug output must be gated behind `if (__DEV__)` and removed before merging; never log PII (tokens, Gov IDs, PINs).
 3. **No Micro-File or Barrel Bloat:** Do not split a 20-line helper or single-use component into extra files, and avoid deep `index.ts` barrels that hurt Metro tree-shaking.
 

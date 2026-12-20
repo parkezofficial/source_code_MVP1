@@ -4,24 +4,26 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Card } from '@/components/Card';
 import { Pill } from '@/components/Pill';
 import { ScreenHeader } from '@/components/ScreenHeader';
-import { Fonts } from '@/constants/theme';
+import { CONST_SETTLEMENT_CASH } from '@/constants/ConstantsDomain';
+import { MESSAGES } from '@/constants/ConstantsMessages';
+import { Fonts } from '@/constants/ConstantsTheme';
 import { useTheme } from '@/hooks/use-theme';
-import { useParkezStore } from '@/store/useParkezStore';
+import { useAppStore } from '@/store/app.store';
 
 export default function BookingsTabRoute() {
   const theme = useTheme();
-  const bookings = useParkezStore((s) => s.bookings);
+  const bookings = useAppStore((s) => s.bookings);
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
       <ScreenHeader
-        title="My Bookings"
-        subtitle={`${bookings.length} active or upcoming`}
+        title={MESSAGES.bookings.MY_BOOKINGS_TITLE}
+        subtitle={MESSAGES.bookings.ACTIVE_OR_UPCOMING(bookings.length)}
       />
       <Card style={styles.card}>
-        <Pill label="Cash at spot" tone="primary" />
+        <Pill label={CONST_SETTLEMENT_CASH} tone="primary" />
         <Text style={[styles.placeholder, { color: theme.textSecondary }]}>
-          Bookings list and active parking session shortcuts will live here.
+          {MESSAGES.bookings.PLACEHOLDER}
         </Text>
       </Card>
     </SafeAreaView>

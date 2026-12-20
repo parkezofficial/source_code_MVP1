@@ -1,0 +1,173 @@
+/**
+ * Single source of truth for all domain string/enum constants and filter defaults.
+ * Keep zero runtime imports here so `src/types/domain.ts` can derive types without circular imports.
+ */
+
+// Roles
+export const CONST_ROLE_DRIVER = 'driver' as const;
+export const CONST_ROLE_HOMEOWNER = 'homeowner' as const;
+export const CONST_ROLE_COMMERCIAL = 'commercial' as const;
+export const CONST_ROLE_ADMIN = 'admin' as const;
+
+export const ROLES = {
+  DRIVER: CONST_ROLE_DRIVER,
+  HOMEOWNER: CONST_ROLE_HOMEOWNER,
+  COMMERCIAL: CONST_ROLE_COMMERCIAL,
+  ADMIN: CONST_ROLE_ADMIN,
+} as const;
+
+export const DEFAULT_ROLE = ROLES.DRIVER;
+
+// Vehicle Types
+export const CONST_VEHICLE_CAR = 'car' as const;
+export const CONST_VEHICLE_BIKE = 'bike' as const;
+export const CONST_VEHICLE_ALL = 'all' as const;
+
+export const VEHICLE_TYPES = {
+  CAR: CONST_VEHICLE_CAR,
+  BIKE: CONST_VEHICLE_BIKE,
+} as const;
+
+// Parking Types & Availability
+export const CONST_PARKING_HOME = 'home' as const;
+export const CONST_PARKING_COMMERCIAL = 'commercial' as const;
+export const CONST_PARKING_ALL = 'all' as const;
+
+export const PARKING_TYPES = {
+  HOME: CONST_PARKING_HOME,
+  COMMERCIAL: CONST_PARKING_COMMERCIAL,
+  ALL: CONST_PARKING_ALL,
+} as const;
+
+export const CONST_AVAILABILITY_EMPTY = 'empty' as const;
+export const CONST_AVAILABILITY_OCCUPIED = 'occupied' as const;
+
+export const SPOT_AVAILABILITY = {
+  EMPTY: CONST_AVAILABILITY_EMPTY,
+  OCCUPIED: CONST_AVAILABILITY_OCCUPIED,
+} as const;
+
+export const SPOT_IMAGE_KEYS = {
+  HOME: CONST_PARKING_HOME,
+  COMMERCIAL: CONST_PARKING_COMMERCIAL,
+} as const;
+
+// Pricing & Settlement
+export const CONST_DURATION_HOUR = 'Hour' as const;
+export const CONST_DURATION_DAY = 'Day' as const;
+export const CONST_DURATION_MONTH = 'Month' as const;
+export const CONST_DURATION_YEAR = 'Year' as const;
+
+export const PRICING_DURATIONS = {
+  HOUR: CONST_DURATION_HOUR,
+  DAY: CONST_DURATION_DAY,
+  MONTH: CONST_DURATION_MONTH,
+  YEAR: CONST_DURATION_YEAR,
+} as const;
+
+export const CONST_SETTLEMENT_CASH = 'Cash at spot' as const;
+
+// Booking & Parking Records
+export const BOOKING_STATUS = {
+  PENDING: 'pending',
+  CONFIRMED: 'confirmed',
+  ACTIVE: 'active',
+  COMPLETED: 'completed',
+  CANCELLED: 'cancelled',
+  DECLINED: 'declined',
+  EXPIRED: 'expired',
+  NO_SHOW: 'no-show',
+} as const;
+
+export const RECORD_STATES = {
+  COMPLETED: 'completed',
+  PARKED: 'parked',
+  CANCELLED: 'cancelled',
+} as const;
+
+export const CHAT_SENDERS = {
+  HOST: 'host',
+  DRIVER: CONST_ROLE_DRIVER,
+} as const;
+
+export const RATING_DIRECTIONS = {
+  HOST: 'host',
+  DRIVER: CONST_ROLE_DRIVER,
+  LOT: 'lot',
+} as const;
+
+export const NOTICE_TONES = {
+  INFO: 'info',
+  SUCCESS: 'success',
+  WARNING: 'warning',
+  ERROR: 'error',
+} as const;
+
+// Explore Filter Defaults
+export const CONST_AREA_ALL = 'All areas' as const;
+export const CONST_DEFAULT_RADIUS_KM = 5;
+
+export const FILTER_DEFAULTS = {
+  VEHICLE_TYPE: VEHICLE_TYPES.CAR,
+  AREA_ALL: CONST_AREA_ALL,
+  PARKING_TYPE: PARKING_TYPES.ALL,
+  EMPTY_NOW: false,
+  RADIUS_KM: CONST_DEFAULT_RADIUS_KM,
+  DURATION: PRICING_DURATIONS.HOUR,
+  SEARCH_QUERY: '',
+} as const;
+
+// Machine-readable Backend API Error Codes
+export const API_ERROR_CODES = {
+  SPOT_NOT_FOUND: 'SPOT_NOT_FOUND',
+  BOOKING_NOT_FOUND: 'BOOKING_NOT_FOUND',
+  CHAT_THREAD_NOT_FOUND: 'CHAT_THREAD_NOT_FOUND',
+  VEHICLE_NOT_EXIST: 'VEHICLE_NOT_EXIST',
+  USER_NOT_EXIST: 'USER_NOT_EXIST',
+  OTP_EXPIRED: 'OTP_EXPIRED',
+  OTP_RATE_LIMITED: 'OTP_RATE_LIMITED',
+  SESSION_EXPIRED: 'SESSION_EXPIRED',
+  UNAUTHORIZED: 'UNAUTHORIZED',
+  GOV_ID_REQUIRED: 'GOV_ID_REQUIRED',
+  QUOTA_EXHAUSTED: 'QUOTA_EXHAUSTED',
+  SPOT_OCCUPIED: 'SPOT_OCCUPIED',
+  BOOKING_ALREADY_ACCEPTED: 'BOOKING_ALREADY_ACCEPTED',
+  PIN_LOCKED_OUT: 'PIN_LOCKED_OUT',
+  DISPUTE_WINDOW_CLOSED: 'DISPUTE_WINDOW_CLOSED',
+  NETWORK_OFFLINE: 'NETWORK_OFFLINE',
+  REQUEST_TIMEOUT: 'REQUEST_TIMEOUT',
+  UNKNOWN_ERROR: 'UNKNOWN_ERROR',
+} as const;
+
+export const HTTP_STATUS = {
+  OK: 200,
+  NO_CONTENT: 204,
+  BAD_REQUEST: 400,
+  UNAUTHORIZED: 401,
+  FORBIDDEN: 403,
+  NOT_FOUND: 404,
+  CONFLICT: 409,
+  TOO_MANY_REQUESTS: 429,
+  INTERNAL_SERVER_ERROR: 500,
+} as const;
+
+export const HTTP_METHODS = {
+  GET: 'GET',
+  POST: 'POST',
+  PUT: 'PUT',
+  PATCH: 'PATCH',
+  DELETE: 'DELETE',
+} as const;
+
+export const API_HEADERS = {
+  CONTENT_TYPE: 'Content-Type',
+  ACCEPT: 'Accept',
+  JSON_CONTENT_TYPE: 'application/json',
+  REQUEST_ID: 'X-Request-ID',
+  APP_VERSION: 'X-App-Version',
+  PLATFORM: 'X-Platform',
+  IDEMPOTENCY_KEY: 'Idempotency-Key',
+} as const;
+
+export const AUTH_HEADER_PREFIX = 'Bearer ' as const;
+export const UNKNOWN_REQUEST_ID = 'unknown' as const;

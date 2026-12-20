@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Tabs } from 'expo-router';
 import { Car, CalendarCheck, Compass, User } from 'lucide-react-native';
 
-import { Fonts } from '@/constants/theme';
+import { Colors, Fonts } from '@/constants/ConstantsTheme';
 import { useTheme } from '@/hooks/use-theme';
 
 type TabBarFn = Exclude<ComponentProps<typeof Tabs>['tabBar'], undefined>;
@@ -95,14 +95,14 @@ export function FloatingTabBar({ state, descriptors, navigation }: FloatingTabBa
             >
               <Icon
                 size={20}
-                color={isFocused ? '#040404' : theme.textSecondary}
+                color={isFocused ? theme.onPrimary : theme.textSecondary}
                 strokeWidth={isFocused ? 2.2 : 1.9}
               />
               <Text
                 numberOfLines={1}
                 style={[
                   styles.tabLabel,
-                  { color: isFocused ? '#040404' : theme.textSecondary },
+                  { color: isFocused ? theme.onPrimary : theme.textSecondary },
                 ]}
               >
                 {label}
@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     ...Platform.select({
       ios: {
-        shadowColor: '#000000',
+        shadowColor: Colors.light.shadow,
         shadowOpacity: 0.08,
         shadowRadius: 16,
         shadowOffset: { width: 0, height: 6 },

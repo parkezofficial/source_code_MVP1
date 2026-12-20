@@ -9,7 +9,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-import { Fonts } from '@/constants/theme';
+import { Fonts } from '@/constants/ConstantsTheme';
 import { useTheme } from '@/hooks/use-theme';
 
 export type AppButtonTone = 'primary' | 'dark' | 'secondary' | 'outline' | 'danger';
@@ -43,15 +43,15 @@ export function AppButton({
       borderWidth: 1,
       borderColor: theme.textSecondary,
     },
-    danger: { backgroundColor: '#DC2626' },
+    danger: { backgroundColor: theme.dangerText },
   };
 
   const textColors: Record<AppButtonTone, string> = {
-    primary: '#040404',
+    primary: theme.onPrimary,
     dark: theme.background,
     secondary: theme.text,
     outline: theme.text,
-    danger: '#FFFFFF',
+    danger: theme.onDark,
   };
 
   return (

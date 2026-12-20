@@ -16,27 +16,35 @@ import { AppButton } from '@/components/AppButton';
 import { Card } from '@/components/Card';
 import { Pill } from '@/components/Pill';
 import { ScreenHeader } from '@/components/ScreenHeader';
-import { Fonts } from '@/constants/theme';
+import {
+  PARKING_TYPES,
+  PRICING_DURATIONS,
+  SPOT_IMAGE_KEYS,
+  VEHICLE_TYPES,
+} from '@/constants/ConstantsDomain';
+import { MESSAGES } from '@/constants/ConstantsMessages';
+import { Fonts } from '@/constants/ConstantsTheme';
 import { useTheme } from '@/hooks/use-theme';
-import { useParkezStore } from '@/store/useParkezStore';
-import { formatMoney } from '@/utils/formatters';
+import { useAppStore } from '@/store/app.store';
+import { useRoleStore } from '@/store/role.store';
+import { formatMoney, telHref } from '@/utils/formatters';
 import { getSpotRate } from '@/utils/pricing';
 import { checkVehicleFit } from '@/utils/vehicleFit';
 
 const SPOT_IMAGES = {
-  home: require('../../../../assets/images/spots/greenwood-driveway.png'),
-  commercial: require('../../../../assets/images/spots/metro-commercial-deck.png'),
+  [SPOT_IMAGE_KEYS.HOME]: require('../../../../assets/images/spots/greenwood-driveway.png'),
+  [SPOT_IMAGE_KEYS.COMMERCIAL]: require('../../../../assets/images/spots/metro-commercial-deck.png'),
 } as const;
 
 export function SpotDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const theme = useTheme();
 
-  const spots = useParkezStore((s) => s.spots);
-  const vehicles = useParkezStore((s) => s.vehicles);
-  const selectedVehicleId = useParkezStore((s) => s.selectedVehicleId);
-  const savedSpotIds = useParkezStore((s) => s.savedSpotIds);
-  const toggleSavedSpot = useParkezStore((s) => s.toggleSavedSpot);
+  const spots = useAppStore((s) => s.spots);
+  const vehicles = useAppStore((s) => s.vehicles);
+  const selectedVehicleId = useRoleStore((s) => s.selectedVehicleId);
+  const savedSpotIds = useAppStore((s) => s.savedSpotIds);
+  const toggleSavedSpot = useAppStore((s) => s.toggleSavedSpot);
 
   const spot = spots.find((item) => item.id === id) ?? spots[0];
   const vehicle = vehicles.find((v) => v.id === selectedVehicleId) ?? vehicles[0];
@@ -48,7 +56,7 @@ export function SpotDetailsScreen() {
           <ScreenHeader title="Spot Details" showBack />
           <Card>
             <Text style={[styles.sectionTitle, { color: theme.text }]}>
-              Parking spot not found
+              {MESSAGES.notFound.SPOT_NOT_FOUND}
             </Text>
           </Card>
         </View>
@@ -58,18 +66,19 @@ export function SpotDetailsScreen() {
 
   const isSaved = savedSpotIds.includes(spot.id);
   const fit = vehicle ? checkVehicleFit(vehicle, spot) : null;
-  const hourly = getSpotRate(spot, vehicle?.type ?? 'car', 'Hour');
-  const daily = getSpotRate(spot, vehicle?.type ?? 'car', 'Day');
-  const monthly = getSpotRate(spot, vehicle?.type ?? 'car', 'Month');
+  const activeVehicleType = vehicle?.type ?? VEHICLE_TYPES.CAR;
+  const hourly = getSpotRate(spot, activeVehicleType, PRICING_DURATIONS.HOUR);
+  const daily = getSpotRate(spot, activeVehicleType, PRICING_DURATIONS.DAY);
+  const monthly = getSpotRate(spot, activeVehicleType, PRICING_DURATIONS.MONTH);
 
   const handleCall = () => {
-    Linking.openURL(`tel:${spot.phone.replace(/\s+/g, '')}`);
+    Linking.openURL(telHref(spot.phone));
   };
 
   const handleReserve = () => {
     Alert.alert(
-      'Cash Booking Preview',
-      `Locked rate: ${formatMoney(hourly)}/hr at ${spot.name}. Booking Summary & Live Session screens will be wired in the next step.`,
+      MESSAGES.explore.CASH_BOOKING_PREVIEW_TITLE,
+      MESSAGES.explore.CASH_BOOKING_PREVIEW_BODY(formatMoney(hourly), spot.name),
     );
   };
 
@@ -90,8 +99,8 @@ export function SpotDetailsScreen() {
               >
                 <Heart
                   size={20}
-                  color={isSaved ? '#EF4444' : theme.text}
-                  fill={isSaved ? '#EF4444' : 'transparent'}
+                  color={isSaved ? theme.danger : theme.text}
+                  fill={isSaved ? theme.danger : 'transparent'}
                 />
               </Pressable>
             }
@@ -106,11 +115,15 @@ export function SpotDetailsScreen() {
           <View style={styles.titleSection}>
             <View style={styles.pillRow}>
               <Pill
-                label={spot.type === 'home' ? 'Home Driveway' : 'Commercial Lot'}
+                label={
+                  spot.type === PARKING_TYPES.HOME
+                    ? MESSAGES.explore.HOME_DRIVEWAY_LABEL
+                    : MESSAGES.explore.COMMERCIAL_LOT_LABEL
+                }
                 tone="primary"
               />
               <View style={styles.ratingRow}>
-                <Star size={14} color="#F59E0B" fill="#F59E0B" />
+                <Star size={14} color={theme.star} fill={theme.star} />
                 <Text style={[styles.ratingText, { color: theme.text }]}>
                   {spot.rating.toFixed(2)} ({spot.reviews} reviews)
                 </Text>
@@ -134,29 +147,29 @@ export function SpotDetailsScreen() {
               style={[
                 styles.fitCard,
                 {
-                  backgroundColor: fit.fits ? '#ECFDF5' : '#FEF2F2',
-                  borderColor: fit.fits ? '#86EFAC' : '#FECACA',
+                  backgroundColor: fit.fits ? theme.successBg : theme.dangerBg,
+                  borderColor: fit.fits ? theme.successBorder : theme.dangerBorder,
                 },
               ]}
             >
               {fit.fits ? (
-                <CheckCircle2 size={20} color="#16A34A" />
+                <CheckCircle2 size={20} color={theme.success} />
               ) : (
-                <ShieldAlert size={20} color="#DC2626" />
+                <ShieldAlert size={20} color={theme.dangerText} />
               )}
               <View style={styles.fitContent}>
                 <Text
                   style={[
                     styles.fitTitle,
-                    { color: fit.fits ? '#166534' : '#991B1B' },
+                    { color: fit.fits ? theme.successDark : theme.dangerDark },
                   ]}
                 >
-                  {fit.fits ? 'Smart Fit: Cleared' : 'Smart Fit: Too Tight'}
+                  {fit.fits ? MESSAGES.explore.FIT_CLEARED : MESSAGES.explore.FIT_TOO_TIGHT}
                 </Text>
                 <Text
                   style={[
                     styles.fitReason,
-                    { color: fit.fits ? '#15803D' : '#B91C1C' },
+                    { color: fit.fits ? theme.successMuted : theme.dangerText },
                   ]}
                 >
                   {fit.reason} (Max {spot.maxLengthM}m × {spot.maxWidthM}m × {spot.maxHeightM}m)
@@ -172,7 +185,7 @@ export function SpotDetailsScreen() {
                   {spot.host}
                 </Text>
                 {spot.verified ? (
-                  <ShieldCheck size={16} color="#16A34A" />
+                  <ShieldCheck size={16} color={theme.success} />
                 ) : null}
               </View>
               <Text style={[styles.hostSub, { color: theme.textSecondary }]}>
@@ -191,7 +204,11 @@ export function SpotDetailsScreen() {
 
           <Card style={styles.sectionCard}>
             <Text style={[styles.sectionTitle, { color: theme.text }]}>
-              Cash Pricing ({vehicle?.type === 'bike' ? 'Bike' : 'Car'})
+              Cash Pricing (
+              {vehicle?.type === VEHICLE_TYPES.BIKE
+                ? MESSAGES.vehicles.TYPE_BIKE_LABEL
+                : MESSAGES.vehicles.TYPE_CAR_LABEL}
+              )
             </Text>
             <View style={styles.pricingRow}>
               <View style={[styles.priceBox, { backgroundColor: theme.buttonSecondary }]}>
@@ -241,7 +258,7 @@ export function SpotDetailsScreen() {
         >
           <View>
             <Text style={[styles.dockLabel, { color: theme.textSecondary }]}>
-              Locked Cash Rate
+              {MESSAGES.explore.LOCKED_CASH_RATE_LABEL}
             </Text>
             <Text style={[styles.dockPrice, { color: theme.text }]}>
               {formatMoney(hourly)}/hr

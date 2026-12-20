@@ -1,17 +1,19 @@
-import type { ParkingSpot, Vehicle, VehicleFit } from '@/types/domain';
+import { VEHICLE_TYPES } from '@/constants/ConstantsDomain';
+import { MESSAGES } from '@/constants/ConstantsMessages';
+import type { ParkingSpot, Vehicle, VehicleFit } from '@/types/TypesDomain';
 
 export function checkVehicleFit(vehicle: Vehicle, spot: ParkingSpot): VehicleFit {
-  if (vehicle.type === 'bike') {
-    return { fits: true, reason: 'Fits this bike bay' };
+  if (vehicle.type === VEHICLE_TYPES.BIKE) {
+    return { fits: true, reason: MESSAGES.vehicleFit.FITS_BIKE_BAY };
   }
   if (vehicle.lengthM > spot.maxLengthM) {
-    return { fits: false, reason: `Vehicle length exceeds ${spot.maxLengthM.toFixed(1)}m bay` };
+    return { fits: false, reason: MESSAGES.vehicleFit.LENGTH_EXCEEDED(spot.maxLengthM) };
   }
   if (vehicle.widthM > spot.maxWidthM) {
-    return { fits: false, reason: `Vehicle width exceeds ${spot.maxWidthM.toFixed(1)}m bay` };
+    return { fits: false, reason: MESSAGES.vehicleFit.WIDTH_EXCEEDED(spot.maxWidthM) };
   }
   if (vehicle.heightM > spot.maxHeightM) {
-    return { fits: false, reason: `Vehicle height exceeds ${spot.maxHeightM.toFixed(1)}m clearance` };
+    return { fits: false, reason: MESSAGES.vehicleFit.HEIGHT_EXCEEDED(spot.maxHeightM) };
   }
-  return { fits: true, reason: `Fits ${vehicle.name}` };
+  return { fits: true, reason: MESSAGES.vehicleFit.FITS_VEHICLE(vehicle.name) };
 }

@@ -1,4 +1,38 @@
-import type { ParkingType, VehicleType } from './domain';
+import type {
+  ParkingType,
+  Role,
+  SpotAvailability,
+  SpotImageKey,
+  VehicleType,
+  Vehicle
+} from './TypesDomain';
+
+export interface AuthUserDTO {
+  id: string;
+  name: string;
+  phone: string;
+  email?: string;
+  verified: boolean;
+  role: Role;
+  termsAccepted: boolean;
+}
+
+export interface SendOtpResponse {
+  otpRequestId: string;
+  resendAvailableAt: string;
+}
+
+export interface AuthSessionResponse {
+  user: AuthUserDTO;
+  accessToken: string;
+  refreshToken: string;
+}
+
+export interface SubscriptionResponse {
+  planId: string;
+  status: 'active' | 'pending' | 'cancelled';
+  renewsAt: string;
+}
 
 /**
  * Public-facing spot representation returned to drivers in Explore and Spot Details.
@@ -18,7 +52,7 @@ export interface PublicSpotDTO {
   hostName: string;
   hostPhone: string;
   verified: boolean;
-  availability: 'empty' | 'occupied';
+  availability: SpotAvailability;
   instantBook: boolean;
   carHourlyRate: number;
   bikeHourlyRate: number;
@@ -34,7 +68,7 @@ export interface PublicSpotDTO {
   carAvailableBays?: number;
   bikeAvailableBays?: number;
   imageUrl?: string;
-  imageKey: 'home' | 'commercial';
+  imageKey: SpotImageKey;
   amenities: readonly string[];
   rules: readonly string[];
 }
@@ -49,7 +83,7 @@ export interface HostSpaceDTO {
   address: string;
   latitude: number;
   longitude: number;
-  availability: 'empty' | 'occupied';
+  availability: SpotAvailability;
   supportedVehicleTypes: readonly VehicleType[];
   carHourlyRate: number;
   bikeHourlyRate: number;
@@ -116,3 +150,7 @@ export interface ApiError {
   requestId: string;
   details?: Record<string, unknown>;
 }
+
+export type CreateVehicleInput = Omit<Vehicle, 'id'>;
+
+export type UpdateVehicleInput = Partial<CreateVehicleInput>;
