@@ -1,5 +1,14 @@
-import { ROLE_TABS, SETTLEMENT_METHODS } from '@/constants/parkez';
-import type { ParkingSpot, Vehicle } from '@/types/domain';
+import {
+  CONST_SETTLEMENT_CASH,
+  FILTER_DEFAULTS,
+  PARKING_TYPES,
+  PRICING_DURATIONS,
+  SPOT_AVAILABILITY,
+  SPOT_IMAGE_KEYS,
+  VEHICLE_TYPES,
+} from '@/constants/ConstantsDomain';
+import { AMENITY_KEYS, ROLE_TABS, SETTLEMENT_METHODS } from '@/constants/ConstantsAppConfig';
+import type { ParkingSpot, Vehicle } from '@/types/TypesDomain';
 import { formatClock, formatDuration, formatMoney, formatShortTime, telHref } from '@/utils/formatters';
 import { calculateCashTotal, getSpotRate } from '@/utils/pricing';
 import { filterSpots } from '@/utils/spotFilters';
@@ -9,7 +18,7 @@ const SAMPLE_VEHICLES: readonly Vehicle[] = [
   {
     id: 'bmw-330i',
     name: 'BMW 330i',
-    type: 'car',
+    type: VEHICLE_TYPES.CAR,
     category: 'Sedan',
     plate: 'KA-01-MJ-4421',
     color: 'Mineral Grey',
@@ -21,7 +30,7 @@ const SAMPLE_VEHICLES: readonly Vehicle[] = [
   {
     id: 'tesla-model-y',
     name: 'Tesla Model Y',
-    type: 'car',
+    type: VEHICLE_TYPES.CAR,
     category: 'Compact SUV',
     plate: 'KA-05-NB-8812',
     color: 'Pearl White',
@@ -33,7 +42,7 @@ const SAMPLE_VEHICLES: readonly Vehicle[] = [
   {
     id: 'ducati-scrambler',
     name: 'Ducati Scrambler',
-    type: 'bike',
+    type: VEHICLE_TYPES.BIKE,
     category: 'Standard',
     plate: 'KA-03-EX-9009',
     color: 'Deep Black',
@@ -48,7 +57,7 @@ const SAMPLE_SPOTS: readonly ParkingSpot[] = [
   {
     id: 'greenwood-driveway',
     name: 'Greenwood Villa Covered Driveway',
-    type: 'home',
+    type: PARKING_TYPES.HOME,
     area: 'Koramangala 4th Block',
     address: 'Greenwood Villa, 4th Block',
     distanceKm: 0.35,
@@ -57,7 +66,7 @@ const SAMPLE_SPOTS: readonly ParkingSpot[] = [
     phone: '+91 98450 12345',
     host: 'Rajesh K.',
     verified: true,
-    availability: 'empty',
+    availability: SPOT_AVAILABILITY.EMPTY,
     carHourlyRate: 40,
     bikeHourlyRate: 20,
     carDailyRate: 250,
@@ -65,14 +74,19 @@ const SAMPLE_SPOTS: readonly ParkingSpot[] = [
     maxLengthM: 5.2,
     maxWidthM: 2.4,
     maxHeightM: 2.2,
-    imageKey: 'home',
-    amenities: ['Covered Roof', 'CCTV 24/7', 'EV Fast Charging', 'Gated Entry'],
+    imageKey: SPOT_IMAGE_KEYS.HOME,
+    amenities: [
+      AMENITY_KEYS.COVERED_ROOF,
+      AMENITY_KEYS.CCTV,
+      AMENITY_KEYS.EV_FAST_CHARGING,
+      'Gated Entry',
+    ],
     rules: ['Reverse parking required', 'Please close outer gate upon parking'],
   },
   {
     id: 'oakview-driveway',
     name: 'Oakview Private Driveway',
-    type: 'home',
+    type: PARKING_TYPES.HOME,
     area: 'HSR Layout',
     address: 'Sector 2, HSR Layout',
     distanceKm: 1.8,
@@ -81,7 +95,7 @@ const SAMPLE_SPOTS: readonly ParkingSpot[] = [
     phone: '+91 98450 21376',
     host: 'Ananya S.',
     verified: true,
-    availability: 'empty',
+    availability: SPOT_AVAILABILITY.EMPTY,
     carHourlyRate: 35,
     bikeHourlyRate: 18,
     carDailyRate: 220,
@@ -89,14 +103,14 @@ const SAMPLE_SPOTS: readonly ParkingSpot[] = [
     maxLengthM: 4.5,
     maxWidthM: 2,
     maxHeightM: 1.9,
-    imageKey: 'home',
-    amenities: ['Covered Roof', 'Lighting', 'CCTV'],
+    imageKey: SPOT_IMAGE_KEYS.HOME,
+    amenities: [AMENITY_KEYS.COVERED_ROOF, 'Lighting', 'CCTV'],
     rules: ['Park within marked bay', 'Keep the entry clear'],
   },
   {
     id: 'indiranagar-metro-deck',
     name: 'Indiranagar Metro Commercial Deck',
-    type: 'commercial',
+    type: PARKING_TYPES.COMMERCIAL,
     area: 'Indiranagar',
     address: '100ft Road, Metro Pillar #124',
     distanceKm: 0.6,
@@ -105,7 +119,7 @@ const SAMPLE_SPOTS: readonly ParkingSpot[] = [
     phone: '+91 80 2525 9900',
     host: 'Metro Deck Attendant',
     verified: true,
-    availability: 'empty',
+    availability: SPOT_AVAILABILITY.EMPTY,
     carHourlyRate: 30,
     bikeHourlyRate: 15,
     carDailyRate: 200,
@@ -117,14 +131,19 @@ const SAMPLE_SPOTS: readonly ParkingSpot[] = [
     carOccupiedBays: 7,
     bikeTotalBays: 15,
     bikeOccupiedBays: 12,
-    imageKey: 'commercial',
-    amenities: ['24/7 Security Guard', 'CCTV Surveillance', 'Covered Roof', 'Fast EV Charging'],
+    imageKey: SPOT_IMAGE_KEYS.COMMERCIAL,
+    amenities: [
+      '24/7 Security Guard',
+      'CCTV Surveillance',
+      AMENITY_KEYS.COVERED_ROOF,
+      'Fast EV Charging',
+    ],
     rules: ['Maximum height 2.4m', 'Follow marked bay and exit arrows'],
   },
   {
     id: 'mg-road-forum-lot',
     name: 'MG Road Forum Parking Hub',
-    type: 'commercial',
+    type: PARKING_TYPES.COMMERCIAL,
     area: 'MG Road',
     address: 'MG Road, near Trinity Metro',
     distanceKm: 2.4,
@@ -133,7 +152,7 @@ const SAMPLE_SPOTS: readonly ParkingSpot[] = [
     phone: '+91 80 2210 4455',
     host: 'Forum Lot Attendant',
     verified: true,
-    availability: 'empty',
+    availability: SPOT_AVAILABILITY.EMPTY,
     carHourlyRate: 40,
     bikeHourlyRate: 20,
     carDailyRate: 240,
@@ -145,8 +164,8 @@ const SAMPLE_SPOTS: readonly ParkingSpot[] = [
     carOccupiedBays: 14,
     bikeTotalBays: 28,
     bikeOccupiedBays: 18,
-    imageKey: 'commercial',
-    amenities: ['Guard', 'CCTV', '24/7 Access', 'Lighting'],
+    imageKey: SPOT_IMAGE_KEYS.COMMERCIAL,
+    amenities: ['Guard', 'CCTV', AMENITY_KEYS.ACCESS_24_7, 'Lighting'],
     rules: ['Keep the drive aisle clear', 'Follow attendant directions'],
   },
 ];
@@ -175,12 +194,12 @@ describe('ParkEZ product rules', () => {
   });
 
   it('offers cash at the spot only and totals the agreed two-hour rate without fees', () => {
-    expect(SETTLEMENT_METHODS).toEqual(['Cash at spot']);
+    expect(SETTLEMENT_METHODS).toEqual([CONST_SETTLEMENT_CASH]);
     expect(calculateCashTotal(40, 120)).toEqual({
       baseAmount: 80,
       overstayAmount: 0,
       totalAmount: 80,
-      method: 'Cash at spot',
+      method: CONST_SETTLEMENT_CASH,
     });
   });
 
@@ -200,9 +219,9 @@ describe('ParkEZ product rules', () => {
 
   it('keeps spots beyond the selected 2 km radius out of results', () => {
     const nearbySpots = filterSpots(SAMPLE_SPOTS, {
-      vehicleType: 'car',
-      area: 'All areas',
-      parkingType: 'all',
+      vehicleType: VEHICLE_TYPES.CAR,
+      area: FILTER_DEFAULTS.AREA_ALL,
+      parkingType: PARKING_TYPES.ALL,
       amenities: [],
       emptyNow: false,
       radiusKm: 2,
@@ -217,10 +236,10 @@ describe('ParkEZ product rules', () => {
 
   it('matches the same EV amenity across homeowner and commercial listing labels', () => {
     const evSpots = filterSpots(SAMPLE_SPOTS, {
-      vehicleType: 'car',
-      area: 'All areas',
-      parkingType: 'all',
-      amenities: ['EV Fast Charging'],
+      vehicleType: VEHICLE_TYPES.CAR,
+      area: FILTER_DEFAULTS.AREA_ALL,
+      parkingType: PARKING_TYPES.ALL,
+      amenities: [AMENITY_KEYS.EV_FAST_CHARGING],
       emptyNow: false,
     });
 
@@ -232,13 +251,13 @@ describe('ParkEZ product rules', () => {
 
   it('resolves explicit and derived spot rates for car and bike', () => {
     const spot = SAMPLE_SPOTS[0];
-    expect(getSpotRate(spot, 'car', 'Hour')).toBe(40);
-    expect(getSpotRate(spot, 'bike', 'Hour')).toBe(20);
-    expect(getSpotRate(spot, 'car', 'Day')).toBe(250);
-    expect(getSpotRate(spot, 'bike', 'Day')).toBe(100);
-    expect(getSpotRate(spot, 'car', 'Month')).toBe(4500);
-    expect(getSpotRate(spot, 'bike', 'Month')).toBe(1575);
-    expect(getSpotRate(spot, 'car', 'Year')).toBe(54000);
+    expect(getSpotRate(spot, VEHICLE_TYPES.CAR, PRICING_DURATIONS.HOUR)).toBe(40);
+    expect(getSpotRate(spot, VEHICLE_TYPES.BIKE, PRICING_DURATIONS.HOUR)).toBe(20);
+    expect(getSpotRate(spot, VEHICLE_TYPES.CAR, PRICING_DURATIONS.DAY)).toBe(250);
+    expect(getSpotRate(spot, VEHICLE_TYPES.BIKE, PRICING_DURATIONS.DAY)).toBe(100);
+    expect(getSpotRate(spot, VEHICLE_TYPES.CAR, PRICING_DURATIONS.MONTH)).toBe(4500);
+    expect(getSpotRate(spot, VEHICLE_TYPES.BIKE, PRICING_DURATIONS.MONTH)).toBe(1575);
+    expect(getSpotRate(spot, VEHICLE_TYPES.CAR, PRICING_DURATIONS.YEAR)).toBe(54000);
   });
 
   it('formats money, clocks, durations, and tel links', () => {
@@ -251,4 +270,3 @@ describe('ParkEZ product rules', () => {
     expect(telHref('+91 98450 12345')).toBe('tel:+919845012345');
   });
 });
-

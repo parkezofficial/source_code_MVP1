@@ -1,8 +1,27 @@
-export type Role = 'driver' | 'homeowner' | 'commercial' | 'admin';
+import {
+  BOOKING_STATUS,
+  CHAT_SENDERS,
+  CONST_SETTLEMENT_CASH,
+  NOTICE_TONES,
+  PARKING_TYPES,
+  PRICING_DURATIONS,
+  RATING_DIRECTIONS,
+  RECORD_STATES,
+  ROLES,
+  SPOT_AVAILABILITY,
+  SPOT_IMAGE_KEYS,
+  VEHICLE_TYPES,
+} from '@/constants/ConstantsDomain';
 
-export type VehicleType = 'car' | 'bike';
+export type Role = (typeof ROLES)[keyof typeof ROLES];
 
-export type ParkingType = 'home' | 'commercial';
+export type VehicleType = (typeof VEHICLE_TYPES)[keyof typeof VEHICLE_TYPES];
+
+export type ParkingType = typeof PARKING_TYPES.HOME | typeof PARKING_TYPES.COMMERCIAL;
+
+export type SpotAvailability = (typeof SPOT_AVAILABILITY)[keyof typeof SPOT_AVAILABILITY];
+
+export type SpotImageKey = (typeof SPOT_IMAGE_KEYS)[keyof typeof SPOT_IMAGE_KEYS];
 
 export type TabId =
   | 'explore'
@@ -30,9 +49,11 @@ export interface RoleTab {
   icon: RoleTabIcon;
 }
 
-export type SettlementMethod = 'Cash at spot';
+export type SettlementMethod = typeof CONST_SETTLEMENT_CASH;
 
-export type PricingDuration = 'Hour' | 'Day' | 'Month' | 'Year';
+export type PricingDuration = (typeof PRICING_DURATIONS)[keyof typeof PRICING_DURATIONS];
+
+export type NoticeTone = (typeof NOTICE_TONES)[keyof typeof NOTICE_TONES];
 
 export interface Vehicle {
   id: string;
@@ -59,7 +80,7 @@ export interface ParkingSpot {
   phone: string;
   host: string;
   verified: boolean;
-  availability: 'empty' | 'occupied';
+  availability: SpotAvailability;
   carHourlyRate: number;
   bikeHourlyRate: number;
   carDailyRate?: number;
@@ -75,7 +96,7 @@ export interface ParkingSpot {
   carOccupiedBays?: number;
   bikeTotalBays?: number;
   bikeOccupiedBays?: number;
-  imageKey: 'home' | 'commercial';
+  imageKey: SpotImageKey;
   amenities: readonly string[];
   rules: readonly string[];
 }
@@ -95,21 +116,13 @@ export interface CashTotal {
 export interface SpotFilters {
   vehicleType: VehicleType;
   area: string;
-  parkingType: 'all' | ParkingType;
+  parkingType: typeof PARKING_TYPES.ALL | ParkingType;
   amenities: readonly string[];
   emptyNow: boolean;
   radiusKm?: number;
 }
 
-export type BookingStatus =
-  | 'pending'
-  | 'confirmed'
-  | 'active'
-  | 'completed'
-  | 'cancelled'
-  | 'declined'
-  | 'expired'
-  | 'no-show';
+export type BookingStatus = (typeof BOOKING_STATUS)[keyof typeof BOOKING_STATUS];
 
 export interface Booking {
   id: string;
@@ -129,6 +142,8 @@ export interface Booking {
   checkedInAt?: string;
 }
 
+export type RecordState = (typeof RECORD_STATES)[keyof typeof RECORD_STATES];
+
 export interface ParkingRecord {
   id: string;
   person: string;
@@ -138,20 +153,24 @@ export interface ParkingRecord {
   time: string;
   amount: number;
   overstay?: number;
-  state: 'completed' | 'parked' | 'cancelled';
+  state: RecordState;
   type: VehicleType;
 }
 
+export type ChatSender = (typeof CHAT_SENDERS)[keyof typeof CHAT_SENDERS];
+
 export interface ChatMessage {
   id: string;
-  sender: 'host' | 'driver';
+  sender: ChatSender;
   text: string;
   time: string;
 }
 
+export type RatingDirection = (typeof RATING_DIRECTIONS)[keyof typeof RATING_DIRECTIONS];
+
 export interface RatingTarget {
   name: string;
   place: string;
-  direction: 'host' | 'driver' | 'lot';
+  direction: RatingDirection;
   twoWay: boolean;
 }

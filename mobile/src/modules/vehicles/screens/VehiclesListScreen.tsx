@@ -8,25 +8,34 @@ import { AppButton } from '@/components/AppButton';
 import { Card } from '@/components/Card';
 import { Pill } from '@/components/Pill';
 import { ScreenHeader } from '@/components/ScreenHeader';
-import { BottomTabInset, Fonts } from '@/constants/theme';
+import { CONST_VEHICLE_ALL, VEHICLE_TYPES } from '@/constants/ConstantsDomain';
+import { MESSAGES } from '@/constants/ConstantsMessages';
+import { BottomTabInset, Fonts } from '@/constants/ConstantsTheme';
 import { useTheme } from '@/hooks/use-theme';
-import { useParkezStore } from '@/store/useParkezStore';
-import type { VehicleType } from '@/types/domain';
+import { useAppStore } from '@/store/app.store';
+import { useRoleStore } from '@/store/role.store';
+import type { VehicleType } from '@/types/TypesDomain';
 
-type VehicleFilter = 'all' | VehicleType;
+type VehicleFilter = typeof CONST_VEHICLE_ALL | VehicleType;
+
+const VEHICLE_FILTER_OPTIONS: readonly VehicleFilter[] = [
+  CONST_VEHICLE_ALL,
+  VEHICLE_TYPES.CAR,
+  VEHICLE_TYPES.BIKE,
+];
 
 export function VehiclesListScreen() {
   const router = useRouter();
   const theme = useTheme();
 
-  const vehicles = useParkezStore((s) => s.vehicles);
-  const selectedVehicleId = useParkezStore((s) => s.selectedVehicleId);
-  const setSelectedVehicleId = useParkezStore((s) => s.setSelectedVehicleId);
+  const vehicles = useAppStore((s) => s.vehicles);
+  const selectedVehicleId = useRoleStore((s) => s.selectedVehicleId) ?? vehicles[0]?.id ?? null;
+  const setSelectedVehicleId = useRoleStore((s) => s.setSelectedVehicleId);
 
-  const [filter, setFilter] = useState<VehicleFilter>('all');
+  const [filter, setFilter] = useState<VehicleFilter>(CONST_VEHICLE_ALL);
 
   const visibleVehicles = vehicles.filter((v) =>
-    filter === 'all' ? true : v.type === filter,
+    filter === CONST_VEHICLE_ALL ? true : v.type === filter,
   );
 
   return (
@@ -39,15 +48,19 @@ export function VehiclesListScreen() {
         showsVerticalScrollIndicator={false}
       >
         <ScreenHeader
-          title="My Vehicles"
-          subtitle="Select your active vehicle for Smart Fit checks"
+          title={MESSAGES.vehicles.LIST_TITLE}
+          subtitle={MESSAGES.vehicles.LIST_SUBTITLE}
         />
 
         <View style={styles.filterRow}>
-          {(['all', 'car', 'bike'] as const).map((item) => {
+          {VEHICLE_FILTER_OPTIONS.map((item) => {
             const active = filter === item;
             const label =
-              item === 'all' ? 'All' : item === 'car' ? 'Cars' : 'Bikes';
+              item === CONST_VEHICLE_ALL
+                ? MESSAGES.vehicles.FILTER_ALL
+                : item === VEHICLE_TYPES.CAR
+                  ? MESSAGES.vehicles.FILTER_CARS
+                  : MESSAGES.vehicles.FILTER_BIKES;
             return (
               <Pressable
                 key={item}
@@ -78,7 +91,7 @@ export function VehiclesListScreen() {
         <View style={styles.list}>
           {visibleVehicles.map((vehicle) => {
             const isSelected = vehicle.id === selectedVehicleId;
-            const Icon = vehicle.type === 'bike' ? Bike : CarFront;
+            const Icon = vehicle.type === VEHICLE_TYPES.BIKE ? Bike : CarFront;
 
             return (
               <Pressable
@@ -106,7 +119,7 @@ export function VehiclesListScreen() {
                   >
                     <Icon
                       size={22}
-                      color={isSelected ? '#040404' : theme.text}
+                      color={isSelected ? theme.onPrimary : theme.text}
                     />
                   </View>
 
@@ -140,7 +153,7 @@ export function VehiclesListScreen() {
                     ]}
                   >
                     {isSelected ? (
-                      <Check size={14} color="#040404" strokeWidth={3} />
+                      <Check size={14} color={theme.onPrimary} strokeWidth={3} />
                     ) : null}
                   </View>
                 </Card>
@@ -152,7 +165,7 @@ export function VehiclesListScreen() {
         <AppButton
           label="Add New Vehicle"
           tone="primary"
-          icon={<Plus size={18} color="#040404" />}
+          icon={<Plus size={18} color={theme.onPrimary} />}
           onPress={() => router.push('/vehicle/form' as Href)}
           style={styles.addBtn}
         />

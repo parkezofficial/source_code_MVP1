@@ -5,18 +5,15 @@ import { AppButton } from '@/components/AppButton';
 import { Card } from '@/components/Card';
 import { Pill } from '@/components/Pill';
 import { ScreenHeader } from '@/components/ScreenHeader';
-import { ROLE_NAMES } from '@/constants/parkez';
-import { Fonts } from '@/constants/theme';
+import { ROLE_NAMES, SWITCHABLE_ROLES } from '@/constants/ConstantsAppConfig';
+import { Fonts } from '@/constants/ConstantsTheme';
 import { useTheme } from '@/hooks/use-theme';
-import { useParkezStore } from '@/store/useParkezStore';
-import type { Role } from '@/types/domain';
-
-const SWITCHABLE_ROLES: Role[] = ['driver', 'homeowner', 'commercial'];
+import { useRoleStore } from '@/store/role.store';
 
 export default function ProfileTabRoute() {
   const theme = useTheme();
-  const role = useParkezStore((s) => s.role);
-  const setRole = useParkezStore((s) => s.setRole);
+  const role = useRoleStore((s) => s.activeRole);
+  const setRole = useRoleStore((s) => s.setRole);
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>

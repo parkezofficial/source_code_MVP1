@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { MESSAGES } from '@/constants/ConstantsMessages';
 import { useTheme } from '@/hooks/use-theme';
 
 export function PhoneScreen() {
@@ -33,11 +34,12 @@ export function PhoneScreen() {
             <View style={styles.content}>
                 <Text style={[styles.step, { color: theme.textSecondary }]}>STEP 1 OF 4</Text>
 
-                <Text style={[styles.title, { color: theme.text }]}>What's your phone number?</Text>
+                <Text style={[styles.title, { color: theme.text }]}>
+                    {MESSAGES.onboarding.PHONE_TITLE}
+                </Text>
 
                 <Text style={[styles.description, { color: theme.textSecondary }]}>
-                    We'll use your number to verify your account and help keep ParkEZ
-                    secure.
+                    {MESSAGES.onboarding.PHONE_DESCRIPTION}
                 </Text>
 
                 <Text style={[styles.label, { color: theme.textSecondary }]}>PHONE NUMBER</Text>

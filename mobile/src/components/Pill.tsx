@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { Fonts } from '@/constants/theme';
+import { Fonts } from '@/constants/ConstantsTheme';
 import { useTheme } from '@/hooks/use-theme';
 
 export type PillTone = 'soft' | 'primary' | 'good' | 'warning' | 'blue' | 'dark';
@@ -18,10 +18,10 @@ export function Pill({ label, tone = 'soft', icon, style }: PillProps) {
 
   const toneStyles: Record<PillTone, { bg: string; fg: string }> = {
     soft: { bg: theme.buttonSecondary, fg: theme.text },
-    primary: { bg: theme.primary, fg: '#040404' },
-    good: { bg: '#DCFCE7', fg: '#166534' },
-    warning: { bg: '#FEF3C7', fg: '#92400E' },
-    blue: { bg: '#DBEAFE', fg: '#1E40AF' },
+    primary: { bg: theme.primary, fg: theme.onPrimary },
+    good: { bg: theme.successPillBg, fg: theme.successDark },
+    warning: { bg: theme.warningBg, fg: theme.warningText },
+    blue: { bg: theme.infoBg, fg: theme.infoText },
     dark: { bg: theme.buttonDark, fg: theme.background },
   };
 

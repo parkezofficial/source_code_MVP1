@@ -10,9 +10,9 @@ Read this file, [`docs/DECISIONS.md`](./docs/DECISIONS.md), and [`docs/MIGRATION
 
 ## 2. Non-Negotiable Rules for All Agents
 1. **Single Source of Truth:**
-   - Domain & API types live only in `mobile/src/types/` (`domain.ts`, `api.ts`).
-   - Non-UI constants & messages live only in `mobile/src/constants/` (`parkez.ts`, `messages.ts`). Never duplicate constants or hardcode error strings inside feature modules.
-   - Colors, fonts, spacing, and radii live only in `mobile/src/constants/theme.ts` (plus `mobile/app.json` for native splash/icon backgrounds). Always use `useTheme()` or `Colors`—never hardcode hex colors in screens.
+   - Domain & API types live only in `mobile/src/types/` (`TypesDomain.ts`, `TypesApi.ts`).
+   - Non-UI constants & messages live only in `mobile/src/constants/` (`ConstantsDomain.ts`, `ConstantsStorageKeys.ts`, `ConstantsApi.ts`, `ConstantsAppConfig.ts`, `ConstantsMessages.ts`). Never duplicate constants or hardcode role/type/status string literals, storage keys, or user/error strings inside stores, services, utils, or feature modules.
+   - Colors, fonts, spacing, and radii live only in `mobile/src/constants/ConstantsTheme.ts` (plus `mobile/app.json` for native splash/icon backgrounds). Always use `useTheme()` or `Colors`—never hardcode hex colors in screens.
 2. **Backend vs. Client Boundaries:**
    - `calculateCashTotal()` and `getSpotRate()` are for **pre-booking estimates and live UI previews only**; the backend owns the final settlement ledger.
    - Commercial Lots have **no in-app chat** (`ROLE_TABS.commercial` excludes `chat-profile`).

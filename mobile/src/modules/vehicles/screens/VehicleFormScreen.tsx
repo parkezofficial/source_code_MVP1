@@ -14,17 +14,23 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppButton } from '@/components/AppButton';
 import { Card } from '@/components/Card';
 import { ScreenHeader } from '@/components/ScreenHeader';
-import { Fonts } from '@/constants/theme';
+import { VEHICLE_TYPES } from '@/constants/ConstantsDomain';
+import { MESSAGES } from '@/constants/ConstantsMessages';
+import { Fonts } from '@/constants/ConstantsTheme';
 import { useTheme } from '@/hooks/use-theme';
-import { useParkezStore } from '@/store/useParkezStore';
-import type { VehicleType } from '@/types/domain';
+import { useAppStore } from '@/store/app.store';
+import { useRoleStore } from '@/store/role.store';
+import type { VehicleType } from '@/types/TypesDomain';
+
+const VEHICLE_TYPE_OPTIONS: readonly VehicleType[] = [VEHICLE_TYPES.CAR, VEHICLE_TYPES.BIKE];
 
 export function VehicleFormScreen() {
   const router = useRouter();
   const theme = useTheme();
-  const addVehicle = useParkezStore((s) => s.addVehicle);
+  const addVehicle = useAppStore((s) => s.addVehicle);
+  const setSelectedVehicleId = useRoleStore((s) => s.setSelectedVehicleId);
 
-  const [type, setType] = useState<VehicleType>('car');
+  const [type, setType] = useState<VehicleType>(VEHICLE_TYPES.CAR);
   const [name, setName] = useState('');
   const [category, setCategory] = useState('Hatchback');
   const [plate, setPlate] = useState('');
@@ -35,22 +41,28 @@ export function VehicleFormScreen() {
 
   const handleSave = () => {
     if (!name.trim() || !plate.trim()) {
-      Alert.alert('Missing details', 'Please enter vehicle name and plate number.');
+      Alert.alert(MESSAGES.vehicles.MISSING_DETAILS_TITLE, MESSAGES.vehicles.MISSING_DETAILS_BODY);
       return;
     }
 
+    const newVehicleId = `veh-${Date.now()}`;
     addVehicle({
-      id: `veh-${Date.now()}`,
+      id: newVehicleId,
       name: name.trim(),
       type,
-      category: category.trim() || (type === 'car' ? 'Sedan' : 'Standard'),
+      category:
+        category.trim() ||
+        (type === VEHICLE_TYPES.CAR
+          ? MESSAGES.vehicles.DEFAULT_CATEGORY_CAR
+          : MESSAGES.vehicles.DEFAULT_CATEGORY_BIKE),
       plate: plate.trim().toUpperCase(),
-      color: color.trim() || 'Silver',
+      color: color.trim() || MESSAGES.vehicles.DEFAULT_COLOR,
       lengthM: Number.parseFloat(lengthM) || 4.2,
       widthM: Number.parseFloat(widthM) || 1.8,
       heightM: Number.parseFloat(heightM) || 1.5,
       primary: true,
     });
+    setSelectedVehicleId(newVehicleId);
 
     router.back();
   };
@@ -62,15 +74,15 @@ export function VehicleFormScreen() {
         showsVerticalScrollIndicator={false}
       >
         <ScreenHeader
-          title="Add Vehicle"
-          subtitle="Dimensions power Smart Vehicle Fit checks"
+          title={MESSAGES.vehicles.FORM_TITLE}
+          subtitle={MESSAGES.vehicles.FORM_SUBTITLE}
           showBack
         />
 
         <Card style={styles.card}>
           <Text style={[styles.label, { color: theme.textSecondary }]}>TYPE</Text>
           <View style={styles.typeRow}>
-            {(['car', 'bike'] as const).map((item) => {
+            {VEHICLE_TYPE_OPTIONS.map((item) => {
               const active = type === item;
               return (
                 <Pressable
@@ -88,10 +100,12 @@ export function VehicleFormScreen() {
                   <Text
                     style={[
                       styles.typeText,
-                      { color: active ? '#040404' : theme.text },
+                      { color: active ? theme.onPrimary : theme.text },
                     ]}
                   >
-                    {item === 'car' ? 'Car' : 'Bike / Scooter'}
+                    {item === VEHICLE_TYPES.CAR
+                      ? MESSAGES.vehicles.TYPE_CAR_LABEL
+                      : MESSAGES.vehicles.TYPE_BIKE_OPTION}
                   </Text>
                 </Pressable>
               );
