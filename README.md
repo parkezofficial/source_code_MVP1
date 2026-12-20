@@ -28,6 +28,7 @@ We are migrating the existing ParkEZ web frontend to a React Native mobile appli
 
 ## Documentation
 
-- `BRAINSTORMING.md` – Product brainstorming.
-- `USER_FLOWS_AND_SCREENS.md` – User journeys and screen requirements.
-- `QnA.md` – Project questions and answers.
+- [`docs/MIGRATION_PLAN.md`](./docs/MIGRATION_PLAN.md) – Module-by-module React Native migration blueprint.
+- [`docs/DECISIONS.md`](./docs/DECISIONS.md) – Shared architecture & teamwork decision log.
+- [`docs/USER_FLOWS_AND_SCREENS.md`](./docs/USER_FLOWS_AND_SCREENS.md) – User journeys and screen requirements.
+- [`docs/BRAINSTORMING.md`](./docs/BRAINSTORMING.md) – Product brainstorming.
