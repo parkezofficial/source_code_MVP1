@@ -1,35 +1,18 @@
-
 import { Tabs } from 'expo-router';
 
-import { useTheme } from '@/hooks/use-theme';
+import { FloatingTabBar } from '@/components/FloatingTabBar';
 
 export default function TabsLayout() {
-    const theme = useTheme();
-
-    return (
-        <Tabs
-            screenOptions={{
-                headerShown: false,
-                tabBarActiveTintColor: theme.text,
-                tabBarInactiveTintColor: theme.textSecondary,
-                tabBarStyle: {
-                    backgroundColor: theme.background,
-                    borderTopColor: theme.backgroundElement,
-                },
-            }}
-        >
-            <Tabs.Screen
-                name="index"
-                options={{
-                    title: 'Home',
-                }}
-            />
-            <Tabs.Screen
-                name="explore"
-                options={{
-                    title: 'Explore',
-                }}
-            />
-        </Tabs>
-    );
+  return (
+    <Tabs
+      tabBar={(props) => <FloatingTabBar {...props} />}
+      screenOptions={{ headerShown: false }}
+    >
+      <Tabs.Screen name="index" options={{ href: null }} />
+      <Tabs.Screen name="explore" options={{ title: 'Explore' }} />
+      <Tabs.Screen name="bookings" options={{ title: 'Bookings' }} />
+      <Tabs.Screen name="vehicles" options={{ title: 'Vehicles' }} />
+      <Tabs.Screen name="profile" options={{ title: 'Profile' }} />
+    </Tabs>
+  );
 }
