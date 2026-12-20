@@ -1,0 +1,158 @@
+import type { ComponentProps } from 'react';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { Tabs } from 'expo-router';
+import { Car, CalendarCheck, Compass, User } from 'lucide-react-native';
+
+import { Fonts } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+
+type TabBarFn = Exclude<ComponentProps<typeof Tabs>['tabBar'], undefined>;
+type FloatingTabBarProps = Parameters<TabBarFn>[0] & {
+  navigation?: {
+    emit: (event: {
+      type: 'tabPress' | 'tabLongPress';
+      target: string;
+      canPreventDefault?: boolean;
+    }) => { defaultPrevented?: boolean };
+    navigate: (name: string, params?: object) => void;
+  };
+};
+
+const TAB_ICONS: Record<string, typeof Compass> = {
+  explore: Compass,
+  bookings: CalendarCheck,
+  vehicles: Car,
+  profile: User,
+};
+
+export function FloatingTabBar({ state, descriptors, navigation }: FloatingTabBarProps) {
+  const theme = useTheme();
+  const insets = useSafeAreaInsets();
+
+  return (
+    <View
+      pointerEvents="box-none"
+      style={[
+        styles.wrapper,
+        { paddingBottom: Math.max(insets.bottom, 12) },
+      ]}
+    >
+      <View
+        style={[
+          styles.bar,
+          {
+            backgroundColor: theme.surface,
+            borderColor: theme.backgroundElement,
+          },
+        ]}
+      >
+        {state.routes.map((route, index) => {
+          const { options } = descriptors[route.key];
+          if ((options as { href?: string | null }).href === null) {
+            return null;
+          }
+
+          const isFocused = state.index === index;
+          const label =
+            typeof options.tabBarLabel === 'string'
+              ? options.tabBarLabel
+              : options.title ?? route.name;
+
+          const Icon = TAB_ICONS[route.name] ?? Compass;
+
+          const onPress = () => {
+            const event = navigation?.emit({
+              type: 'tabPress',
+              target: route.key,
+              canPreventDefault: true,
+            });
+
+            if (!isFocused && !event?.defaultPrevented) {
+              navigation?.navigate(route.name, route.params);
+            }
+          };
+
+          const onLongPress = () => {
+            navigation?.emit({
+              type: 'tabLongPress',
+              target: route.key,
+            });
+          };
+
+          return (
+            <Pressable
+              key={route.key}
+              accessibilityRole="button"
+              accessibilityState={isFocused ? { selected: true } : {}}
+              accessibilityLabel={options.tabBarAccessibilityLabel}
+              onPress={onPress}
+              onLongPress={onLongPress}
+              style={[
+                styles.tabItem,
+                isFocused && { backgroundColor: theme.primary },
+              ]}
+            >
+              <Icon
+                size={20}
+                color={isFocused ? '#040404' : theme.textSecondary}
+                strokeWidth={isFocused ? 2.2 : 1.9}
+              />
+              <Text
+                numberOfLines={1}
+                style={[
+                  styles.tabLabel,
+                  { color: isFocused ? '#040404' : theme.textSecondary },
+                ]}
+              >
+                {label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  wrapper: {
+    position: 'absolute',
+    left: 14,
+    right: 14,
+    bottom: 0,
+  },
+  bar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: 6,
+    borderRadius: 28,
+    borderWidth: 1,
+    ...Platform.select({
+      ios: {
+        shadowColor: '#000000',
+        shadowOpacity: 0.08,
+        shadowRadius: 16,
+        shadowOffset: { width: 0, height: 6 },
+      },
+      android: {
+        elevation: 8,
+      },
+      default: {},
+    }),
+  },
+  tabItem: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 10,
+    paddingHorizontal: 6,
+    borderRadius: 22,
+    gap: 4,
+  },
+  tabLabel: {
+    fontFamily: Fonts.bodySemiBold,
+    fontSize: 11,
+  },
+});

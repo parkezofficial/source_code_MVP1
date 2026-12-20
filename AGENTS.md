@@ -1,0 +1,37 @@
+# ParkEZ — Shared AI Agent Instructions
+
+Read this file, [`docs/DECISIONS.md`](./docs/DECISIONS.md), and [`docs/MIGRATION_PLAN.md`](./docs/MIGRATION_PLAN.md) **at the start of every task (especially right after `git pull`)** before making any changes. For mobile-specific Expo/React Native rules, also follow [`mobile/AGENTS.md`](./mobile/AGENTS.md).
+
+## 1. Repository Structure
+- `frontend/` — Web MVP prototype (product reference only; do not break).
+- `mobile/` — Production React Native (Expo) application.
+- `docs/MIGRATION_PLAN.md` — Module-by-module blueprint (follow priority order and strict folder ownership).
+- `docs/DECISIONS.md` — Chronological log of architectural decisions, rationale, and gotchas across teammates.
+
+## 2. Non-Negotiable Rules for All Agents
+1. **Single Source of Truth:**
+   - Domain & API types live only in `mobile/src/types/` (`domain.ts`, `api.ts`).
+   - Non-UI constants & messages live only in `mobile/src/constants/` (`parkez.ts`, `messages.ts`). Never duplicate constants or hardcode error strings inside feature modules.
+   - Colors, fonts, spacing, and radii live only in `mobile/src/constants/theme.ts` (plus `mobile/app.json` for native splash/icon backgrounds). Always use `useTheme()` or `Colors`—never hardcode hex colors in screens.
+2. **Backend vs. Client Boundaries:**
+   - `calculateCashTotal()` and `getSpotRate()` are for **pre-booking estimates and live UI previews only**; the backend owns the final settlement ledger.
+   - Commercial Lots have **no in-app chat** (`ROLE_TABS.commercial` excludes `chat-profile`).
+3. **Package Manager & Lockfile:**
+   - `mobile/` uses `bun.lock`. If using `npm`, pass `--no-package-lock` so `package-lock.json` is not committed.
+4. **Mandatory Pull-to-Push Sync Workflow (`docs/DECISIONS.md` & Shared Docs):**
+   - **On `git pull` / Start of Task:** Always read the latest [`docs/DECISIONS.md`](./docs/DECISIONS.md) and [`docs/MIGRATION_PLAN.md`](./docs/MIGRATION_PLAN.md) first so you understand what teammates built, why, and what constraints apply.
+   - **Before `git push` / Opening a PR:** Every time you complete a task or feature, you **must** update [`docs/DECISIONS.md`](./docs/DECISIONS.md) (at the top) before pushing with:
+     - **Author / Teammate** name
+     - **Decision** (what was built, changed, or decided)
+     - **Why** (rationale / trade-offs)
+     - **Take Care Of** (gotchas, conventions, or files other agents must preserve)
+   - If your work changes project structure, module status, or setup commands, also update `AGENTS.md`, `docs/MIGRATION_PLAN.md`, and `README.md` before pushing so every teammate's agent stays in sync.
+
+## 3. Verification Before Finishing Any Task
+Run inside `mobile/`:
+```bash
+npx tsc --noEmit
+npm test
+npx expo lint
+```
+All checks must pass with 0 errors, and `docs/DECISIONS.md` (plus any affected shared docs) must be updated **before committing or pushing**.
