@@ -44,4 +44,15 @@ export const vehiclesService = {
 
     return updated;
   },
+  /**
+ * Deletes a vehicle and clears selectedVehicleId if it was the active one.
+ */
+  async deleteVehicle(vehicleId: string): Promise<void> {
+    await apiClient.delete<void>(ENDPOINTS.VEHICLES.BY_ID(vehicleId));
+    const { selectedVehicleId, setSelectedVehicleId } = useRoleStore.getState();
+
+    if (selectedVehicleId === vehicleId) {
+      setSelectedVehicleId(null);
+    }
+  },
 };
