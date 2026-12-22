@@ -141,7 +141,7 @@ describe('spotsService', () => {
       .mockResolvedValueOnce(reviewsPage);
 
     expect(await spotsService.getSpotById('greenwood-driveway')).toEqual(SAMPLE_SPOT);
-    expect(await hostService.getPublicProfile('host-1')).toEqual(profile);
+    expect(await hostService.getHostPublicProfile('host-1')).toEqual(profile);
     expect(
       await spotsService.getSpotReviews({
         spotId: 'greenwood-driveway',
@@ -151,7 +151,7 @@ describe('spotsService', () => {
     ).toEqual(reviewsPage);
 
     expect(getSpy).toHaveBeenNthCalledWith(1, ENDPOINTS.SPOTS.BY_ID('greenwood-driveway'));
-    expect(getSpy).toHaveBeenNthCalledWith(2, ENDPOINTS.SPOTS.HOST_PUBLIC('host-1'));
+    expect(getSpy).toHaveBeenNthCalledWith(2, ENDPOINTS.HOST.PUBLIC('host-1'));
     expect(getSpy).toHaveBeenNthCalledWith(3, ENDPOINTS.SPOTS.REVIEWS, {
       query: {
         spotId: 'greenwood-driveway',

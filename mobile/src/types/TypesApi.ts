@@ -1,8 +1,13 @@
 import type { RATING_DIRECTIONS } from '@/constants/ConstantsDomain';
 
 import type {
+  Booking,
+  BookingStatus,
+  ChatMessage,
+  ParkingRecord,
   ParkingType,
   RatingDirection,
+  RecordState,
   ReviewSortOption,
   Role,
   SpotAvailability,
@@ -213,15 +218,207 @@ export interface ReviewQueryParams {
  */
 export type SubmitRatingInput =
   | {
-      bookingId: string;
-      targetType: typeof RATING_DIRECTIONS.HOST;
-      score: number;
-      tags?: readonly string[];
-    }
+    bookingId: string;
+    targetType: typeof RATING_DIRECTIONS.HOST;
+    score: number;
+    tags?: readonly string[];
+  }
   | {
-      bookingId: string;
-      targetType: Exclude<RatingDirection, typeof RATING_DIRECTIONS.HOST>;
-      score: number;
-      tags?: readonly string[];
-      comment?: string;
-    };
+    bookingId: string;
+    targetType: Exclude<RatingDirection, typeof RATING_DIRECTIONS.HOST>;
+    score: number;
+    tags?: readonly string[];
+    comment?: string;
+  };
+
+/**
+ * Homeowner dashboard summary: space config, pending requests, active stays, and daily earnings.
+ */
+export interface HostDashboardDTO {
+  space: HostSpaceDTO;
+  pendingRequests: Booking[];
+  activeBookings: Booking[];
+  todayEarnings: number;
+}
+
+/**
+ * Payload for saving homeowner space settings (`PUT /host/space`).
+ * Omits server-owned `id` and `updatedAt` so the client cannot forge or overwrite them.
+ */
+export type SaveHostSpaceInput = Omit<HostSpaceDTO, 'id' | 'updatedAt'>;
+
+/**
+ * Payload for commercial lot setup (`PUT /lots/:id/setup`).
+ * Omits server-owned `id`/`updatedAt` and live `carOccupiedBays`/`bikeOccupiedBays` counters
+ * so editing pricing or rules cannot accidentally overwrite live gate/booking occupancy.
+ */
+export type UpdateLotSetupInput = Omit<
+  CommercialLotDTO,
+  'id' | 'carOccupiedBays' | 'bikeOccupiedBays' | 'updatedAt'
+>;
+
+/**
+ * Partial payload for quick bay/capacity adjustments (`PATCH /lots/:id/quota`)
+ * without resending the full lot configuration.
+ */
+export interface UpdateLotQuotaInput {
+  carTotalBays?: number;
+  carOccupiedBays?: number;
+  bikeTotalBays?: number;
+  bikeOccupiedBays?: number;
+}
+
+/**
+ * Payload for gate entry/exit scans (`POST /lots/:id/gate-entry` and `/gate-exit`),
+ * supporting either a booked reservation (`bookingId`) or walk-in (`plate` + `vehicleType`).
+ */
+export interface GateScanInput {
+  bookingId?: string;
+  plate?: string;
+  vehicleType?: VehicleType;
+}
+
+/**
+ * Backend response after a gate scan: updated lot bay counts, optional matched booking, and timestamp.
+ */
+export interface GateScanResponse {
+  lot: CommercialLotDTO;
+  booking?: Booking;
+  recordedAt: string;
+}
+
+/**
+ * Filter and cursor-pagination query parameters for `GET /logs`.
+ */
+export interface LogQueryParams {
+  role?: Role;
+  state?: RecordState;
+  vehicleType?: VehicleType;
+  search?: string;
+  from?: string;
+  to?: string;
+  cursor?: string;
+  limit?: number;
+}
+
+/**
+ * Signed CSV export response from `GET /logs/export`.
+ */
+export interface LogExportResponse {
+  downloadUrl: string;
+  expiresAt: string;
+}
+
+/**
+ * Filter and cursor-pagination query parameters for `GET /bookings`.
+ */
+export interface BookingQueryParams {
+  status?: BookingStatus;
+  cursor?: string;
+  limit?: number;
+}
+
+/**
+ * Payload for creating a new parking booking (`POST /bookings`).
+ * Omits server-assigned `id`, `status`, timers, and timestamps.
+ */
+export interface CreateBookingInput {
+  spotId: string;
+  vehicleId: string;
+  durationMinutes: number;
+  startsAt?: string;
+}
+
+/**
+ * Optional reason payload when a homeowner declines a pending request (`POST /bookings/:id/decline`).
+ */
+export interface DeclineBookingInput {
+  reason?: string;
+}
+
+/**
+ * Optional reason payload when a driver cancels a booking (`POST /bookings/:id/cancel`).
+ */
+export interface CancelBookingInput {
+  reason?: string;
+}
+
+/**
+ * Payload for checking in at a spot (`POST /bookings/:id/check-in`) via PIN or QR token.
+ */
+export interface CheckInBookingInput {
+  pin?: string;
+  qrToken?: string;
+}
+
+/**
+ * Payload for extending an active parking stay (`POST /bookings/:id/extend`).
+ */
+export interface ExtendBookingInput {
+  additionalMinutes: number;
+}
+
+/**
+ * Server-authoritative cash settlement summary returned on check-out (`POST /bookings/:id/check-out`).
+ */
+export interface CheckOutBookingResponse {
+  booking: Booking;
+  finalCashAmount: number;
+  overstayAmount: number;
+  settledAt: string;
+}
+
+/**
+ * Summary of an active Home Parking chat thread (`GET /chat/threads`).
+ * Commercial Lots do not participate in in-app chat.
+ */
+export interface ChatThreadDTO {
+  id: string;
+  bookingId: string;
+  participantName: string;
+  spotName: string;
+  lastMessage?: string;
+  updatedAt: string;
+  unreadCount: number;
+}
+
+/**
+ * Cursor-pagination parameters for fetching messages in a chat thread.
+ */
+export interface ChatMessagesQueryParams {
+  cursor?: string;
+  limit?: number;
+}
+
+/**
+ * Payload for sending a chat message (`POST /chat/threads/:id/messages`).
+ * Omits server-owned `id`, `sender`, and `time`.
+ */
+export interface SendChatMessageInput {
+  text: string;
+}
+
+/**
+ * Payload for filing a 24-hour post-session dispute (`POST /disputes`).
+ */
+export interface CreateDisputeInput {
+  bookingId: string;
+  reason: string;
+  details: string;
+  evidenceUrls?: readonly string[];
+}
+
+/**
+ * Dispute record returned after filing a report (`POST /disputes`).
+ */
+export interface DisputeDTO {
+  id: string;
+  bookingId: string;
+  reason: string;
+  details: string;
+  status: 'open' | 'under_review' | 'resolved';
+  createdAt: string;
+}
+
+export type ParkingLogResponse = PaginatedResponse<ParkingRecord>;
+export type ChatMessagesResponse = PaginatedResponse<ChatMessage>;

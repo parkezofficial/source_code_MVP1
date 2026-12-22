@@ -4,6 +4,24 @@ A shared log for all developers and AI coding agents. Add a new entry at the top
 
 ---
 
+## 2026-12-22 — Module 2 Domain Services Completion (Lots, Logs, Bookings, Chat, Disputes)
+- **Author / Teammate:** Aditya Pachupate
+- **Decision:**
+  - Completed Module 2 domain API services in `mobile/src/services/`: `lots.service.ts` (`updateLotSetup`, `updateLotQuota`, `recordGateEntry`, `recordGateExit`), `logs.service.ts` (`getLogs`, `exportLogsCsv`), `bookings.service.ts` (`getBookings`, `getBookingById`, `createBooking`, `acceptBooking`, `declineBooking`, `cancelBooking`, `checkInBooking`, `extendBooking`, `checkOutBooking`, `submitRating`), `chat.service.ts` (`getThreads`, `getMessages`, `sendMessage`), and `disputes.service.ts` (`createDispute`).
+  - Added all corresponding request/response DTOs (`LogQueryParams`, `LogExportResponse`, `BookingQueryParams`, `CreateBookingInput`, `DeclineBookingInput`, `CancelBookingInput`, `CheckInBookingInput`, `ExtendBookingInput`, `CheckOutBookingResponse`, `ChatThreadDTO`, `ChatMessagesQueryParams`, `SendChatMessageInput`, `CreateDisputeInput`, `DisputeDTO`, `ParkingLogResponse`, `ChatMessagesResponse`) in `mobile/src/types/TypesApi.ts` with JSDoc comments.
+  - Added Jest unit tests for every new service (`lots.service.test.ts`, `logs.service.test.ts`, `bookings.service.test.ts`, `chat.service.test.ts`, `disputes.service.test.ts`).
+- **Why:** Completes the full Priority 2 data & service layer so Priority 4–5 UI modules can bind to typed service contracts (and TanStack Query hooks) without touching raw `fetch` or endpoint strings.
+- **Take Care Of:** Keep all UI screens calling these services (never `apiClient` or `ENDPOINTS` directly), and preserve Commercial Lot chat exclusion (`chatService` is for Home Parking only). Note: `mobile/src/store/app.store.ts` still imports `mobile/src/services/__mocks__/mockData.ts` for temporary prototype UI state—once Module 4–5 screens switch to TanStack Query + Module 2 services, remove that import so `__mocks__/` is excluded from production builds.
+
+## 2026-12-22 — Host Service Naming, Lot Input DTOs & JSDoc Comment Standard
+- **Author / Teammate:** Aditya Pachupate
+- **Decision:**
+  - Moved `ENDPOINTS.SPOTS.HOST_PUBLIC` → `ENDPOINTS.HOST.PUBLIC` in `mobile/src/services/api/endpoints.ts` and standardized `hostService` methods in `mobile/src/services/host.service.ts` to `getHostPublicProfile`, `getHostDashboard`, `saveHostSpace`, and `toggleHostAvailability` (verified with `mobile/src/services/__tests__/host.service.test.ts` and updated `spots.service.test.ts`).
+  - Added `HostDashboardDTO`, `SaveHostSpaceInput`, `UpdateLotSetupInput`, `UpdateLotQuotaInput`, `GateScanInput`, and `GateScanResponse` to `mobile/src/types/TypesApi.ts` with JSDoc comments explaining each type and why server-owned (`id`, `updatedAt`) and live occupancy (`carOccupiedBays`, `bikeOccupiedBays`) fields are omitted from setup payloads.
+  - Added a Documentation & Comments rule to `AGENTS.md` requiring short, clear comments on everything we code (types/DTOs, constants, services, stores, middlewares, hooks, utils, and components) so developers immediately understand what each piece does and why.
+- **Why:** Keeps endpoint/method naming consistent (`Host` prefix), prevents setup forms from overwriting live bay occupancy or server-managed fields, and ensures future developers and AI agents immediately understand type boundaries from inline JSDoc comments.
+- **Take Care Of:** Always include short, clear comments on everything we code (and document omitted/constrained fields in `TypesApi.ts`) so teammates and AI agents can understand the intent immediately.
+
 ## 2026-12-22 — Expo Go Safe Lazy-Load for MMKV (`NitroModules`)
 - **Author / Teammate:** Aditya Pachupate
 - **Decision:**
