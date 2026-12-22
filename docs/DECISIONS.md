@@ -4,6 +4,18 @@ A shared log for all developers and AI coding agents. Add a new entry at the top
 
 ---
 
+## 2026-12-22 — Mobile Bookings Screen (3-Tab Layout) & Live Booking Details Timer
+- **Author / Teammate:** Sudhanshu Uttarwar
+- **Decision:**
+  - Built `mobile/src/modules/booking/` (`BookingsScreen.tsx`, `BookingDetailsScreen.tsx`, `BookingCard.tsx`, `useBookingTimer.ts`, and unit tests in `bookingTimer.test.ts`) and wired thin Expo Router wrappers in `mobile/src/app/(tabs)/bookings.tsx` and `mobile/src/app/booking/[id].tsx`.
+  - Fixed `mobile/src/components/FloatingTabBar.tsx` for Expo Router v58 (`BottomTabBarProps` passes `emitter` and `navigateToTab(route.key)` instead of `navigation`), added `zIndex: 100`, and updated hidden-tab filtering (`options.hidden` / `tabBarItemStyle.display === 'none'`) so all bottom tabs (`Explore`, `Bookings`, `Vehicles`, `Profile`) navigate cleanly.
+  - Split the Bookings screen into **3 tabs** (`Active`, `Completed`, `Cancelled`) via `BOOKING_TABS` and status grouping constants (`ACTIVE_BOOKING_STATUSES`, `COMPLETED_BOOKING_STATUSES`, `CANCELLED_BOOKING_STATUSES`, `BOOKING_TIMER_DEFAULTS`) in `ConstantsDomain.ts`, with all copy centralized in `ConstantsMessages.ts`.
+  - Added a live ticking **Time Remaining** countdown (`HH:MM:SS`) with progress bar, 15-min pre-expiry warning, overstay calculation, and `AppState` foreground resync (`useBookingTimer.ts`), driven by server-authoritative ISO timestamps (`checkedInAt`, `graceEndsAt`, `requestExpiresAt`) when available.
+  - Added interactive mock booking actions (`checkInBooking`, `extendBooking`, `completeBooking`, `cancelBooking`) to `app.store.ts`, enriched `INITIAL_BOOKINGS` in `services/__mocks__/mockData.ts` across all 3 tabs, and added a `'danger'` tone to `components/Pill.tsx`.
+  - Strictly preserved the `#AAF466` + `Manrope`/`DMSans` theme (`ConstantsTheme.ts`) and enforced Commercial Lot chat restriction (no in-app chat button on commercial bookings).
+- **Why:** Gives drivers clear separation between ongoing/upcoming bookings, completed history, and cancelled stays while providing an immediate, background-resilient countdown view on tap without breaking existing Module 1–2 contracts.
+- **Take Care Of:** Keep `calculateCashTotal()` labeled as a cash settlement preview/estimate until backend check-out ledger APIs (`bookings.service.ts` + TanStack Query) replace the temporary `app.store.ts` booking mutations. Keep `mobile/src/app/(tabs)/bookings.tsx` and `mobile/src/app/booking/[id].tsx` as thin route wrappers.
+
 ## 2026-12-20 — Prefix All Type Filenames with `Types`
 - **Author / Teammate:** Aditya Pachupate
 - **Decision:** Renamed `mobile/src/types/api.ts` → `TypesApi.ts` and `mobile/src/types/domain.ts` → `TypesDomain.ts`, updating all `@/types/*` imports, `AGENTS.md`, and `docs/MIGRATION_PLAN.md`.

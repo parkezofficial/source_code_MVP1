@@ -1,5 +1,7 @@
 import { create } from 'zustand';
 
+import { BOOKING_STATUS } from '@/constants/ConstantsDomain';
+import { MESSAGES } from '@/constants/ConstantsMessages';
 import {
   INITIAL_BOOKINGS,
   INITIAL_CHAT_MESSAGES,
@@ -31,6 +33,10 @@ interface AppEntityState {
 
   addVehicle: (vehicle: Vehicle) => void;
   toggleSavedSpot: (spotId: string) => void;
+  checkInBooking: (bookingId: string) => void;
+  extendBooking: (bookingId: string, extraMinutes: number) => void;
+  completeBooking: (bookingId: string, elapsedSeconds: number) => void;
+  cancelBooking: (bookingId: string, reason?: string) => void;
 }
 
 export const useAppStore = create<AppEntityState>((set) => ({
@@ -50,5 +56,58 @@ export const useAppStore = create<AppEntityState>((set) => ({
       savedSpotIds: state.savedSpotIds.includes(spotId)
         ? state.savedSpotIds.filter((id) => id !== spotId)
         : [...state.savedSpotIds, spotId],
+    })),
+  checkInBooking: (bookingId) =>
+    set((state) => ({
+      bookings: state.bookings.map((booking) =>
+        booking.id === bookingId
+          ? {
+              ...booking,
+              status: BOOKING_STATUS.ACTIVE,
+              checkedIn: true,
+              checkedInAt: new Date().toISOString(),
+              elapsedSeconds: 0,
+            }
+          : booking,
+      ),
+    })),
+  extendBooking: (bookingId, extraMinutes) =>
+    set((state) => ({
+      bookings: state.bookings.map((booking) =>
+        booking.id === bookingId
+          ? {
+              ...booking,
+              extensionMinutes: booking.extensionMinutes + extraMinutes,
+            }
+          : booking,
+      ),
+    })),
+  completeBooking: (bookingId, elapsedSeconds) =>
+    set((state) => ({
+      bookings: state.bookings.map((booking) =>
+        booking.id === bookingId
+          ? {
+              ...booking,
+              status: BOOKING_STATUS.COMPLETED,
+              elapsedSeconds,
+              completedAt: new Date().toLocaleTimeString([], {
+                hour: '2-digit',
+                minute: '2-digit',
+              }),
+            }
+          : booking,
+      ),
+    })),
+  cancelBooking: (bookingId, reason) =>
+    set((state) => ({
+      bookings: state.bookings.map((booking) =>
+        booking.id === bookingId
+          ? {
+              ...booking,
+              status: BOOKING_STATUS.CANCELLED,
+              cancellationReason: reason ?? MESSAGES.bookings.DEFAULT_CANCELLATION_REASON,
+            }
+          : booking,
+      ),
     })),
 }));
