@@ -1,7 +1,7 @@
 import { API_ERROR_CODES } from '@/constants/ConstantsDomain';
 import type { ApiError } from '@/types/TypesApi';
 
-export const CONST_WELCOME_MSG = 'Welcome to ParkEZ' as const;
+export const CONST_WELCOME_MSG = 'Welcome to PullOver' as const;
 
 /**
  * Centralized user-facing & error messages dictionary.
@@ -12,15 +12,15 @@ export const MESSAGES = {
     WELCOME_TITLE: CONST_WELCOME_MSG,
     HOME_PLACEHOLDER: 'Your Home screen will be built here.',
     PHONE_TITLE: "What's your phone number?",
-    PHONE_DESCRIPTION: "We'll use your number to verify your account and help keep ParkEZ secure.",
+    PHONE_DESCRIPTION: "We'll use your number to verify your account and help keep PullOver secure.",
     INVALID_OTP_TITLE: 'Invalid OTP',
     INVALID_OTP_BODY: 'Please enter the correct OTP.',
     OTP_RESENT_TITLE: 'OTP Resent',
     OTP_RESENT_DEMO_BODY: 'Demo mode: no actual SMS was sent.',
-    ROLE_SCREEN_TITLE: 'How will you use ParkEZ?',
+    ROLE_SCREEN_TITLE: 'How will you use PullOver?',
     ROLE_SCREEN_SUBTITLE: 'You can switch or add roles anytime from Profile.',
     TERMS_SCREEN_TITLE: 'Community Terms',
-    TERMS_SCREEN_SUBTITLE: 'Please review our core rules before using ParkEZ.',
+    TERMS_SCREEN_SUBTITLE: 'Please review our core rules before using PullOver.',
     SUBSCRIPTION_TITLE: 'Commercial Lot Plans',
     SUBSCRIPTION_SUBTITLE: 'Choose a tier based on the total number of parking bays you operate.',
     SUBSCRIPTION_PREVIEW_NOTICE:

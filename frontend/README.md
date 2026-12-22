@@ -1,6 +1,6 @@
 # Bengaluru Park Sakhi
 
-Wire all existing ParkEZ screens into a single, fully interactive mobile app prototype (390×844 mobile frame) following `BRAINSTORMING.md` and `USER_FLOWS_AND_SCREENS.md`, using realistic local mock data and React state.
+Wire all existing PullOver screens into a single, fully interactive mobile app prototype (390×844 mobile frame) following `BRAINSTORMING.md` and `USER_FLOWS_AND_SCREENS.md`, using realistic local mock data and React state.
 STRICT RULES — DO NOT INVENT EXTRA FEATURES:
 - Keep payments 100% cash/offline (Locked Agreed Cash Price card only — NO credit card or online payment forms).
 - In-app Chat is ONLY for Home Parking (Homeowners <-> Users). Commercial Parking Lots must NOT have chat.
@@ -16,13 +16,13 @@ Wire these exact interactive flows:
 2. Driver/Rider Flow:
    - Explore Map/List -> Filter Sheet (Vehicle Type Car/Bike, Area, Home vs. Lot, Amenities like CCTV/EV, Duration, Empty Now) -> updates visible spots live.
    - Spot/Lot Details -> checks selected vehicle in "My Vehicles" (Cars & Bikes). If no vehicle exists yet, prompt to quick-add one. Show Smart Fit Check (warn/block if vehicle is too tall/big).
-   - Booking Summary -> Home Parking goes to Pending Requests Tracker (live countdown timer + free cancel); Commercial Lot goes straight to Confirmed (Instant Book) and decrements the Dedicated ParkEZ Quota.
+   - Booking Summary -> Home Parking goes to Pending Requests Tracker (live countdown timer + free cancel); Commercial Lot goes straight to Confirmed (Instant Book) and decrements the Dedicated PullOver Quota.
    - Active Session -> simulate "Scan Check-In QR / Enter PIN" (spot becomes Occupied) -> simulate "15-min Pre-Expiry Alert", "Request Extension", and "Overstay Mode" (auto-updates cash total) -> "Scan Exit QR" (spot becomes Empty, moves to Previous Parks).
    - Post-Session -> Leave Rating (two-way for Home Parking, one-way for Commercial Lot) or open 24h "Report Issue" modal with proof upload.
 3. Homeowner Flow:
    - Toggle spot Empty/Occupied manually -> Incoming Requests Queue with live countdown -> Accept (unlocks Home Chat + moves to Active Session) or Decline -> Confirm QR/PIN Check-In & Manual Exit (or Release Spot / Mark No-Show after grace) -> records entry in Parking Log -> Rate Driver.
 4. Commercial Lot Flow:
-   - Lot Dashboard shows live Dedicated ParkEZ Quota (Car/Bike spots) -> Lot QR & Manual Entry/Exit screen updates occupied/empty quota -> records entry in Lot Parking Log.
+   - Lot Dashboard shows live Dedicated PullOver Quota (Car/Bike spots) -> Lot QR & Manual Entry/Exit screen updates occupied/empty quota -> records entry in Lot Parking Log.
 5. Profile, Verification & Trust:
    - Post-signup Government ID Verification screen from Profile toggles the "Verified" badge on the profile.
    - Users & Homeowners show Small Bio, Cancellation Reliability Pill, and Sortable Ratings ("Ratings Taken" / "Ratings Given" tabs, sorted by Newest/Highest/Lowest). Commercial Lots show One-Way User Reviews only.

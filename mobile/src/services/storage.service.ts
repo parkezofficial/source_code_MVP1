@@ -82,7 +82,7 @@ function getKv(): KeyValueAdapter {
     // Lazy-require react-native-mmkv so Expo Go doesn't evaluate NitroModules at module load time.
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { createMMKV } = require('react-native-mmkv') as typeof import('react-native-mmkv');
-    const mmkv: MMKV = createMMKV({ id: 'parkez-storage' });
+    const mmkv: MMKV = createMMKV({ id: 'pullover-storage' });
     mmkvInstance = mmkv;
   } catch {
     // Fallback for Jest or environments without native MMKV JSI bindings

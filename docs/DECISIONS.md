@@ -1,4 +1,4 @@
-# ParkEZ — Architecture & Teamwork Decision Log
+# PullOver — Architecture & Teamwork Decision Log
 
 A shared log for all developers and AI coding agents. Add a new entry at the top whenever a PR establishes or changes a convention.
 
@@ -69,7 +69,7 @@ A shared log for all developers and AI coding agents. Add a new entry at the top
 - **Author / Teammate:** Aditya Pachupate
 - **Decision:** Prefixed all files in `mobile/src/constants/` with `Constants`: `ConstantsApi.ts`, `ConstantsAppConfig.ts`, `ConstantsDomain.ts`, `ConstantsMessages.ts`, `ConstantsStorageKeys.ts`, `ConstantsTheme.ts`, and updated all imports and docs across the repo.
 - **Why:** Makes constants files immediately distinguishable by filename across editor tabs and imports (`@/constants/ConstantsDomain`, `@/constants/ConstantsMessages`, etc.).
-- **Take Care Of:** Always name any new file inside `mobile/src/constants/` with the `Constants` prefix (`Constants<Topic>.ts`), and close any stale `useParkezStore.ts` editor buffer so it is not auto-saved back onto disk.
+- **Take Care Of:** Always name any new file inside `mobile/src/constants/` with the `Constants` prefix (`Constants<Topic>.ts`), and close any stale `usePulloverStore.ts` editor buffer so it is not auto-saved back onto disk.
 
 ## 2026-12-20 — Module 2 Step 4: API Endpoints & HTTP Client
 - **Author / Teammate:** Aditya Pachupate
@@ -104,11 +104,11 @@ A shared log for all developers and AI coding agents. Add a new entry at the top
   - Created `mobile/src/constants/domain.ts` (roles `CONST_ROLE_*` / `ROLES`, `DEFAULT_ROLE`, `VEHICLE_TYPES`, `PARKING_TYPES`, `SPOT_AVAILABILITY`, `SPOT_IMAGE_KEYS`, `PRICING_DURATIONS`, `CONST_SETTLEMENT_CASH`, `BOOKING_STATUS`, `RECORD_STATES`, `CHAT_SENDERS`, `RATING_DIRECTIONS`, `NOTICE_TONES`, `FILTER_DEFAULTS`, `API_ERROR_CODES`) and `mobile/src/constants/storageKeys.ts` (`STORAGE_KEYS`, `SECURE_KEYS`).
   - Updated `mobile/src/types/domain.ts` to derive its union types directly from `src/constants/domain.ts`.
   - Expanded `mobile/src/constants/messages.ts` (`CONST_WELCOME_MSG`, `onboarding`, `vehicleFit`, `vehicles`, `explore`, `bookings`) and `mobile/src/constants/appConfig.ts` (`SWITCHABLE_ROLES`, `AMENITY_KEYS`, `ONBOARDING_TERMS`, `COMMERCIAL_PRO_PLAN`), and refactored `utils/`, `services/`, `store/`, `app/(tabs)/`, and `modules/` to eliminate hardcoded role/type/status/message strings.
-  - Renamed files to avoid the `parkez`/`parkex` brand word in filenames: `constants/parkez.ts` → `constants/appConfig.ts`, `store/useParkezStore.ts` → `store/app.store.ts` (`useAppStore`), `utils/__tests__/parkezModel.test.ts` → `utils/__tests__/domainLogic.test.ts`.
+  - Renamed files to avoid the `pullover`/`parkex` brand word in filenames: `constants/pullover.ts` → `constants/appConfig.ts`, `store/usePulloverStore.ts` → `store/app.store.ts` (`useAppStore`), `utils/__tests__/pulloverModel.test.ts` → `utils/__tests__/domainLogic.test.ts`.
   - Added Module 2 Step 1 (`storage.service.ts` with MMKV v4 + SecureStore + Web/Jest fallbacks) and Step 2 (client Zustand stores `auth.store.ts`, `role.store.ts`, `exploreFilter.store.ts`, `ui.store.ts` + unit tests).
   - Note: PR #4 also introduced `mobile/src/store/app.store.ts` alongside the modular `auth`/`role`/`exploreFilter`/`ui` stores; both now share `DEFAULT_ROLE` and `FILTER_DEFAULTS` from `@/constants/domain`.
 - **Why:** Eliminates magic string literals (`'driver'`, `'car'`, `'All areas'`, `'Hour'`, `'Cash at spot'`, error strings) across stores, utils, services, and UI screens, keeps TypeScript types locked to exact constant values, and keeps filenames clean and domain-focused without app branding.
-- **Take Care Of:** Never write raw role/type/status literals or inline user/error copy in code—always add/import them from `mobile/src/constants/domain.ts`, `storageKeys.ts`, `appConfig.ts`, or `messages.ts`, and do not include `parkez`/`parkex` in mobile filenames. `isHydrated` in `auth.store.ts` tracks whether `SecureStore` token check finished on launch before routing away from splash.
+- **Take Care Of:** Never write raw role/type/status literals or inline user/error copy in code—always add/import them from `mobile/src/constants/domain.ts`, `storageKeys.ts`, `appConfig.ts`, or `messages.ts`, and do not include `pullover`/`parkex` in mobile filenames. `isHydrated` in `auth.store.ts` tracks whether `SecureStore` token check finished on launch before routing away from splash.
 
 ## 2026-12-18 — Module 1 Theme Tokens & Onboarding Color Cleanup
 - **Author / Teammate:** Aditya Pachupate
@@ -129,6 +129,6 @@ A shared log for all developers and AI coding agents. Add a new entry at the top
   - Renamed spot rate fields to `<vehicleType><Time>Rate` (`carHourlyRate`, `bikeHourlyRate`, and optional `carDailyRate?`, `bikeDailyRate?`, `carMonthlyRate?`, `bikeMonthlyRate?`, `carYearlyRate?`, `bikeYearlyRate?`).
   - Renamed commercial bay quota fields to `carTotalBays`, `carOccupiedBays`, `bikeTotalBays`, `bikeOccupiedBays` (and `carAvailableBays`, `bikeAvailableBays` on `PublicSpotDTO`).
   - Centralized messages and `resolveApiErrorMessage()` in `mobile/src/constants/messages.ts` with dynamic formatters (e.g., `PIN_LOCKED_OUT(retryAfterSeconds?)`, `OTP_RESEND_WAIT(seconds)`).
-  - Configured `jest-expo` + `@react-native/jest-preset` and `"types": ["jest"]` in `mobile/tsconfig.json`; ported all tests to `mobile/src/utils/__tests__/parkezModel.test.ts` (8/8 passing).
+  - Configured `jest-expo` + `@react-native/jest-preset` and `"types": ["jest"]` in `mobile/tsconfig.json`; ported all tests to `mobile/src/utils/__tests__/pulloverModel.test.ts` (8/8 passing).
 - **Why:** Explicit naming prevents confusing bay counts with prices; optional extended rates let owners offer hourly-only parking while `getSpotRate()` falls back to MVP multipliers; centralized `resolveApiErrorMessage()` handles offline + dynamic server `Retry-After` errors consistently.
 - **Take Care Of:** Do not re-add `CHECK_IN_PIN` or mock arrays to `constants/`; keep mocks strictly in `services/__mocks__/mockData.ts` (Module 2). Keep `calculateCashTotal()` as preview-only (backend owns the final settlement ledger).

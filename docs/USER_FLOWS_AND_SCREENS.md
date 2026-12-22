@@ -1,4 +1,4 @@
-# ParkEZ — User Flows & Planned Screens
+# PullOver — User Flows & Planned Screens
 
 > **Reference:** Built directly from [BRAINSTORMING.md](./BRAINSTORMING.md). Covers all end-to-end user journeys and every screen required for the mobile app (supporting both **Cars & Bikes**).
 
@@ -6,10 +6,10 @@
 
 ## 1. Navigation & Role Structure
 
-ParkEZ supports **3 user modes** (users can switch between Driver/Rider and Host/Owner if applicable, or sign up directly for a role):
+PullOver supports **3 user modes** (users can switch between Driver/Rider and Host/Owner if applicable, or sign up directly for a role):
 1. **Driver / Rider (User)** — Finds, filters, reserves, checks in/out, chats, pays cash offline, and rates (for both cars & bikes).
 2. **Homeowner (Residential Host)** — Free registration; lists home parking (car, bike, or both), approves/declines requests, manages spot status, views logs, and exchanges two-way ratings.
-3. **Commercial / Paid Parking Lot Owner** — Subscription required; configures a Dedicated ParkEZ Quota, uses Instant Book, manages QR/manual check-in & check-out, views logs, and receives one-way ratings.
+3. **Commercial / Paid Parking Lot Owner** — Subscription required; configures a Dedicated PullOver Quota, uses Instant Book, manages QR/manual check-in & check-out, views logs, and receives one-way ratings.
 
 ### Bottom Tab Navigation by Role
 
@@ -105,7 +105,7 @@ flowchart TD
 
 ### Flow 4: Commercial Parking Lot Quota & Traffic Flow
 
-1. **Setup:** Owner subscribes, registers lot details (supported **Cars / Bikes / Both**, dimensions, height clearance for cars, amenities, separate/tiered pricing), and sets a **Dedicated ParkEZ Quota** (e.g., `10 Car App Spots`, `15 Bike App Spots`).
+1. **Setup:** Owner subscribes, registers lot details (supported **Cars / Bikes / Both**, dimensions, height clearance for cars, amenities, separate/tiered pricing), and sets a **Dedicated PullOver Quota** (e.g., `10 Car App Spots`, `15 Bike App Spots`).
 2. **Walk-In Traffic:** Handled completely outside the app in the rest of the lot — **zero manual updates** needed.
 3. **App Bookings:**
    - User uses **Instant Book** → reserved count increases in the matching vehicle quota.
@@ -183,10 +183,10 @@ flowchart TD
 
 | ID | Screen Name | Purpose & Key Elements |
 | :--- | :--- | :--- |
-| **D1** | **Lot Dashboard (ParkEZ Quota)** | Live view of **ParkEZ Quota** split by vehicle type if applicable (e.g., `7/10 Car Spots`, `12/15 Bike Spots`), active Instant Bookings, and quick **Scan / Manual Entry-Exit** buttons. |
-| **D2** | **Add / Edit Parking Lot & Quota** | Lot details, **Supported Vehicles (Car / Bike / Both)**, dimensions, **max height clearance**, amenities (CCTV, EV, guard), pricing tiers, **Dedicated ParkEZ Quota counts**, and Instant Book rules. |
+| **D1** | **Lot Dashboard (PullOver Quota)** | Live view of **PullOver Quota** split by vehicle type if applicable (e.g., `7/10 Car Spots`, `12/15 Bike Spots`), active Instant Bookings, and quick **Scan / Manual Entry-Exit** buttons. |
+| **D2** | **Add / Edit Parking Lot & Quota** | Lot details, **Supported Vehicles (Car / Bike / Both)**, dimensions, **max height clearance**, amenities (CCTV, EV, guard), pricing tiers, **Dedicated PullOver Quota counts**, and Instant Book rules. |
 | **D3** | **Lot QR Code & Manual Entry/Exit** | Printable/displayable **Entry & Exit QR Code** for the gate + quick list to trigger **Manual Entry** or **Manual Exit** for booked cars/bikes. |
-| **D4** | **Lot Parking Log** | Searchable log of all ParkEZ app vehicles (cars & bikes) parked, timestamps, overstays, and cash totals. |
+| **D4** | **Lot Parking Log** | Searchable log of all PullOver app vehicles (cars & bikes) parked, timestamps, overstays, and cash totals. |
 | **D5** | **Lot Public Profile** | Lot photos, **Lot Phone Number & Call CTA (visible upfront)**, supported vehicles, amenities, height/area limits, **Verified Badge** (if Gov ID verified), and **One-Way User Reviews** (sortable). |
 | **D6** | **Subscription & Plan Management** | Current paid plan status, renewal date, billing history, and upgrade/cancel options. |
 
@@ -198,7 +198,7 @@ flowchart TD
 | :--- | :--- | :--- |
 | **E1** | **Government ID Verification (Post-Signup)** | Accessed anytime from Profile/Settings: upload Gov ID (front/back + selfie check) to unlock the **Verified Badge** (*Unverified / Pending / Verified*). |
 | **E2** | **Chat Inbox (Home Parking Only)** | List of active and past Home Parking conversations between users and homeowners with unread badges (not shown for Commercial Lots). |
-| **E3** | **Booking Chat Thread (Home Parking Only)** | Real-time messaging between user and homeowner + persistent top banner: *"Keep all pricing and arrival messages in ParkEZ chat to protect yourself in disputes."* |
+| **E3** | **Booking Chat Thread (Home Parking Only)** | Real-time messaging between user and homeowner + persistent top banner: *"Keep all pricing and arrival messages in PullOver chat to protect yourself in disputes."* |
 | **E4** | **Ratings & Reviews List** | Full-screen sortable view (Newest, Oldest, Highest, Lowest) with tabs for **Ratings Taken** and **Ratings Given** (Home/User) or **Reviews Received** (Commercial Lot). |
 | **E5** | **Leave Rating & Review** | Star rating + comment after completed session (two-way for User/Homeowner; one-way User → Commercial Lot). |
 | **E6** | **Booking Cancellation Modal** | Shows whether cancellation is **within free grace** or will **affect cancellation reliability badge**, plus reason selector. |
