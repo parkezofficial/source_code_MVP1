@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
-import { createMMKV, type MMKV } from 'react-native-mmkv';
+import type { MMKV } from 'react-native-mmkv';
 
 import { ROLES } from '@/constants/ConstantsDomain';
 import { SECURE_KEYS, STORAGE_KEYS } from '@/constants/ConstantsStorageKeys';
@@ -59,16 +59,30 @@ function createMemoryAdapter(): KeyValueAdapter {
 
 let mmkvInstance: KeyValueAdapter | null = null;
 
+function isExpoGoRuntime(): boolean {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const mod = require('expo-constants') as typeof import('expo-constants');
+    const storeClient = mod.ExecutionEnvironment?.StoreClient ?? 'storeClient';
+    return mod.default?.executionEnvironment === storeClient;
+  } catch {
+    return false;
+  }
+}
+
 function getKv(): KeyValueAdapter {
   if (mmkvInstance) return mmkvInstance;
 
-  if (Platform.OS === 'web') {
+  if (Platform.OS === 'web' || isExpoGoRuntime()) {
     mmkvInstance = createMemoryAdapter();
     return mmkvInstance;
   }
 
   try {
-    const mmkv: MMKV = createMMKV({ id: 'parkez-storage' });
+    // Lazy-require react-native-mmkv so Expo Go doesn't evaluate NitroModules at module load time.
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { createMMKV } = require('react-native-mmkv') as typeof import('react-native-mmkv');
+    const mmkv: MMKV = createMMKV({ id: 'pullover-storage' });
     mmkvInstance = mmkv;
   } catch {
     // Fallback for Jest or environments without native MMKV JSI bindings

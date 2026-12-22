@@ -98,12 +98,12 @@ export const ONBOARDING_TERMS = [
 
 export const COMMERCIAL_PRO_PLAN = {
   NAME: 'Pro Lot',
-  BAY_CAP_TEXT: 'Up to 50 dedicated ParkEZ bays',
+  BAY_CAP_TEXT: 'Up to 50 dedicated PullOver bays',
   MONTHLY_PRICE_TEXT: '₹1,999',
   PERIOD_TEXT: '/ month',
   FEATURES: [
     'PIN & QR Gate Verification',
     'Real-Time Empty/Occupied Status',
-    'Dedicated ParkEZ quota',
+    'Dedicated PullOver quota',
   ] as const,
 } as const;

@@ -8,9 +8,9 @@ import {
   calculateCashTotal,
   checkVehicleFit,
   filterSpots,
-} from "@/lib/parkez-model";
+} from "@/lib/pullover-model";
 
-describe("ParkEZ product rules", () => {
+describe("PullOver product rules", () => {
   it("keeps exactly four role tabs and excludes commercial chat", () => {
     expect(ROLE_TABS.driver.map((tab) => tab.label)).toEqual([
       "Explore",

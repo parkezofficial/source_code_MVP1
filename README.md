@@ -1,6 +1,6 @@
-# ParkEZ
+# PullOver
 
-ParkEZ is a parking marketplace project connecting drivers with available private and commercial parking spaces.
+PullOver is a parking marketplace project connecting drivers with available private and commercial parking spaces.
 
 ## Project Structure
 
@@ -11,7 +11,7 @@ ParkEZ is a parking marketplace project connecting drivers with available privat
 
 ## Mobile Application Migration
 
-We are migrating the existing ParkEZ web frontend to a React Native mobile application.
+We are migrating the existing PullOver web frontend to a React Native mobile application.
 
 **Development branch:** `feature/mobile-app-setup`
 

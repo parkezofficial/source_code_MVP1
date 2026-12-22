@@ -29,11 +29,11 @@ export const ENDPOINTS = {
   SPOTS: {
     LIST: `${V1}${API_PATH_SEGMENTS.SPOTS}`,
     BY_ID: (spotId: string): string => `${V1}${API_PATH_SEGMENTS.SPOTS}/${spotId}`,
-    HOST_PUBLIC: (hostId: string): string =>
-      `${V1}${API_PATH_SEGMENTS.HOSTS}/${hostId}${API_PATH_SEGMENTS.PUBLIC_SUFFIX}`,
     REVIEWS: `${V1}${API_PATH_SEGMENTS.REVIEWS}`,
   },
   HOST: {
+    PUBLIC: (hostId: string): string =>
+      `${V1}${API_PATH_SEGMENTS.HOSTS}/${hostId}${API_PATH_SEGMENTS.PUBLIC_SUFFIX}`,
     DASHBOARD: `${V1}${API_PATH_SEGMENTS.HOST.DASHBOARD}`,
     SPACE: `${V1}${API_PATH_SEGMENTS.HOST.SPACE}`,
     AVAILABILITY: `${V1}${API_PATH_SEGMENTS.HOST.AVAILABILITY}`,

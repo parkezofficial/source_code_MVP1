@@ -1,8 +1,40 @@
-# ParkEZ — Architecture & Teamwork Decision Log
+# PullOver — Architecture & Teamwork Decision Log
 
 A shared log for all developers and AI coding agents. Add a new entry at the top whenever a PR establishes or changes a convention.
 
 ---
+
+## 2026-12-22 — Module 2 Deferred Cleanup: `app.store.ts` Direct `__mocks__/mockData.ts` Import
+- **Author / Teammate:** Aditya Pachupate
+- **Decision:** Explicitly tracking the removal (or `__DEV__` gating) of `mobile/src/store/app.store.ts`'s direct import of `mobile/src/services/__mocks__/mockData.ts` as the **only remaining deferred cleanup item** for Module 2. Module 2 itself is otherwise functionally complete and does not block Module 3.
+- **Why:** Existing prototype UI screens (`Explore`, `Bookings`, `Vehicles`) still read and mutate temporary entity arrays through `useAppStore`. Removing `mockData.ts` right now would break those screens before TanStack Query hooks and Module 2 services replace them.
+- **Take Care Of:** Once Module 3 adds `QueryClientProvider` in `mobile/src/app/_layout.tsx` and **all** screens in Modules 4–5 migrate off `useAppStore` to TanStack Query + Module 2 services, remove `app.store.ts` (or gate `__mocks__/mockData.ts` strictly behind `__DEV__`) so mock fixtures are excluded from production builds. If running without a live backend in dev, wire mocks via `registerDevMockHandler` in `mobile/src/services/api/client.ts`.
+
+## 2026-12-22 — Module 2 Domain Services Completion (Lots, Logs, Bookings, Chat, Disputes)
+- **Author / Teammate:** Aditya Pachupate
+- **Decision:**
+  - Completed Module 2 domain API services in `mobile/src/services/`: `lots.service.ts` (`updateLotSetup`, `updateLotQuota`, `recordGateEntry`, `recordGateExit`), `logs.service.ts` (`getLogs`, `exportLogsCsv`), `bookings.service.ts` (`getBookings`, `getBookingById`, `createBooking`, `acceptBooking`, `declineBooking`, `cancelBooking`, `checkInBooking`, `extendBooking`, `checkOutBooking`, `submitRating`), `chat.service.ts` (`getThreads`, `getMessages`, `sendMessage`), and `disputes.service.ts` (`createDispute`).
+  - Added all corresponding request/response DTOs (`LogQueryParams`, `LogExportResponse`, `BookingQueryParams`, `CreateBookingInput`, `DeclineBookingInput`, `CancelBookingInput`, `CheckInBookingInput`, `ExtendBookingInput`, `CheckOutBookingResponse`, `ChatThreadDTO`, `ChatMessagesQueryParams`, `SendChatMessageInput`, `CreateDisputeInput`, `DisputeDTO`, `ParkingLogResponse`, `ChatMessagesResponse`) in `mobile/src/types/TypesApi.ts` with JSDoc comments.
+  - Added Jest unit tests for every new service (`lots.service.test.ts`, `logs.service.test.ts`, `bookings.service.test.ts`, `chat.service.test.ts`, `disputes.service.test.ts`).
+- **Why:** Completes the full Priority 2 data & service layer so Priority 4–5 UI modules can bind to typed service contracts (and TanStack Query hooks) without touching raw `fetch` or endpoint strings.
+- **Take Care Of:** Keep all UI screens calling these services (never `apiClient` or `ENDPOINTS` directly), and preserve Commercial Lot chat exclusion (`chatService` is for Home Parking only). Note: `mobile/src/store/app.store.ts` still imports `mobile/src/services/__mocks__/mockData.ts` for temporary prototype UI state—once Module 4–5 screens switch to TanStack Query + Module 2 services, remove that import so `__mocks__/` is excluded from production builds.
+
+## 2026-12-22 — Host Service Naming, Lot Input DTOs & JSDoc Comment Standard
+- **Author / Teammate:** Aditya Pachupate
+- **Decision:**
+  - Moved `ENDPOINTS.SPOTS.HOST_PUBLIC` → `ENDPOINTS.HOST.PUBLIC` in `mobile/src/services/api/endpoints.ts` and standardized `hostService` methods in `mobile/src/services/host.service.ts` to `getHostPublicProfile`, `getHostDashboard`, `saveHostSpace`, and `toggleHostAvailability` (verified with `mobile/src/services/__tests__/host.service.test.ts` and updated `spots.service.test.ts`).
+  - Added `HostDashboardDTO`, `SaveHostSpaceInput`, `UpdateLotSetupInput`, `UpdateLotQuotaInput`, `GateScanInput`, and `GateScanResponse` to `mobile/src/types/TypesApi.ts` with JSDoc comments explaining each type and why server-owned (`id`, `updatedAt`) and live occupancy (`carOccupiedBays`, `bikeOccupiedBays`) fields are omitted from setup payloads.
+  - Added a Documentation & Comments rule to `AGENTS.md` requiring short, clear comments on everything we code (types/DTOs, constants, services, stores, middlewares, hooks, utils, and components) so developers immediately understand what each piece does and why.
+- **Why:** Keeps endpoint/method naming consistent (`Host` prefix), prevents setup forms from overwriting live bay occupancy or server-managed fields, and ensures future developers and AI agents immediately understand type boundaries from inline JSDoc comments.
+- **Take Care Of:** Always include short, clear comments on everything we code (and document omitted/constrained fields in `TypesApi.ts`) so teammates and AI agents can understand the intent immediately.
+
+## 2026-12-22 — Expo Go Safe Lazy-Load for MMKV (`NitroModules`)
+- **Author / Teammate:** Aditya Pachupate
+- **Decision:**
+  - Added `react-native-nitro-modules` (required peer dependency for `react-native-mmkv` v4) in `mobile/package.json`.
+  - Updated `mobile/src/services/storage.service.ts` to replace the top-level `react-native-mmkv` value import with `import type { MMKV }`, and to lazy-require `expo-constants` (`isExpoGoRuntime()`) and `react-native-mmkv` inside `getKv()`, falling back to the in-memory adapter on Web and Expo Go (`ExecutionEnvironment.StoreClient`).
+- **Why:** A static top-level import of `react-native-mmkv` evaluates `react-native-nitro-modules` at bundle load time, crashing Expo Go on boot with `Failed to get NitroModules`. Lazy-requiring inside `getKv()` preserves MMKV in native dev/EAS builds while keeping Expo Go and Jest working without native NitroModules bindings.
+- **Take Care Of:** Keep `react-native-mmkv` as `import type` only at the top of `storage.service.ts` (never a static value import). When installing packages with `npm`, always pass `--no-package-lock` so `bun.lock` stays the sole lockfile.
 
 ## 2026-12-22 — Mobile Bookings Screen (3-Tab Layout) & Live Booking Details Timer
 - **Author / Teammate:** Sudhanshu Uttarwar
@@ -16,6 +48,23 @@ A shared log for all developers and AI coding agents. Add a new entry at the top
 - **Why:** Gives drivers clear separation between ongoing/upcoming bookings, completed history, and cancelled stays while providing an immediate, background-resilient countdown view on tap without breaking existing Module 1–2 contracts.
 - **Take Care Of:** Keep `calculateCashTotal()` labeled as a cash settlement preview/estimate until backend check-out ledger APIs (`bookings.service.ts` + TanStack Query) replace the temporary `app.store.ts` booking mutations. Keep `mobile/src/app/(tabs)/bookings.tsx` and `mobile/src/app/booking/[id].tsx` as thin route wrappers.
 
+## 2026-12-21 — Rating & Review Product Rule (Owner Rating-Only vs. Spot/Driver/Lot Reviews)
+- **Author / Teammate:** Aditya Pachupate
+- **Decision:**
+  - Added `RATING_DIRECTIONS.SPOT` (`'spot'`) and `REVIEW_SORT_OPTIONS` (`recent`, `highest`, `lowest`) to `mobile/src/constants/ConstantsDomain.ts` and `ReviewSortOption` to `mobile/src/types/TypesDomain.ts`.
+  - Updated `ReviewDTO` (`targetType`, optional `comment?`), `ReviewQueryParams` (`driverId?`, `targetType?`, `sort?: ReviewSortOption`), and added discriminated `SubmitRatingInput` in `mobile/src/types/TypesApi.ts`: **Owner (`host`) receives star rating + tags only (no `comment`), while Parking Spot (`spot`), Driver (`driver`), and Commercial Lot (`lot`) support both star rating and written review (`comment`)**.
+  - Updated `docs/MIGRATION_PLAN.md`, moved `getHostPublicProfile` → `hostService.getPublicProfile` in `mobile/src/services/host.service.ts`, renamed `getReviews` → `getSpotReviews` in `mobile/src/services/spots.service.ts`, and expanded `spots.service.test.ts`.
+- **Why:** Enforces the exact business rule at compile time so the Rating screen (Module 5A) and Profile/Public Profile screens (Module 4C/4F) never send or render written reviews on Owner (`host`) targets.
+- **Take Care Of:** Always pass `targetType` from `RATING_DIRECTIONS` when fetching or submitting ratings/reviews, and hide the comment box when `targetType === RATING_DIRECTIONS.HOST`.
+
+## 2026-12-21 — Industry-Standard Service Namespace Split & `vehicles.service.ts` / `spots.service.ts`
+- **Author / Teammate:** Aditya Pachupate
+- **Decision:**
+  - Split spot-related services 1:1 by backend resource/role namespace instead of combining all roles into `spots.service.ts`: `spots.service.ts` (Driver discovery & spot/lot reviews via `getSpotReviews`), `host.service.ts` (Homeowner `/api/v1/host/*`), `lots.service.ts` (Commercial `/api/v1/lots/*`), and `logs.service.ts` (shared `/api/v1/logs/*`).
+  - Completed `mobile/src/services/vehicles.service.ts` (`getVehicles`, `createVehicle`, `updateVehicle`, `deleteVehicle`) + `vehicles.service.test.ts`, and `mobile/src/services/spots.service.ts` (`getSpots`, `getSpotById`, `getSpotReviews`) + `spots.service.test.ts`.
+- **Why:** Prevents merge conflicts across teammates working in parallel on Explore (4C), Homeowner (4D), and Commercial (4E), mirrors `endpoints.ts` 1:1, and keeps each service single-responsibility.
+- **Take Care Of:** Keep public read endpoints in `spots.service.ts`, Homeowner operations/public profile in `host.service.ts`, Commercial quota/gate endpoints in `lots.service.ts`, and shared log queries/exports in `logs.service.ts`.
+
 ## 2026-12-20 — Prefix All Type Filenames with `Types`
 - **Author / Teammate:** Aditya Pachupate
 - **Decision:** Renamed `mobile/src/types/api.ts` → `TypesApi.ts` and `mobile/src/types/domain.ts` → `TypesDomain.ts`, updating all `@/types/*` imports, `AGENTS.md`, and `docs/MIGRATION_PLAN.md`.
@@ -26,7 +75,7 @@ A shared log for all developers and AI coding agents. Add a new entry at the top
 - **Author / Teammate:** Aditya Pachupate
 - **Decision:** Prefixed all files in `mobile/src/constants/` with `Constants`: `ConstantsApi.ts`, `ConstantsAppConfig.ts`, `ConstantsDomain.ts`, `ConstantsMessages.ts`, `ConstantsStorageKeys.ts`, `ConstantsTheme.ts`, and updated all imports and docs across the repo.
 - **Why:** Makes constants files immediately distinguishable by filename across editor tabs and imports (`@/constants/ConstantsDomain`, `@/constants/ConstantsMessages`, etc.).
-- **Take Care Of:** Always name any new file inside `mobile/src/constants/` with the `Constants` prefix (`Constants<Topic>.ts`), and close any stale `useParkezStore.ts` editor buffer so it is not auto-saved back onto disk.
+- **Take Care Of:** Always name any new file inside `mobile/src/constants/` with the `Constants` prefix (`Constants<Topic>.ts`), and close any stale `usePulloverStore.ts` editor buffer so it is not auto-saved back onto disk.
 
 ## 2026-12-20 — Module 2 Step 4: API Endpoints & HTTP Client
 - **Author / Teammate:** Aditya Pachupate
@@ -61,11 +110,11 @@ A shared log for all developers and AI coding agents. Add a new entry at the top
   - Created `mobile/src/constants/domain.ts` (roles `CONST_ROLE_*` / `ROLES`, `DEFAULT_ROLE`, `VEHICLE_TYPES`, `PARKING_TYPES`, `SPOT_AVAILABILITY`, `SPOT_IMAGE_KEYS`, `PRICING_DURATIONS`, `CONST_SETTLEMENT_CASH`, `BOOKING_STATUS`, `RECORD_STATES`, `CHAT_SENDERS`, `RATING_DIRECTIONS`, `NOTICE_TONES`, `FILTER_DEFAULTS`, `API_ERROR_CODES`) and `mobile/src/constants/storageKeys.ts` (`STORAGE_KEYS`, `SECURE_KEYS`).
   - Updated `mobile/src/types/domain.ts` to derive its union types directly from `src/constants/domain.ts`.
   - Expanded `mobile/src/constants/messages.ts` (`CONST_WELCOME_MSG`, `onboarding`, `vehicleFit`, `vehicles`, `explore`, `bookings`) and `mobile/src/constants/appConfig.ts` (`SWITCHABLE_ROLES`, `AMENITY_KEYS`, `ONBOARDING_TERMS`, `COMMERCIAL_PRO_PLAN`), and refactored `utils/`, `services/`, `store/`, `app/(tabs)/`, and `modules/` to eliminate hardcoded role/type/status/message strings.
-  - Renamed files to avoid the `parkez`/`parkex` brand word in filenames: `constants/parkez.ts` → `constants/appConfig.ts`, `store/useParkezStore.ts` → `store/app.store.ts` (`useAppStore`), `utils/__tests__/parkezModel.test.ts` → `utils/__tests__/domainLogic.test.ts`.
+  - Renamed files to avoid the `pullover`/`parkex` brand word in filenames: `constants/pullover.ts` → `constants/appConfig.ts`, `store/usePulloverStore.ts` → `store/app.store.ts` (`useAppStore`), `utils/__tests__/pulloverModel.test.ts` → `utils/__tests__/domainLogic.test.ts`.
   - Added Module 2 Step 1 (`storage.service.ts` with MMKV v4 + SecureStore + Web/Jest fallbacks) and Step 2 (client Zustand stores `auth.store.ts`, `role.store.ts`, `exploreFilter.store.ts`, `ui.store.ts` + unit tests).
   - Note: PR #4 also introduced `mobile/src/store/app.store.ts` alongside the modular `auth`/`role`/`exploreFilter`/`ui` stores; both now share `DEFAULT_ROLE` and `FILTER_DEFAULTS` from `@/constants/domain`.
 - **Why:** Eliminates magic string literals (`'driver'`, `'car'`, `'All areas'`, `'Hour'`, `'Cash at spot'`, error strings) across stores, utils, services, and UI screens, keeps TypeScript types locked to exact constant values, and keeps filenames clean and domain-focused without app branding.
-- **Take Care Of:** Never write raw role/type/status literals or inline user/error copy in code—always add/import them from `mobile/src/constants/domain.ts`, `storageKeys.ts`, `appConfig.ts`, or `messages.ts`, and do not include `parkez`/`parkex` in mobile filenames. `isHydrated` in `auth.store.ts` tracks whether `SecureStore` token check finished on launch before routing away from splash.
+- **Take Care Of:** Never write raw role/type/status literals or inline user/error copy in code—always add/import them from `mobile/src/constants/domain.ts`, `storageKeys.ts`, `appConfig.ts`, or `messages.ts`, and do not include `pullover`/`parkex` in mobile filenames. `isHydrated` in `auth.store.ts` tracks whether `SecureStore` token check finished on launch before routing away from splash.
 
 ## 2026-12-18 — Module 1 Theme Tokens & Onboarding Color Cleanup
 - **Author / Teammate:** Aditya Pachupate
@@ -86,6 +135,6 @@ A shared log for all developers and AI coding agents. Add a new entry at the top
   - Renamed spot rate fields to `<vehicleType><Time>Rate` (`carHourlyRate`, `bikeHourlyRate`, and optional `carDailyRate?`, `bikeDailyRate?`, `carMonthlyRate?`, `bikeMonthlyRate?`, `carYearlyRate?`, `bikeYearlyRate?`).
   - Renamed commercial bay quota fields to `carTotalBays`, `carOccupiedBays`, `bikeTotalBays`, `bikeOccupiedBays` (and `carAvailableBays`, `bikeAvailableBays` on `PublicSpotDTO`).
   - Centralized messages and `resolveApiErrorMessage()` in `mobile/src/constants/messages.ts` with dynamic formatters (e.g., `PIN_LOCKED_OUT(retryAfterSeconds?)`, `OTP_RESEND_WAIT(seconds)`).
-  - Configured `jest-expo` + `@react-native/jest-preset` and `"types": ["jest"]` in `mobile/tsconfig.json`; ported all tests to `mobile/src/utils/__tests__/parkezModel.test.ts` (8/8 passing).
+  - Configured `jest-expo` + `@react-native/jest-preset` and `"types": ["jest"]` in `mobile/tsconfig.json`; ported all tests to `mobile/src/utils/__tests__/pulloverModel.test.ts` (8/8 passing).
 - **Why:** Explicit naming prevents confusing bay counts with prices; optional extended rates let owners offer hourly-only parking while `getSpotRate()` falls back to MVP multipliers; centralized `resolveApiErrorMessage()` handles offline + dynamic server `Retry-After` errors consistently.
 - **Take Care Of:** Do not re-add `CHECK_IN_PIN` or mock arrays to `constants/`; keep mocks strictly in `services/__mocks__/mockData.ts` (Module 2). Keep `calculateCashTotal()` as preview-only (backend owns the final settlement ledger).

@@ -8,6 +8,7 @@ import {
   PRICING_DURATIONS,
   RATING_DIRECTIONS,
   RECORD_STATES,
+  REVIEW_SORT_OPTIONS,
   ROLES,
   SPOT_AVAILABILITY,
   SPOT_IMAGE_KEYS,
@@ -172,6 +173,8 @@ export interface ChatMessage {
 }
 
 export type RatingDirection = (typeof RATING_DIRECTIONS)[keyof typeof RATING_DIRECTIONS];
+
+export type ReviewSortOption = (typeof REVIEW_SORT_OPTIONS)[keyof typeof REVIEW_SORT_OPTIONS];
 
 export interface RatingTarget {
   name: string;

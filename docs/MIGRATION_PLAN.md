@@ -1,6 +1,6 @@
-# ParkEZ — Module-by-Module React Native Migration Plan
+# PullOver — Module-by-Module React Native Migration Plan
 
-> **Purpose:** This document is a step-by-step engineering blueprint to migrate the ParkEZ web prototype (`frontend/`) into a scalable, production-ready React Native (Expo) application (`mobile/`).
+> **Purpose:** This document is a step-by-step engineering blueprint to migrate the PullOver web prototype (`frontend/`) into a scalable, production-ready React Native (Expo) application (`mobile/`).
 >
 > **Core Principle:** Treat `frontend/` strictly as an **MVP product reference—not the final UI or architecture**. Our goal in `mobile/` is a **production-grade iOS & Android app**. Every module, library, and folder below includes **What it does**, **Why we use it**, and **Where it fits in the whole app**—so every developer on the team understands the architecture and can build **one module at a time** without guesswork.
 
@@ -28,13 +28,13 @@ Before writing any code, here is what is currently in `mobile/` after inspecting
 
 ---
 
-## 2. The Big Picture: How ParkEZ Works
+## 2. The Big Picture: How PullOver Works
 
-ParkEZ is a **3-role neighborhood parking marketplace** with **cash-only settlement** (`Cash at spot`):
+PullOver is a **3-role neighborhood parking marketplace** with **cash-only settlement** (`Cash at spot`):
 
 ```text
 ┌─────────────────────────────────────────────────────────────────────────┐
-│                         PARKEZ MOBILE APP                               │
+│                         PULLOVER MOBILE APP                               │
 │                                                                         │
 │  ┌──────────────┐   ┌──────────────────┐   ┌─────────────────────────┐  │
 │  │ Driver/Rider │   │    Homeowner     │   │  Commercial Lot Owner   │  │
@@ -56,22 +56,22 @@ ParkEZ is a **3-role neighborhood parking marketplace** with **cash-only settlem
 ```
 
 ### Key Architectural Rules from `frontend/`
-- **Source of truth for business logic:** `frontend/src/lib/parkez-model.ts` (vehicle fit check, cash total + overstay calculation, spot filtering, 4-tab-per-role rules).
+- **Source of truth for business logic:** `frontend/src/lib/pullover-model.ts` (vehicle fit check, cash total + overstay calculation, spot filtering, 4-tab-per-role rules).
 - **Commercial Lots have NO chat:** Only Home Parking supports in-app chat (`chat` / `chat-thread`). Commercial lots use Instant Book + QR/PIN + phone call only.
-- **28 screens + 3 modals** are implemented in `frontend/src/features/parkez/ParkEZApp.tsx` (1,997 lines). We will migrate those 28 screens + 3 modals first for 1:1 parity, then add the remaining 12 planned screens from `USER_FLOWS_AND_SCREENS.md`.
+- **28 screens + 3 modals** are implemented in `frontend/src/features/pullover/PullOverApp.tsx` (1,997 lines). We will migrate those 28 screens + 3 modals first for 1:1 parity, then add the remaining 12 planned screens from `USER_FLOWS_AND_SCREENS.md`.
 
 ### Data Sources: Where Every Piece of Data Comes From
 
 | Domain / Feature | Primary Source | External Web Service / SDK | Local Device / Cache |
 | :--- | :--- | :--- | :--- |
-| **Auth & Phone OTP** | ParkEZ Backend (`/api/v1/auth/*`) | Google Sign-In OAuth SDK + SMS OTP Gateway (via Backend) | `expo-secure-store` (JWT access/refresh tokens) |
-| **Spots & Map Discovery** | ParkEZ Backend (`/api/v1/spots`, PostGIS geo-search) | Google Maps / Apple Maps SDK (`react-native-maps`), `expo-location` (GPS) | TanStack Query in-memory cache |
-| **User Vehicles** | ParkEZ Backend (`/api/v1/vehicles`) | — | TanStack Query + `MMKV` (`selectedVehicleId`) |
-| **Bookings & Live Timers** | ParkEZ Backend (`/api/v1/bookings`) + WebSocket (`booking.*`) | `expo-notifications` (FCM/APNs push alerts) | `MMKV` (offline QR/PIN ticket cache) + `serverClockOffset` |
-| **Check-In / Gate QR** | ParkEZ Backend (`/api/v1/bookings/:id/check-in`, `/lots/:id/gate`) | `expo-camera` (QR scanner) | `react-native-qrcode-svg` (local QR rendering) |
-| **Homeowner & Lot Ops** | ParkEZ Backend (`/api/v1/host/*`, `/api/v1/lots/*`) + WebSocket | `expo-image-picker` (space photos) → Object Storage (S3/GCS) | `MMKV` (active role & UI preferences) |
-| **Home Parking Chat** | ParkEZ Backend (`/api/v1/chat/*`) + WebSocket (`chat.message`) | `expo-notifications` (new message push) + Apple/Google Maps (`Linking`) | TanStack Query cache |
-| **Gov ID & Disputes** | ParkEZ Backend (`/api/v1/verifications`, `/api/v1/disputes`) | Pre-signed S3/GCS Object Storage (`PUT` upload) + `expo-camera`/`image-picker` | **Never cached on disk** (Gov ID PII) |
+| **Auth & Phone OTP** | PullOver Backend (`/api/v1/auth/*`) | Google Sign-In OAuth SDK + SMS OTP Gateway (via Backend) | `expo-secure-store` (JWT access/refresh tokens) |
+| **Spots & Map Discovery** | PullOver Backend (`/api/v1/spots`, PostGIS geo-search) | Google Maps / Apple Maps SDK (`react-native-maps`), `expo-location` (GPS) | TanStack Query in-memory cache |
+| **User Vehicles** | PullOver Backend (`/api/v1/vehicles`) | — | TanStack Query + `MMKV` (`selectedVehicleId`) |
+| **Bookings & Live Timers** | PullOver Backend (`/api/v1/bookings`) + WebSocket (`booking.*`) | `expo-notifications` (FCM/APNs push alerts) | `MMKV` (offline QR/PIN ticket cache) + `serverClockOffset` |
+| **Check-In / Gate QR** | PullOver Backend (`/api/v1/bookings/:id/check-in`, `/lots/:id/gate`) | `expo-camera` (QR scanner) | `react-native-qrcode-svg` (local QR rendering) |
+| **Homeowner & Lot Ops** | PullOver Backend (`/api/v1/host/*`, `/api/v1/lots/*`) + WebSocket | `expo-image-picker` (space photos) → Object Storage (S3/GCS) | `MMKV` (active role & UI preferences) |
+| **Home Parking Chat** | PullOver Backend (`/api/v1/chat/*`) + WebSocket (`chat.message`) | `expo-notifications` (new message push) + Apple/Google Maps (`Linking`) | TanStack Query cache |
+| **Gov ID & Disputes** | PullOver Backend (`/api/v1/verifications`, `/api/v1/disputes`) | Pre-signed S3/GCS Object Storage (`PUT` upload) + `expo-camera`/`image-picker` | **Never cached on disk** (Gov ID PII) |
 | **Calls & External Maps** | — | Native Phone Dialer (`tel:`), Apple Maps / Google Maps (`Linking`) | Device OS |
 
 ---
@@ -100,7 +100,7 @@ mobile/src/
 ├── services/           # API client + domain services (mock-first, backend-ready)
 ├── store/              # Zustand client state stores (one small store per domain)
 ├── types/              # Shared TypeScript domain & API DTO types
-└── utils/              # Pure business logic & formatters (migrated from parkez-model.ts)
+└── utils/              # Pure business logic & formatters (migrated from pullover-model.ts)
 ```
 
 ### Standard Feature Folder Layout (`src/modules/<feature>/`)
@@ -118,9 +118,9 @@ src/modules/<feature>/
 
 ## 4. Why Each Layer & Library Exists (Context & Rationale)
 
-| Layer / Tool | What It Does | Why We Use It (Scaling & Collaboration) | Where It Fits in ParkEZ |
+| Layer / Tool | What It Does | Why We Use It (Scaling & Collaboration) | Where It Fits in PullOver |
 | :--- | :--- | :--- | :--- |
-| **`utils/`** (`parkez-model` logic) | Pure TypeScript functions for vehicle fit, cash pricing, overstay, and spot filtering. | Zero React/RN dependencies—100% unit-testable with Jest and reusable across any screen. | Used by `explore`, `booking`, `vehicles`, `homeowner`, and `commercial`. |
+| **`utils/`** (`pullover-model` logic) | Pure TypeScript functions for vehicle fit, cash pricing, overstay, and spot filtering. | Zero React/RN dependencies—100% unit-testable with Jest and reusable across any screen. | Used by `explore`, `booking`, `vehicles`, `homeowner`, and `commercial`. |
 | **`constants/`** (Constants & Messages Library) | Single centralized home for `ConstantsDomain.ts` (roles, vehicle/parking types, durations, statuses, error codes, filter defaults), `ConstantsStorageKeys.ts` (MMKV/SecureStore keys), `ConstantsApi.ts` (API base URL, timeouts, path segments), `ConstantsTheme.ts`, `ConstantsAppConfig.ts` (tabs, amenities, rules, onboarding terms), and `ConstantsMessages.ts` (`CONST_WELCOME_MSG`, `onboarding`, `explore`, `vehicles`, `vehicleFit`, `notFound`, `notExist`, `validation`, `network`, `booking` strings). | Prevents developers from creating duplicate constants or hardcoding raw role/type literals or conflicting error/not-found strings across screens, stores, and services. | Imported directly (`@/constants/ConstantsDomain`, `@/constants/ConstantsStorageKeys`, `@/constants/ConstantsApi`, `@/constants/ConstantsTheme`, `@/constants/ConstantsMessages`, `@/constants/ConstantsAppConfig`) to avoid barrel-file overhead. |
 | **`components/`** (UI Kit) | `AppButton`, `Card`, `Pill`, `SectionTitle`, `GlassContainer`, `ScreenHeader`, `NoticeBanner`. | Gives the whole team identical building blocks matching the web design system, preventing UI drift. | Composed by every screen in `modules/`. |
 | **`zustand`** (`store/`) | Lightweight client-side UI state split into small stores (`auth`, `role`, `exploreFilter`, `ui`). | Holds **client/UI state only** (never duplicates server data owned by TanStack Query), preventing stale state and merge conflicts. | Holds active role, selected vehicle ID, active filters, and UI notices. |
@@ -128,7 +128,7 @@ src/modules/<feature>/
 | **`services/`** (Adapter Pattern) | Typed functions (`spots.service.ts`, `bookings.service.ts`) with a `__DEV__`-only mock fallback. | Unblocks mobile development while backend APIs are built; `__DEV__` gating ensures mock data is tree-shaken out of production bundles. | Sits between `middlewares/` (HTTP client) and React Query hooks. |
 | **`middlewares/`** | Auth token attachment, 401 refresh, error normalization (with Sentry), and `AppState` timer sync. | Keeps cross-cutting concerns out of feature code. `AppState` sync ensures 15m/20m/session countdowns stay accurate when the app is backgrounded. | Wraps `services/api/client.ts` and root `_layout.tsx`. |
 | **`react-native-mmkv` & `expo-secure-store`** | Fast synchronous local storage (`MMKV`) + encrypted keychain/keystore (`SecureStore`). | `localStorage` does not exist in RN. `SecureStore` protects auth tokens/PINs; `MMKV` persists role & filters ~30x faster than AsyncStorage. | Wrapped behind `services/storage.service.ts`. |
-| **`expo-router`** (`src/app/`) | File-based native navigation (Stack, Tabs, Modals, Deep Links). | Replaces `ParkEZApp.tsx`'s manual `screenStack` array with real native transitions, Android hardware back button support, and deep linking. | Thin route files in `src/app/` render screens from `src/modules/`. |
+| **`expo-router`** (`src/app/`) | File-based native navigation (Stack, Tabs, Modals, Deep Links). | Replaces `PullOverApp.tsx`'s manual `screenStack` array with real native transitions, Android hardware back button support, and deep linking. | Thin route files in `src/app/` render screens from `src/modules/`. |
 | **`react-hook-form` + `zod`** | Schema-driven form state and validation. | Prevents scattered `useState` + manual regex checks across Vehicle, Space, Setup, and Phone/OTP forms. | Used in `auth`, `vehicles`, `homeowner`, `commercial`, `disputes`. |
 
 ---
@@ -163,7 +163,7 @@ To let every team member pick up a module and code with **minimum interdependenc
 * **Depends On:** None
 * **Blocks:** Module 2 (Priority 2)
 * **Owned Folders:** `src/types/`, `src/constants/`, `src/utils/`
-* **What it does:** Establishes the **single common place** for all shared TypeScript contracts, the **Constants & Messages Library**, design tokens, and pure ParkEZ domain rules.
+* **What it does:** Establishes the **single common place** for all shared TypeScript contracts, the **Constants & Messages Library**, design tokens, and pure PullOver domain rules.
 * **Why we do this first:** Building all common files first guarantees every team member uses the exact same types, constants, and error/not-found messages—preventing duplicate `constants.ts` files or hardcoded strings across modules.
 * **Where it fits:** The bedrock layer imported by every other module.
 * **Files to create (in order):**
@@ -182,7 +182,7 @@ To let every team member pick up a module and code with **minimum interdependenc
      - `src/utils/vehicleFit.ts` — `checkVehicleFit()`.
      - `src/utils/pricing.ts` — `calculateCashTotal()` (for **pre-booking estimates & live UI previews only**; backend owns the final settlement ledger), `getSpotRate()`.
      - `src/utils/spotFilters.ts` — `filterSpots()`, `AMENITY_ALIASES`.
-     - `src/utils/__tests__/domainLogic.test.ts` — Port all tests from `frontend/src/lib/parkez-model.test.ts`.
+     - `src/utils/__tests__/domainLogic.test.ts` — Port all tests from `frontend/src/lib/pullover-model.test.ts`.
 * **Done Check:** `npx tsc --noEmit` passes, `MESSAGES` is exported from `@/constants/ConstantsMessages`, and all Jest tests in `domainLogic.test.ts` pass.
 
 ---
@@ -193,7 +193,7 @@ To let every team member pick up a module and code with **minimum interdependenc
 * **Blocks:** Module 3 (Priority 3)
 * **Owned Folders:** `src/services/`, `src/middlewares/`, `src/store/`
 * **What it does:** Sets up persistent storage, mock-first API services, request/error middlewares, and Zustand state stores.
-* **Why we do this before UI:** Screens should never hold raw mock arrays or `fetch` logic directly. Separating state and services early prevents building another 2,000-line `ParkEZApp.tsx` and lets all Priority 4+ feature developers code against stable service contracts and mock data independently.
+* **Why we do this before UI:** Screens should never hold raw mock arrays or `fetch` logic directly. Separating state and services early prevents building another 2,000-line `PullOverApp.tsx` and lets all Priority 4+ feature developers code against stable service contracts and mock data independently.
 * **Where it fits:** Data & state backbone connecting UI modules to local storage and future REST/WebSocket APIs.
 * **Files to create:**
   - `src/services/storage.service.ts` — Typed wrappers around `react-native-mmkv` (preferences, active role) and `expo-secure-store` (auth token, PIN).
@@ -201,7 +201,7 @@ To let every team member pick up a module and code with **minimum interdependenc
   - `src/middlewares/auth.interceptor.ts`, `error.interceptor.ts` — Token injection with 401 refresh mutex, structured `ApiError` parsing (branching on `error.code` + reporting `requestId` to Sentry).
   - `src/middlewares/appState.middleware.ts` — `AppState` & `NetInfo` reconnect listener: computes `serverClockOffset`, re-syncs timers, and triggers `queryClient.invalidateQueries()` to recover missed WebSocket events.
   - `src/services/__mocks__/mockData.ts` — `__DEV__` & Jest-only mock fixtures (`INITIAL_SPOTS`, `INITIAL_VEHICLES`, `INITIAL_DRIVER_RECORDS`, `INITIAL_HOME_RECORDS`, `INITIAL_LOT_RECORDS`, `REVIEW_ROWS`)—never bundled in production.
-  - Domain services: `auth.service.ts`, `spots.service.ts`, `bookings.service.ts`, `vehicles.service.ts`, `chat.service.ts`, `disputes.service.ts`.
+  - Domain services: `auth.service.ts`, `vehicles.service.ts`, `spots.service.ts` (public discovery & reviews), `host.service.ts` (homeowner space & dashboard), `lots.service.ts` (commercial lot setup, quota & gate), `logs.service.ts` (parking logs & CSV export), `bookings.service.ts`, `chat.service.ts`, `disputes.service.ts`.
   - Zustand stores (`src/store/`): `auth.store.ts`, `role.store.ts`, `exploreFilter.store.ts`, `ui.store.ts` (client/UI state only; server entities live in TanStack Query).
 * **Done Check:** Store unit tests verify role switching and filter updates; production bundle excludes `__mocks__/`.
 
@@ -212,7 +212,7 @@ To let every team member pick up a module and code with **minimum interdependenc
 * **Depends On:** Module 1 (Priority 1), Module 2 (Priority 2)
 * **Blocks:** All Priority 4 & Priority 5 feature modules
 * **Owned Folders:** `src/components/`, `src/app/_layout.tsx`, `src/app/index.tsx`, route group `_layout.tsx` files
-* **What it does:** Builds reusable design-system components and replaces the broken template `src/app/` routes with ParkEZ's 3-role navigation architecture.
+* **What it does:** Builds reusable design-system components and replaces the broken template `src/app/` routes with PullOver's 3-role navigation architecture.
 * **Why we do this next:** Once this module is done, the team fans out—every developer can build their Priority 4 feature screens in isolation inside `src/modules/` and plug them into thin route wrappers with zero merge conflicts.
 * **Where it fits:** The visual and navigational skeleton of the entire app.
 * **Files to create/update:**
@@ -280,7 +280,7 @@ To let every team member pick up a module and code with **minimum interdependenc
   - `ExploreScreen`: `react-native-maps` `MapView` with custom price-pill `Marker`s + `FlashList` (`@shopify/flash-list` with `useInfiniteQuery` cursor pagination) toggle, search bar, time-windowed geo-queries (`lat`, `lng`, `bbox`, `radiusMeters`, `startsAt`, `endsAt`), Car/Bike quick switch, `expo-location` current-location button.
   - `FilterBottomSheet` (`@gorhom/bottom-sheet`): Vehicle type, area picker, radius slider (`0.5–5 km`), parking type, Empty Now switch, amenities chips, duration pricing (`Hour`/`Day`/`Month`).
   - `SpotDetailsScreen`: Spot photo (`expo-image`), availability pill, Smart Vehicle Fit banner, Host/Lot card with `Linking.openURL('tel:...')`, amenities, cash pricing table, rules, and sticky bottom booking dock (routes to `/booking/summary?spotId=...`).
-  - `PublicProfileScreen`: Host/Lot bio, reliability badges, sortable reviews (1-way for Lot, 2-way for Home).
+  - `PublicProfileScreen`: Host/Lot bio, reliability badges, sortable ratings & reviews (Owner = rating only; Parking Spot, Driver & Commercial Lot = rating + written review).
 * **Data Sources:**
   - **Map & Coordinates:** Device GPS (`expo-location`) + Google Maps / Apple Maps tile service (`react-native-maps`).
   - **Spots, Pricing & Availability:** `GET /api/v1/spots` & `GET /api/v1/spots/:id` (Backend PostGIS geo-query) cached in TanStack Query; phone calls open native dialer via `Linking.openURL('tel:...')`.
@@ -362,7 +362,7 @@ To let every team member pick up a module and code with **minimum interdependenc
   - `ActiveSessionScreen`: Elapsed clock, 15-min pre-expiry warning + Request Extension, Overstay cash preview, `expo-camera` QR scanner + server-verified 4-digit PIN (handles `429` lockout), Call & Chat (Home Parking only) actions, Complete Check-Out dock.
   - `MyBookingsScreen`: Active Parks vs. Previous Parks segmented tabs (`useInfiniteQuery` cursor pagination).
   - `ReceiptScreen`: Server-returned immutable settlement ledger (`baseAmount`, `overstayAmount`, `totalAmount`), 24-hour dispute window banner, Leave Rating CTA.
-  - `RatingScreen`: 1–5 star selector, quick-tag chips, comment box (2-way for Home, 1-way for Lot).
+  - `RatingScreen`: 1–5 star selector, quick-tag chips, and comment box (`host` owner = star rating + tags only; `spot`, `driver`, and `lot` = star rating + written review).
 * **Data Sources:**
   - **Bookings & Ledger:** `POST /api/v1/bookings`, `GET /api/v1/bookings`, `POST /api/v1/bookings/:id/check-in`, `/extend`, `/check-out` (Backend).
   - **Real-Time Updates & Timers:** Backend WebSocket (`booking.accepted`, `booking.auto_cancelled`, `booking.expired`) + `expo-notifications` (FCM/APNs push) + `serverClockOffset` (from Backend `/app-config`).
@@ -406,7 +406,7 @@ To let every team member pick up a module and code with **minimum interdependenc
 
 ## 6. Senior Architect's Production Blueprint (Beyond the Web MVP)
 
-The `frontend/` app is an MVP prototype running on hardcoded local state. Taking ParkEZ to **production on iOS & Android** requires engineering practices that the web MVP did not need. Build these into the modules from day one:
+The `frontend/` app is an MVP prototype running on hardcoded local state. Taking PullOver to **production on iOS & Android** requires engineering practices that the web MVP did not need. Build these into the modules from day one:
 
 ### A. Production UX & Native Ergonomics (Not Web-in-a-Wrapper)
 1. **Viewport-Based Map Queries & Pin Clustering:** The MVP renders 3 static pins. In production, fetch spots by map bounding box (`onRegionChangeComplete`, debounced 300ms) and cluster dense markers so the map stays at 60fps with thousands of spots.

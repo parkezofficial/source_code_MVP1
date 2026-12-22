@@ -170,7 +170,7 @@ const SAMPLE_SPOTS: readonly ParkingSpot[] = [
   },
 ];
 
-describe('ParkEZ product rules', () => {
+describe('PullOver product rules', () => {
   it('keeps exactly four role tabs for driver, homeowner, and commercial and excludes commercial chat', () => {
     expect(ROLE_TABS.driver.map((tab) => tab.label)).toEqual([
       'Explore',

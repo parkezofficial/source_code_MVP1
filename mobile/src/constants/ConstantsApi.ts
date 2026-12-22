@@ -4,7 +4,7 @@
 
 export const API_CONFIG = {
   V1_PREFIX: '/api/v1',
-  DEFAULT_BASE_URL: 'https://api.parkez.local',
+  DEFAULT_BASE_URL: 'https://api.pullover.local',
   DEFAULT_APP_VERSION: '1.0.0',
   DEFAULT_TIMEOUT_MS: 15_000,
   ENV_FLAG_FALSE: 'false',

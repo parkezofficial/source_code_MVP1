@@ -127,7 +127,7 @@ export function OtpScreen() {
                 </Pressable>
 
                 <Text style={[styles.privacy, { color: theme.textSecondary }]}>
-                    Your number helps us keep the ParkEZ community secure.
+                    Your number helps us keep the PullOver community secure.
                 </Text>
             </View>
         </SafeAreaView>

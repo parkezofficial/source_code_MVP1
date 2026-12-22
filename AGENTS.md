@@ -1,4 +1,4 @@
-# ParkEZ — Shared AI Agent Instructions
+# PullOver — Shared AI Agent Instructions
 
 Read this file, [`docs/DECISIONS.md`](./docs/DECISIONS.md), and [`docs/MIGRATION_PLAN.md`](./docs/MIGRATION_PLAN.md) **at the start of every task (especially right after `git pull`)** before making any changes. For mobile-specific Expo/React Native rules, also follow [`mobile/AGENTS.md`](./mobile/AGENTS.md).
 
@@ -16,9 +16,12 @@ Read this file, [`docs/DECISIONS.md`](./docs/DECISIONS.md), and [`docs/MIGRATION
 2. **Backend vs. Client Boundaries:**
    - `calculateCashTotal()` and `getSpotRate()` are for **pre-booking estimates and live UI previews only**; the backend owns the final settlement ledger.
    - Commercial Lots have **no in-app chat** (`ROLE_TABS.commercial` excludes `chat-profile`).
+   - `mobile/src/store/app.store.ts` temporarily imports `mobile/src/services/__mocks__/mockData.ts` for prototype UI screens; when migrating Module 4–5 screens to TanStack Query + Module 2 services, remove that import (or gate it behind `__DEV__`) so `__mocks__/` is excluded from production builds.
 3. **Package Manager & Lockfile:**
    - `mobile/` uses `bun.lock`. If using `npm`, pass `--no-package-lock` so `package-lock.json` is not committed.
-4. **Mandatory Pull-to-Push Sync Workflow (`docs/DECISIONS.md` & Shared Docs):**
+4. **Documentation & Comments:**
+   - Everything we code (types/DTOs, constants, services, stores, middlewares, hooks, utils, and non-trivial UI components/screens) must include a short, clear comment (JSDoc or inline) explaining **what** it does and **why** it exists—including why any fields are omitted or constrained (e.g., server-owned `id`/`updatedAt` or live occupancy counters in `Omit<...>`).
+5. **Mandatory Pull-to-Push Sync Workflow (`docs/DECISIONS.md` & Shared Docs):**
    - **On `git pull` / Start of Task:** Always read the latest [`docs/DECISIONS.md`](./docs/DECISIONS.md) and [`docs/MIGRATION_PLAN.md`](./docs/MIGRATION_PLAN.md) first so you understand what teammates built, why, and what constraints apply.
    - **Before `git push` / Opening a PR:** Every time you complete a task or feature, you **must** update [`docs/DECISIONS.md`](./docs/DECISIONS.md) (at the top) before pushing with:
      - **Author / Teammate** name
