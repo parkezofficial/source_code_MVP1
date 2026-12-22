@@ -201,7 +201,7 @@ To let every team member pick up a module and code with **minimum interdependenc
   - `src/middlewares/auth.interceptor.ts`, `error.interceptor.ts` — Token injection with 401 refresh mutex, structured `ApiError` parsing (branching on `error.code` + reporting `requestId` to Sentry).
   - `src/middlewares/appState.middleware.ts` — `AppState` & `NetInfo` reconnect listener: computes `serverClockOffset`, re-syncs timers, and triggers `queryClient.invalidateQueries()` to recover missed WebSocket events.
   - `src/services/__mocks__/mockData.ts` — `__DEV__` & Jest-only mock fixtures (`INITIAL_SPOTS`, `INITIAL_VEHICLES`, `INITIAL_DRIVER_RECORDS`, `INITIAL_HOME_RECORDS`, `INITIAL_LOT_RECORDS`, `REVIEW_ROWS`)—never bundled in production.
-  - Domain services: `auth.service.ts`, `spots.service.ts`, `bookings.service.ts`, `vehicles.service.ts`, `chat.service.ts`, `disputes.service.ts`.
+  - Domain services: `auth.service.ts`, `vehicles.service.ts`, `spots.service.ts` (public discovery & reviews), `host.service.ts` (homeowner space & dashboard), `lots.service.ts` (commercial lot setup, quota & gate), `logs.service.ts` (parking logs & CSV export), `bookings.service.ts`, `chat.service.ts`, `disputes.service.ts`.
   - Zustand stores (`src/store/`): `auth.store.ts`, `role.store.ts`, `exploreFilter.store.ts`, `ui.store.ts` (client/UI state only; server entities live in TanStack Query).
 * **Done Check:** Store unit tests verify role switching and filter updates; production bundle excludes `__mocks__/`.
 
@@ -280,7 +280,7 @@ To let every team member pick up a module and code with **minimum interdependenc
   - `ExploreScreen`: `react-native-maps` `MapView` with custom price-pill `Marker`s + `FlashList` (`@shopify/flash-list` with `useInfiniteQuery` cursor pagination) toggle, search bar, time-windowed geo-queries (`lat`, `lng`, `bbox`, `radiusMeters`, `startsAt`, `endsAt`), Car/Bike quick switch, `expo-location` current-location button.
   - `FilterBottomSheet` (`@gorhom/bottom-sheet`): Vehicle type, area picker, radius slider (`0.5–5 km`), parking type, Empty Now switch, amenities chips, duration pricing (`Hour`/`Day`/`Month`).
   - `SpotDetailsScreen`: Spot photo (`expo-image`), availability pill, Smart Vehicle Fit banner, Host/Lot card with `Linking.openURL('tel:...')`, amenities, cash pricing table, rules, and sticky bottom booking dock (routes to `/booking/summary?spotId=...`).
-  - `PublicProfileScreen`: Host/Lot bio, reliability badges, sortable reviews (1-way for Lot, 2-way for Home).
+  - `PublicProfileScreen`: Host/Lot bio, reliability badges, sortable ratings & reviews (Owner = rating only; Parking Spot, Driver & Commercial Lot = rating + written review).
 * **Data Sources:**
   - **Map & Coordinates:** Device GPS (`expo-location`) + Google Maps / Apple Maps tile service (`react-native-maps`).
   - **Spots, Pricing & Availability:** `GET /api/v1/spots` & `GET /api/v1/spots/:id` (Backend PostGIS geo-query) cached in TanStack Query; phone calls open native dialer via `Linking.openURL('tel:...')`.
@@ -362,7 +362,7 @@ To let every team member pick up a module and code with **minimum interdependenc
   - `ActiveSessionScreen`: Elapsed clock, 15-min pre-expiry warning + Request Extension, Overstay cash preview, `expo-camera` QR scanner + server-verified 4-digit PIN (handles `429` lockout), Call & Chat (Home Parking only) actions, Complete Check-Out dock.
   - `MyBookingsScreen`: Active Parks vs. Previous Parks segmented tabs (`useInfiniteQuery` cursor pagination).
   - `ReceiptScreen`: Server-returned immutable settlement ledger (`baseAmount`, `overstayAmount`, `totalAmount`), 24-hour dispute window banner, Leave Rating CTA.
-  - `RatingScreen`: 1–5 star selector, quick-tag chips, comment box (2-way for Home, 1-way for Lot).
+  - `RatingScreen`: 1–5 star selector, quick-tag chips, and comment box (`host` owner = star rating + tags only; `spot`, `driver`, and `lot` = star rating + written review).
 * **Data Sources:**
   - **Bookings & Ledger:** `POST /api/v1/bookings`, `GET /api/v1/bookings`, `POST /api/v1/bookings/:id/check-in`, `/extend`, `/check-out` (Backend).
   - **Real-Time Updates & Timers:** Backend WebSocket (`booking.accepted`, `booking.auto_cancelled`, `booking.expired`) + `expo-notifications` (FCM/APNs push) + `serverClockOffset` (from Backend `/app-config`).

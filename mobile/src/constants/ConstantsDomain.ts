@@ -121,8 +121,15 @@ export const CHAT_SENDERS = {
 
 export const RATING_DIRECTIONS = {
   HOST: 'host',
+  SPOT: 'spot',
   DRIVER: CONST_ROLE_DRIVER,
   LOT: 'lot',
+} as const;
+
+export const REVIEW_SORT_OPTIONS = {
+  RECENT: 'recent',
+  HIGHEST: 'highest',
+  LOWEST: 'lowest',
 } as const;
 
 export const NOTICE_TONES = {

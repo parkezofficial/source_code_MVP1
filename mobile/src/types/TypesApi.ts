@@ -1,10 +1,14 @@
+import type { RATING_DIRECTIONS } from '@/constants/ConstantsDomain';
+
 import type {
   ParkingType,
+  RatingDirection,
+  ReviewSortOption,
   Role,
   SpotAvailability,
   SpotImageKey,
+  Vehicle,
   VehicleType,
-  Vehicle
 } from './TypesDomain';
 
 export interface AuthUserDTO {
@@ -154,3 +158,70 @@ export interface ApiError {
 export type CreateVehicleInput = Omit<Vehicle, 'id'>;
 
 export type UpdateVehicleInput = Partial<CreateVehicleInput>;
+
+export interface SpotQueryParams {
+  lat?: number;
+  lng?: number;
+  bbox?: string;
+  radiusMeters?: number;
+  startsAt?: string;
+  endsAt?: string;
+  vehicleType?: VehicleType;
+  parkingType?: ParkingType;
+  emptyNow?: boolean;
+  amenities?: string;
+  cursor?: string;
+  limit?: number;
+}
+
+export interface HostPublicProfileDTO {
+  id: string;
+  name: string;
+  verified: boolean;
+  rating: number;
+  reviewsCount: number;
+  joinedAt: string;
+  bio?: string;
+  badges: readonly string[];
+}
+
+export interface ReviewDTO {
+  id: string;
+  targetType: RatingDirection;
+  authorName: string;
+  authorRole: string;
+  score: number;
+  /** Omitted for `host` (owner) entries, which are star-rating only. */
+  comment?: string;
+  tags: readonly string[];
+  createdAt: string;
+}
+
+export interface ReviewQueryParams {
+  spotId?: string;
+  hostId?: string;
+  driverId?: string;
+  targetType?: RatingDirection;
+  sort?: ReviewSortOption;
+  cursor?: string;
+  limit?: number;
+}
+
+/**
+ * Owner (`host`) receives star ratings + tags only; `spot`, `driver`, and `lot`
+ * support both star ratings and written reviews.
+ */
+export type SubmitRatingInput =
+  | {
+      bookingId: string;
+      targetType: typeof RATING_DIRECTIONS.HOST;
+      score: number;
+      tags?: readonly string[];
+    }
+  | {
+      bookingId: string;
+      targetType: Exclude<RatingDirection, typeof RATING_DIRECTIONS.HOST>;
+      score: number;
+      tags?: readonly string[];
+      comment?: string;
+    };

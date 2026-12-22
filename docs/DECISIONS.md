@@ -16,6 +16,23 @@ A shared log for all developers and AI coding agents. Add a new entry at the top
 - **Why:** Gives drivers clear separation between ongoing/upcoming bookings, completed history, and cancelled stays while providing an immediate, background-resilient countdown view on tap without breaking existing Module 1–2 contracts.
 - **Take Care Of:** Keep `calculateCashTotal()` labeled as a cash settlement preview/estimate until backend check-out ledger APIs (`bookings.service.ts` + TanStack Query) replace the temporary `app.store.ts` booking mutations. Keep `mobile/src/app/(tabs)/bookings.tsx` and `mobile/src/app/booking/[id].tsx` as thin route wrappers.
 
+## 2026-12-21 — Rating & Review Product Rule (Owner Rating-Only vs. Spot/Driver/Lot Reviews)
+- **Author / Teammate:** Aditya Pachupate
+- **Decision:**
+  - Added `RATING_DIRECTIONS.SPOT` (`'spot'`) and `REVIEW_SORT_OPTIONS` (`recent`, `highest`, `lowest`) to `mobile/src/constants/ConstantsDomain.ts` and `ReviewSortOption` to `mobile/src/types/TypesDomain.ts`.
+  - Updated `ReviewDTO` (`targetType`, optional `comment?`), `ReviewQueryParams` (`driverId?`, `targetType?`, `sort?: ReviewSortOption`), and added discriminated `SubmitRatingInput` in `mobile/src/types/TypesApi.ts`: **Owner (`host`) receives star rating + tags only (no `comment`), while Parking Spot (`spot`), Driver (`driver`), and Commercial Lot (`lot`) support both star rating and written review (`comment`)**.
+  - Updated `docs/MIGRATION_PLAN.md`, moved `getHostPublicProfile` → `hostService.getPublicProfile` in `mobile/src/services/host.service.ts`, renamed `getReviews` → `getSpotReviews` in `mobile/src/services/spots.service.ts`, and expanded `spots.service.test.ts`.
+- **Why:** Enforces the exact business rule at compile time so the Rating screen (Module 5A) and Profile/Public Profile screens (Module 4C/4F) never send or render written reviews on Owner (`host`) targets.
+- **Take Care Of:** Always pass `targetType` from `RATING_DIRECTIONS` when fetching or submitting ratings/reviews, and hide the comment box when `targetType === RATING_DIRECTIONS.HOST`.
+
+## 2026-12-21 — Industry-Standard Service Namespace Split & `vehicles.service.ts` / `spots.service.ts`
+- **Author / Teammate:** Aditya Pachupate
+- **Decision:**
+  - Split spot-related services 1:1 by backend resource/role namespace instead of combining all roles into `spots.service.ts`: `spots.service.ts` (Driver discovery & spot/lot reviews via `getSpotReviews`), `host.service.ts` (Homeowner `/api/v1/host/*`), `lots.service.ts` (Commercial `/api/v1/lots/*`), and `logs.service.ts` (shared `/api/v1/logs/*`).
+  - Completed `mobile/src/services/vehicles.service.ts` (`getVehicles`, `createVehicle`, `updateVehicle`, `deleteVehicle`) + `vehicles.service.test.ts`, and `mobile/src/services/spots.service.ts` (`getSpots`, `getSpotById`, `getSpotReviews`) + `spots.service.test.ts`.
+- **Why:** Prevents merge conflicts across teammates working in parallel on Explore (4C), Homeowner (4D), and Commercial (4E), mirrors `endpoints.ts` 1:1, and keeps each service single-responsibility.
+- **Take Care Of:** Keep public read endpoints in `spots.service.ts`, Homeowner operations/public profile in `host.service.ts`, Commercial quota/gate endpoints in `lots.service.ts`, and shared log queries/exports in `logs.service.ts`.
+
 ## 2026-12-20 — Prefix All Type Filenames with `Types`
 - **Author / Teammate:** Aditya Pachupate
 - **Decision:** Renamed `mobile/src/types/api.ts` → `TypesApi.ts` and `mobile/src/types/domain.ts` → `TypesDomain.ts`, updating all `@/types/*` imports, `AGENTS.md`, and `docs/MIGRATION_PLAN.md`.
