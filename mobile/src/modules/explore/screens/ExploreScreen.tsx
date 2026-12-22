@@ -26,11 +26,21 @@ import {
 
 import { AppButton } from '@/components/AppButton';
 import { Card } from '@/components/Card';
-import { ROLE_NAMES } from '@/constants/parkez';
-import { BottomTabInset, Fonts } from '@/constants/theme';
+import {
+  PARKING_TYPES,
+  PRICING_DURATIONS,
+  ROLES,
+  SPOT_AVAILABILITY,
+  VEHICLE_TYPES,
+} from '@/constants/ConstantsDomain';
+import { MESSAGES } from '@/constants/ConstantsMessages';
+import { AMENITY_KEYS, ROLE_NAMES } from '@/constants/ConstantsAppConfig';
+import { BottomTabInset, Colors, Fonts } from '@/constants/ConstantsTheme';
 import { useTheme } from '@/hooks/use-theme';
 import { SpotCard } from '@/modules/explore/components/SpotCard';
-import { useParkezStore } from '@/store/useParkezStore';
+import { useAppStore } from '@/store/app.store';
+import { useExploreFilterStore } from '@/store/exploreFilter.store';
+import { useRoleStore } from '@/store/role.store';
 import { formatMoney } from '@/utils/formatters';
 import { getSpotRate } from '@/utils/pricing';
 import { filterSpots } from '@/utils/spotFilters';
@@ -49,17 +59,31 @@ export function ExploreScreen() {
   const router = useRouter();
   const theme = useTheme();
 
-  const role = useParkezStore((s) => s.role);
-  const spots = useParkezStore((s) => s.spots);
-  const vehicles = useParkezStore((s) => s.vehicles);
-  const selectedVehicleId = useParkezStore((s) => s.selectedVehicleId);
-  const savedSpotIds = useParkezStore((s) => s.savedSpotIds);
-  const filters = useParkezStore((s) => s.filters);
-  const setFilters = useParkezStore((s) => s.setFilters);
-  const resetFilters = useParkezStore((s) => s.resetFilters);
-  const toggleSavedSpot = useParkezStore((s) => s.toggleSavedSpot);
+  const role = useRoleStore((s) => s.activeRole);
+  const selectedVehicleId = useRoleStore((s) => s.selectedVehicleId);
+  const spots = useAppStore((s) => s.spots);
+  const vehicles = useAppStore((s) => s.vehicles);
+  const savedSpotIds = useAppStore((s) => s.savedSpotIds);
+  const toggleSavedSpot = useAppStore((s) => s.toggleSavedSpot);
 
-  const [query, setQuery] = useState('');
+  const vehicleType = useExploreFilterStore((s) => s.vehicleType);
+  const area = useExploreFilterStore((s) => s.area);
+  const parkingType = useExploreFilterStore((s) => s.parkingType);
+  const amenities = useExploreFilterStore((s) => s.amenities);
+  const emptyNow = useExploreFilterStore((s) => s.emptyNow);
+  const radiusKm = useExploreFilterStore((s) => s.radiusKm);
+  const query = useExploreFilterStore((s) => s.searchQuery);
+  const setQuery = useExploreFilterStore((s) => s.setSearchQuery);
+  const setVehicleType = useExploreFilterStore((s) => s.setVehicleType);
+  const toggleAmenity = useExploreFilterStore((s) => s.toggleAmenity);
+  const setEmptyNow = useExploreFilterStore((s) => s.setEmptyNow);
+  const resetFilters = useExploreFilterStore((s) => s.resetFilters);
+
+  const filters = useMemo(
+    () => ({ vehicleType, area, parkingType, amenities, emptyNow, radiusKm }),
+    [vehicleType, area, parkingType, amenities, emptyNow, radiusKm],
+  );
+
   const [durationHours, setDurationHours] = useState(2);
   const [viewMode, setViewMode] = useState<'list' | 'map'>('list');
   const [sortBy, setSortBy] = useState<SortOption>('recommended');
@@ -86,8 +110,8 @@ export function ExploreScreen() {
     } else if (sortBy === 'price') {
       sorted.sort(
         (a, b) =>
-          getSpotRate(a, filters.vehicleType, 'Hour') -
-          getSpotRate(b, filters.vehicleType, 'Hour'),
+          getSpotRate(a, filters.vehicleType, PRICING_DURATIONS.HOUR) -
+          getSpotRate(b, filters.vehicleType, PRICING_DURATIONS.HOUR),
       );
     } else if (sortBy === 'rating') {
       sorted.sort((a, b) => b.rating - a.rating);
@@ -97,37 +121,28 @@ export function ExploreScreen() {
 
   const totalSpacesAvailable = useMemo(() => {
     return filteredSpots.reduce((sum, spot) => {
-      if (spot.type === 'home') {
-        return sum + (spot.availability === 'empty' ? 1 : 0);
+      if (spot.type === PARKING_TYPES.HOME) {
+        return sum + (spot.availability === SPOT_AVAILABILITY.EMPTY ? 1 : 0);
       }
       const total =
-        filters.vehicleType === 'car'
+        filters.vehicleType === VEHICLE_TYPES.CAR
           ? (spot.carTotalBays ?? 0)
           : (spot.bikeTotalBays ?? 0);
       const occupied =
-        filters.vehicleType === 'car'
+        filters.vehicleType === VEHICLE_TYPES.CAR
           ? (spot.carOccupiedBays ?? 0)
           : (spot.bikeOccupiedBays ?? 0);
       return sum + Math.max(0, total - occupied);
     }, 0);
   }, [filteredSpots, filters.vehicleType]);
 
-  const isCoveredActive = filters.amenities.includes('Covered Roof');
-  const isEvActive = filters.amenities.includes('EV Fast Charging');
+  const isCoveredActive = filters.amenities.includes(AMENITY_KEYS.COVERED_ROOF);
+  const isEvActive = filters.amenities.includes(AMENITY_KEYS.EV_FAST_CHARGING);
   const isAllActive =
     !isCoveredActive &&
     !isEvActive &&
     !filters.emptyNow &&
-    filters.parkingType === 'all';
-
-  const toggleAmenity = (amenity: string) => {
-    const exists = filters.amenities.includes(amenity);
-    setFilters({
-      amenities: exists
-        ? filters.amenities.filter((item) => item !== amenity)
-        : [...filters.amenities, amenity],
-    });
-  };
+    filters.parkingType === PARKING_TYPES.ALL;
 
   const cycleSort = () => {
     const idx = SORT_ORDER.indexOf(sortBy);
@@ -165,7 +180,7 @@ export function ExploreScreen() {
             >
               <ArrowLeftRight size={14} color={theme.text} />
               <Text style={[styles.modeText, { color: theme.text }]}>
-                {role === 'driver' ? 'Driver mode' : ROLE_NAMES[role]}
+                {role === ROLES.DRIVER ? MESSAGES.explore.DRIVER_MODE_LABEL : ROLE_NAMES[role]}
               </Text>
             </Pressable>
 
@@ -244,9 +259,11 @@ export function ExploreScreen() {
 
             <Pressable
               onPress={() =>
-                setFilters({
-                  vehicleType: filters.vehicleType === 'car' ? 'bike' : 'car',
-                })
+                setVehicleType(
+                  filters.vehicleType === VEHICLE_TYPES.CAR
+                    ? VEHICLE_TYPES.BIKE
+                    : VEHICLE_TYPES.CAR,
+                )
               }
               style={styles.colItem}
             >
@@ -255,7 +272,9 @@ export function ExploreScreen() {
               </Text>
               <View style={styles.valueRow}>
                 <Text style={[styles.fieldValue, { color: theme.text }]}>
-                  {filters.vehicleType === 'car' ? 'Car' : 'Bike'}
+                  {filters.vehicleType === VEHICLE_TYPES.CAR
+                    ? MESSAGES.vehicles.TYPE_CAR_LABEL
+                    : MESSAGES.vehicles.TYPE_BIKE_LABEL}
                 </Text>
                 <Car size={16} color={theme.textSecondary} />
               </View>
@@ -265,7 +284,7 @@ export function ExploreScreen() {
           <AppButton
             label="Search parking"
             tone="primary"
-            icon={<Search size={18} color="#040404" />}
+            icon={<Search size={18} color={theme.onPrimary} />}
             onPress={() => setViewMode('list')}
             style={styles.searchBtn}
           />
@@ -278,39 +297,39 @@ export function ExploreScreen() {
             style={[
               styles.chip,
               {
-                backgroundColor: isAllActive ? '#0B3B2B' : theme.surface,
-                borderColor: isAllActive ? '#0B3B2B' : theme.backgroundElement,
+                backgroundColor: isAllActive ? theme.chipActiveBg : theme.surface,
+                borderColor: isAllActive ? theme.chipActiveBg : theme.backgroundElement,
               },
             ]}
           >
             <Text
               style={[
                 styles.chipText,
-                { color: isAllActive ? '#FFFFFF' : theme.text },
+                { color: isAllActive ? theme.chipActiveText : theme.text },
               ]}
             >
-              All spaces
+              {MESSAGES.explore.ALL_SPACES_LABEL}
             </Text>
           </Pressable>
 
           <Pressable
-            onPress={() => toggleAmenity('Covered Roof')}
+            onPress={() => toggleAmenity(AMENITY_KEYS.COVERED_ROOF)}
             style={[
               styles.chip,
               {
-                backgroundColor: isCoveredActive ? '#0B3B2B' : theme.surface,
-                borderColor: isCoveredActive ? '#0B3B2B' : theme.backgroundElement,
+                backgroundColor: isCoveredActive ? theme.chipActiveBg : theme.surface,
+                borderColor: isCoveredActive ? theme.chipActiveBg : theme.backgroundElement,
               },
             ]}
           >
             <ShieldCheck
               size={14}
-              color={isCoveredActive ? '#FFFFFF' : theme.text}
+              color={isCoveredActive ? theme.chipActiveText : theme.text}
             />
             <Text
               style={[
                 styles.chipText,
-                { color: isCoveredActive ? '#FFFFFF' : theme.text },
+                { color: isCoveredActive ? theme.chipActiveText : theme.text },
               ]}
             >
               Covered
@@ -318,20 +337,20 @@ export function ExploreScreen() {
           </Pressable>
 
           <Pressable
-            onPress={() => toggleAmenity('EV Fast Charging')}
+            onPress={() => toggleAmenity(AMENITY_KEYS.EV_FAST_CHARGING)}
             style={[
               styles.chip,
               {
-                backgroundColor: isEvActive ? '#0B3B2B' : theme.surface,
-                borderColor: isEvActive ? '#0B3B2B' : theme.backgroundElement,
+                backgroundColor: isEvActive ? theme.chipActiveBg : theme.surface,
+                borderColor: isEvActive ? theme.chipActiveBg : theme.backgroundElement,
               },
             ]}
           >
-            <Zap size={14} color={isEvActive ? '#FFFFFF' : theme.text} />
+            <Zap size={14} color={isEvActive ? theme.chipActiveText : theme.text} />
             <Text
               style={[
                 styles.chipText,
-                { color: isEvActive ? '#FFFFFF' : theme.text },
+                { color: isEvActive ? theme.chipActiveText : theme.text },
               ]}
             >
               EV charging
@@ -339,20 +358,20 @@ export function ExploreScreen() {
           </Pressable>
 
           <Pressable
-            onPress={() => setFilters({ emptyNow: !filters.emptyNow })}
+            onPress={() => setEmptyNow(!filters.emptyNow)}
             style={[
               styles.chip,
               {
-                backgroundColor: filters.emptyNow ? '#0B3B2B' : theme.surface,
-                borderColor: filters.emptyNow ? '#0B3B2B' : theme.backgroundElement,
+                backgroundColor: filters.emptyNow ? theme.chipActiveBg : theme.surface,
+                borderColor: filters.emptyNow ? theme.chipActiveBg : theme.backgroundElement,
               },
             ]}
           >
-            <Check size={14} color={filters.emptyNow ? '#FFFFFF' : theme.text} />
+            <Check size={14} color={filters.emptyNow ? theme.chipActiveText : theme.text} />
             <Text
               style={[
                 styles.chipText,
-                { color: filters.emptyNow ? '#FFFFFF' : theme.text },
+                { color: filters.emptyNow ? theme.chipActiveText : theme.text },
               ]}
             >
               Available only
@@ -452,7 +471,7 @@ export function ExploreScreen() {
             </Text>
             <View style={styles.pinsGrid}>
               {filteredSpots.map((spot) => {
-                const rate = getSpotRate(spot, filters.vehicleType, 'Hour');
+                const rate = getSpotRate(spot, filters.vehicleType, PRICING_DURATIONS.HOUR);
                 return (
                   <Pressable
                     key={spot.id}
@@ -462,7 +481,7 @@ export function ExploreScreen() {
                       { backgroundColor: theme.primary },
                     ]}
                   >
-                    <MapPin size={14} color="#040404" />
+                    <MapPin size={14} color={theme.onPrimary} />
                     <Text style={styles.mapPinText}>
                       {spot.area} · {formatMoney(rate)}/hr
                     </Text>
@@ -504,7 +523,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   brandIconText: {
-    color: '#040404',
+    color: Colors.light.onPrimary,
     fontFamily: Fonts.heading,
     fontSize: 18,
   },
@@ -704,7 +723,7 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
   mapPinText: {
-    color: '#040404',
+    color: Colors.light.onPrimary,
     fontFamily: Fonts.bodyBold,
     fontSize: 12,
   },

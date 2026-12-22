@@ -7,16 +7,10 @@ import { AppButton } from '@/components/AppButton';
 import { Card } from '@/components/Card';
 import { Pill } from '@/components/Pill';
 import { ScreenHeader } from '@/components/ScreenHeader';
-import { Fonts } from '@/constants/theme';
+import { MESSAGES } from '@/constants/ConstantsMessages';
+import { COMMERCIAL_PRO_PLAN } from '@/constants/ConstantsAppConfig';
+import { Colors, Fonts } from '@/constants/ConstantsTheme';
 import { useTheme } from '@/hooks/use-theme';
-
-const PLAN_NAME = 'Pro Lot';
-
-const PLAN_FEATURES = [
-  'PIN & QR Gate Verification',
-  'Real-Time Empty/Occupied Status',
-  'Dedicated ParkEZ quota',
-] as const;
 
 export function SubscriptionScreen() {
   const router = useRouter();
@@ -33,27 +27,27 @@ export function SubscriptionScreen() {
         showsVerticalScrollIndicator={false}
       >
         <ScreenHeader
-          title="Commercial Lot Plans"
-          subtitle="Choose a tier based on the total number of parking bays you operate."
+          title={MESSAGES.onboarding.SUBSCRIPTION_TITLE}
+          subtitle={MESSAGES.onboarding.SUBSCRIPTION_SUBTITLE}
           showBack
         />
 
-        <Card style={[styles.planCard, { backgroundColor: '#040404', borderColor: '#040404' }]}>
+        <Card style={[styles.planCard, { backgroundColor: theme.darkCard, borderColor: theme.darkCard }]}>
           <View style={styles.planTop}>
             <View>
-              <Text style={styles.planName}>{PLAN_NAME}</Text>
-              <Text style={styles.planSub}>Up to 50 dedicated ParkEZ bays</Text>
+              <Text style={styles.planName}>{COMMERCIAL_PRO_PLAN.NAME}</Text>
+              <Text style={styles.planSub}>{COMMERCIAL_PRO_PLAN.BAY_CAP_TEXT}</Text>
             </View>
             <Pill label="Selected" tone="primary" />
           </View>
 
           <View style={styles.priceRow}>
-            <Text style={styles.price}>₹1,999</Text>
-            <Text style={styles.period}>/ month</Text>
+            <Text style={styles.price}>{COMMERCIAL_PRO_PLAN.MONTHLY_PRICE_TEXT}</Text>
+            <Text style={styles.period}>{COMMERCIAL_PRO_PLAN.PERIOD_TEXT}</Text>
           </View>
 
           <View style={styles.featuresList}>
-            {PLAN_FEATURES.map((feature) => (
+            {COMMERCIAL_PRO_PLAN.FEATURES.map((feature) => (
               <View key={feature} style={styles.featureRow}>
                 <Check size={16} color={theme.primary} strokeWidth={2.5} />
                 <Text style={styles.featureText}>{feature}</Text>
@@ -63,15 +57,14 @@ export function SubscriptionScreen() {
         </Card>
 
         <Card style={styles.noticeCard}>
-          <ShieldCheck size={20} color="#166534" />
+          <ShieldCheck size={20} color={theme.successDark} />
           <Text style={[styles.noticeText, { color: theme.textSecondary }]}>
-            Your plan choice is saved for this local preview. No payment method or
-            online checkout is collected here.
+            {MESSAGES.onboarding.SUBSCRIPTION_PREVIEW_NOTICE}
           </Text>
         </Card>
 
         <AppButton
-          label={`Continue with ${PLAN_NAME}`}
+          label={`Continue with ${COMMERCIAL_PRO_PLAN.NAME}`}
           tone="primary"
           onPress={handleContinue}
           style={styles.cta}
@@ -101,12 +94,12 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   planName: {
-    color: '#FFFFFF',
+    color: Colors.light.onDark,
     fontFamily: Fonts.heading,
     fontSize: 20,
   },
   planSub: {
-    color: '#BDBDBD',
+    color: Colors.light.onDarkMuted,
     fontFamily: Fonts.body,
     fontSize: 13,
     marginTop: 4,
@@ -118,12 +111,12 @@ const styles = StyleSheet.create({
     marginTop: 20,
   },
   price: {
-    color: '#FFFFFF',
+    color: Colors.light.onDark,
     fontFamily: Fonts.heading,
     fontSize: 32,
   },
   period: {
-    color: '#BDBDBD',
+    color: Colors.light.onDarkMuted,
     fontFamily: Fonts.body,
     fontSize: 14,
   },
@@ -137,7 +130,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   featureText: {
-    color: '#FFFFFF',
+    color: Colors.light.onDark,
     fontFamily: Fonts.bodyMedium,
     fontSize: 14,
   },

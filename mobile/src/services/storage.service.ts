@@ -1,0 +1,238 @@
+import { Platform } from 'react-native';
+import * as SecureStore from 'expo-secure-store';
+import { createMMKV, type MMKV } from 'react-native-mmkv';
+
+import { ROLES } from '@/constants/ConstantsDomain';
+import { SECURE_KEYS, STORAGE_KEYS } from '@/constants/ConstantsStorageKeys';
+import type { Role } from '@/types/TypesDomain';
+
+export interface StoredAuthUser {
+  id: string;
+  name: string;
+  phone: string;
+  email?: string;
+  verified: boolean;
+  role: Role;
+}
+
+export interface OfflineTicketCache {
+  bookingId: string;
+  spotId: string;
+  spotName: string;
+  qrPayload: string;
+  cachedAt: string;
+}
+
+const VALID_ROLES = new Set<string>(Object.values(ROLES));
+
+interface KeyValueAdapter {
+  getString(key: string): string | undefined;
+  getNumber(key: string): number | undefined;
+  getBoolean(key: string): boolean | undefined;
+  set(key: string, value: string | number | boolean): void;
+  remove(key: string): boolean;
+  clearAll(): void;
+}
+
+function createMemoryAdapter(): KeyValueAdapter {
+  const store = new Map<string, string | number | boolean>();
+  return {
+    getString: (key) => {
+      const value = store.get(key);
+      return typeof value === 'string' ? value : undefined;
+    },
+    getNumber: (key) => {
+      const value = store.get(key);
+      return typeof value === 'number' ? value : undefined;
+    },
+    getBoolean: (key) => {
+      const value = store.get(key);
+      return typeof value === 'boolean' ? value : undefined;
+    },
+    set: (key, value) => {
+      store.set(key, value);
+    },
+    remove: (key) => store.delete(key),
+    clearAll: () => store.clear(),
+  };
+}
+
+let mmkvInstance: KeyValueAdapter | null = null;
+
+function getKv(): KeyValueAdapter {
+  if (mmkvInstance) return mmkvInstance;
+
+  if (Platform.OS === 'web') {
+    mmkvInstance = createMemoryAdapter();
+    return mmkvInstance;
+  }
+
+  try {
+    const mmkv: MMKV = createMMKV({ id: 'parkez-storage' });
+    mmkvInstance = mmkv;
+  } catch {
+    // Fallback for Jest or environments without native MMKV JSI bindings
+    mmkvInstance = createMemoryAdapter();
+  }
+
+  return mmkvInstance;
+}
+
+export const kvStorage = {
+  getString(key: string): string | undefined {
+    return getKv().getString(key);
+  },
+  getNumber(key: string): number | undefined {
+    return getKv().getNumber(key);
+  },
+  getBoolean(key: string): boolean | undefined {
+    return getKv().getBoolean(key);
+  },
+  set(key: string, value: string | number | boolean): void {
+    getKv().set(key, value);
+  },
+  remove(key: string): boolean {
+    return getKv().remove(key);
+  },
+  getJSON<T>(key: string): T | null {
+    const raw = getKv().getString(key);
+    if (!raw) return null;
+    try {
+      return JSON.parse(raw) as T;
+    } catch {
+      return null;
+    }
+  },
+  setJSON<T>(key: string, value: T): void {
+    getKv().set(key, JSON.stringify(value));
+  },
+  clearAll(): void {
+    getKv().clearAll();
+  },
+};
+
+const secureFallback = new Map<string, string>();
+
+export const secureStorage = {
+  async getItem(key: string): Promise<string | null> {
+    if (Platform.OS === 'web') {
+      return secureFallback.get(key) ?? null;
+    }
+    try {
+      return await SecureStore.getItemAsync(key);
+    } catch {
+      return secureFallback.get(key) ?? null;
+    }
+  },
+  async setItem(key: string, value: string): Promise<void> {
+    if (Platform.OS === 'web') {
+      secureFallback.set(key, value);
+      return;
+    }
+    try {
+      await SecureStore.setItemAsync(key, value);
+    } catch {
+      secureFallback.set(key, value);
+    }
+  },
+  async removeItem(key: string): Promise<void> {
+    if (Platform.OS === 'web') {
+      secureFallback.delete(key);
+      return;
+    }
+    try {
+      await SecureStore.deleteItemAsync(key);
+    } catch {
+      secureFallback.delete(key);
+    }
+  },
+};
+
+export const appStorage = {
+  getActiveRole(): Role | null {
+    const role = kvStorage.getString(STORAGE_KEYS.ACTIVE_ROLE);
+    if (role && VALID_ROLES.has(role)) {
+      return role as Role;
+    }
+    return null;
+  },
+  setActiveRole(role: Role): void {
+    kvStorage.set(STORAGE_KEYS.ACTIVE_ROLE, role);
+  },
+
+  getSelectedVehicleId(): string | null {
+    return kvStorage.getString(STORAGE_KEYS.SELECTED_VEHICLE_ID) ?? null;
+  },
+  setSelectedVehicleId(vehicleId: string | null): void {
+    if (vehicleId === null) {
+      kvStorage.remove(STORAGE_KEYS.SELECTED_VEHICLE_ID);
+      return;
+    }
+    kvStorage.set(STORAGE_KEYS.SELECTED_VEHICLE_ID, vehicleId);
+  },
+
+  getAuthUser(): StoredAuthUser | null {
+    return kvStorage.getJSON<StoredAuthUser>(STORAGE_KEYS.AUTH_USER);
+  },
+  setAuthUser(user: StoredAuthUser | null): void {
+    if (user === null) {
+      kvStorage.remove(STORAGE_KEYS.AUTH_USER);
+      return;
+    }
+    kvStorage.setJSON(STORAGE_KEYS.AUTH_USER, user);
+  },
+
+  getTermsAccepted(): boolean {
+    return kvStorage.getBoolean(STORAGE_KEYS.TERMS_ACCEPTED) ?? false;
+  },
+  setTermsAccepted(accepted: boolean): void {
+    kvStorage.set(STORAGE_KEYS.TERMS_ACCEPTED, accepted);
+  },
+
+  getOfflineTicket(): OfflineTicketCache | null {
+    return kvStorage.getJSON<OfflineTicketCache>(STORAGE_KEYS.OFFLINE_TICKET);
+  },
+  setOfflineTicket(ticket: OfflineTicketCache | null): void {
+    if (ticket === null) {
+      kvStorage.remove(STORAGE_KEYS.OFFLINE_TICKET);
+      return;
+    }
+    kvStorage.setJSON(STORAGE_KEYS.OFFLINE_TICKET, ticket);
+  },
+
+  getServerClockOffset(): number {
+    return kvStorage.getNumber(STORAGE_KEYS.SERVER_CLOCK_OFFSET) ?? 0;
+  },
+  setServerClockOffset(offsetMs: number): void {
+    kvStorage.set(STORAGE_KEYS.SERVER_CLOCK_OFFSET, offsetMs);
+  },
+
+  async setAuthTokens(accessToken: string, refreshToken: string): Promise<void> {
+    await Promise.all([
+      secureStorage.setItem(SECURE_KEYS.ACCESS_TOKEN, accessToken),
+      secureStorage.setItem(SECURE_KEYS.REFRESH_TOKEN, refreshToken),
+    ]);
+  },
+  async getAccessToken(): Promise<string | null> {
+    return secureStorage.getItem(SECURE_KEYS.ACCESS_TOKEN);
+  },
+  async getRefreshToken(): Promise<string | null> {
+    return secureStorage.getItem(SECURE_KEYS.REFRESH_TOKEN);
+  },
+  async clearAuthTokens(): Promise<void> {
+    await Promise.all([
+      secureStorage.removeItem(SECURE_KEYS.ACCESS_TOKEN),
+      secureStorage.removeItem(SECURE_KEYS.REFRESH_TOKEN),
+    ]);
+  },
+
+  async setCheckInPin(pin: string): Promise<void> {
+    await secureStorage.setItem(SECURE_KEYS.CHECK_IN_PIN, pin);
+  },
+  async getCheckInPin(): Promise<string | null> {
+    return secureStorage.getItem(SECURE_KEYS.CHECK_IN_PIN);
+  },
+  async clearCheckInPin(): Promise<void> {
+    await secureStorage.removeItem(SECURE_KEYS.CHECK_IN_PIN);
+  },
+};

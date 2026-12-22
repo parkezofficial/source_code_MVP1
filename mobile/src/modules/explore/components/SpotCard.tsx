@@ -4,16 +4,18 @@ import { CheckCircle2, Heart, MapPin, ShieldAlert, Star } from 'lucide-react-nat
 
 import { Card } from '@/components/Card';
 import { Pill } from '@/components/Pill';
-import { Fonts } from '@/constants/theme';
+import { PARKING_TYPES, PRICING_DURATIONS, SPOT_IMAGE_KEYS, VEHICLE_TYPES } from '@/constants/ConstantsDomain';
+import { MESSAGES } from '@/constants/ConstantsMessages';
+import { Fonts } from '@/constants/ConstantsTheme';
 import { useTheme } from '@/hooks/use-theme';
-import type { ParkingSpot, Vehicle } from '@/types/domain';
+import type { ParkingSpot, Vehicle } from '@/types/TypesDomain';
 import { formatMoney } from '@/utils/formatters';
 import { getSpotRate } from '@/utils/pricing';
 import { checkVehicleFit } from '@/utils/vehicleFit';
 
 const SPOT_IMAGES = {
-  home: require('../../../../assets/images/spots/greenwood-driveway.png'),
-  commercial: require('../../../../assets/images/spots/metro-commercial-deck.png'),
+  [SPOT_IMAGE_KEYS.HOME]: require('../../../../assets/images/spots/greenwood-driveway.png'),
+  [SPOT_IMAGE_KEYS.COMMERCIAL]: require('../../../../assets/images/spots/metro-commercial-deck.png'),
 } as const;
 
 export interface SpotCardProps {
@@ -32,8 +34,8 @@ export function SpotCard({
   onPress,
 }: SpotCardProps) {
   const theme = useTheme();
-  const vehicleType = vehicle?.type ?? 'car';
-  const hourlyRate = getSpotRate(spot, vehicleType, 'Hour');
+  const vehicleType = vehicle?.type ?? VEHICLE_TYPES.CAR;
+  const hourlyRate = getSpotRate(spot, vehicleType, PRICING_DURATIONS.HOUR);
   const fit = vehicle ? checkVehicleFit(vehicle, spot) : null;
   const isCovered = spot.amenities.some((a) => a.toLowerCase().includes('covered'));
 
@@ -54,11 +56,17 @@ export function SpotCard({
             <View style={styles.topRow}>
               <View style={styles.badgesRow}>
                 <Pill
-                  label={isCovered ? 'Covered' : spot.type === 'home' ? 'Driveway' : 'Lot'}
+                  label={
+                    isCovered
+                      ? MESSAGES.explore.COVERED_BADGE
+                      : spot.type === PARKING_TYPES.HOME
+                        ? MESSAGES.explore.DRIVEWAY_BADGE
+                        : MESSAGES.explore.LOT_BADGE
+                  }
                   tone="soft"
                 />
                 <View style={styles.ratingRow}>
-                  <Star size={13} color="#F59E0B" fill="#F59E0B" />
+                  <Star size={13} color={theme.star} fill={theme.star} />
                   <Text style={[styles.ratingText, { color: theme.text }]}>
                     {spot.rating.toFixed(1)}
                   </Text>
@@ -75,8 +83,8 @@ export function SpotCard({
               >
                 <Heart
                   size={18}
-                  color={isSaved ? '#EF4444' : theme.textSecondary}
-                  fill={isSaved ? '#EF4444' : 'transparent'}
+                  color={isSaved ? theme.danger : theme.textSecondary}
+                  fill={isSaved ? theme.danger : 'transparent'}
                 />
               </Pressable>
             </View>
@@ -96,15 +104,15 @@ export function SpotCard({
               {fit ? (
                 <View style={styles.fitBadge}>
                   {fit.fits ? (
-                    <CheckCircle2 size={13} color="#16A34A" />
+                    <CheckCircle2 size={13} color={theme.success} />
                   ) : (
-                    <ShieldAlert size={13} color="#DC2626" />
+                    <ShieldAlert size={13} color={theme.dangerText} />
                   )}
                   <Text
                     numberOfLines={1}
                     style={[
                       styles.fitText,
-                      { color: fit.fits ? '#16A34A' : '#DC2626' },
+                      { color: fit.fits ? theme.success : theme.dangerText },
                     ]}
                   >
                     {fit.fits ? 'Fits vehicle' : 'Too tight'}

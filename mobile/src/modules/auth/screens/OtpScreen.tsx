@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { MESSAGES } from '@/constants/ConstantsMessages';
 import { useTheme } from '@/hooks/use-theme';
 
 export function OtpScreen() {
@@ -34,7 +35,7 @@ export function OtpScreen() {
         if (otp.length !== 6) return;
 
         if (otp !== '123456') {
-            Alert.alert('Invalid OTP', 'Please enter the correct OTP.');
+            Alert.alert(MESSAGES.onboarding.INVALID_OTP_TITLE, MESSAGES.onboarding.INVALID_OTP_BODY);
             return;
         }
 
@@ -44,7 +45,7 @@ export function OtpScreen() {
     const handleResend = () => {
         setOtp('');
         setCountdown(30);
-        Alert.alert('OTP Resent', 'Demo mode: no actual SMS was sent.');
+        Alert.alert(MESSAGES.onboarding.OTP_RESENT_TITLE, MESSAGES.onboarding.OTP_RESENT_DEMO_BODY);
     };
 
     const digits = Array.from({ length: 6 }, (_, index) => otp[index] || '');

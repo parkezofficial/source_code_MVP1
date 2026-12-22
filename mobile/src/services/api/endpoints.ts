@@ -1,0 +1,81 @@
+import { API_CONFIG, API_PATH_SEGMENTS } from '@/constants/ConstantsApi';
+
+const V1 = API_CONFIG.V1_PREFIX;
+
+export const ENDPOINTS = {
+  APP_CONFIG: `${V1}${API_PATH_SEGMENTS.APP_CONFIG}`,
+  AUTH: {
+    GOOGLE: `${V1}${API_PATH_SEGMENTS.AUTH.GOOGLE}`,
+    OTP_SEND: `${V1}${API_PATH_SEGMENTS.AUTH.OTP_SEND}`,
+    OTP_VERIFY: `${V1}${API_PATH_SEGMENTS.AUTH.OTP_VERIFY}`,
+    REFRESH: `${V1}${API_PATH_SEGMENTS.AUTH.REFRESH}`,
+    LOGOUT: `${V1}${API_PATH_SEGMENTS.AUTH.LOGOUT}`,
+  },
+  USERS: {
+    ME: `${V1}${API_PATH_SEGMENTS.USERS.ME}`,
+    TERMS: `${V1}${API_PATH_SEGMENTS.USERS.TERMS}`,
+    ROLE: `${V1}${API_PATH_SEGMENTS.USERS.ROLE}`,
+    SUBSCRIPTIONS: `${V1}${API_PATH_SEGMENTS.USERS.SUBSCRIPTIONS}`,
+    VERIFICATIONS: `${V1}${API_PATH_SEGMENTS.USERS.VERIFICATIONS}`,
+  },
+  UPLOADS: {
+    PRESIGN: `${V1}${API_PATH_SEGMENTS.UPLOADS.PRESIGN}`,
+  },
+  VEHICLES: {
+    LIST: `${V1}${API_PATH_SEGMENTS.VEHICLES}`,
+    BY_ID: (vehicleId: string): string =>
+      `${V1}${API_PATH_SEGMENTS.VEHICLES}/${vehicleId}`,
+  },
+  SPOTS: {
+    LIST: `${V1}${API_PATH_SEGMENTS.SPOTS}`,
+    BY_ID: (spotId: string): string => `${V1}${API_PATH_SEGMENTS.SPOTS}/${spotId}`,
+    HOST_PUBLIC: (hostId: string): string =>
+      `${V1}${API_PATH_SEGMENTS.HOSTS}/${hostId}${API_PATH_SEGMENTS.PUBLIC_SUFFIX}`,
+    REVIEWS: `${V1}${API_PATH_SEGMENTS.REVIEWS}`,
+  },
+  HOST: {
+    DASHBOARD: `${V1}${API_PATH_SEGMENTS.HOST.DASHBOARD}`,
+    SPACE: `${V1}${API_PATH_SEGMENTS.HOST.SPACE}`,
+    AVAILABILITY: `${V1}${API_PATH_SEGMENTS.HOST.AVAILABILITY}`,
+  },
+  LOTS: {
+    SETUP: (lotId: string): string =>
+      `${V1}${API_PATH_SEGMENTS.LOTS}/${lotId}${API_PATH_SEGMENTS.LOT_SUFFIXES.SETUP}`,
+    QUOTA: (lotId: string): string =>
+      `${V1}${API_PATH_SEGMENTS.LOTS}/${lotId}${API_PATH_SEGMENTS.LOT_SUFFIXES.QUOTA}`,
+    GATE_ENTRY: (lotId: string): string =>
+      `${V1}${API_PATH_SEGMENTS.LOTS}/${lotId}${API_PATH_SEGMENTS.LOT_SUFFIXES.GATE_ENTRY}`,
+    GATE_EXIT: (lotId: string): string =>
+      `${V1}${API_PATH_SEGMENTS.LOTS}/${lotId}${API_PATH_SEGMENTS.LOT_SUFFIXES.GATE_EXIT}`,
+  },
+  LOGS: {
+    LIST: `${V1}${API_PATH_SEGMENTS.LOGS.LIST}`,
+    EXPORT: `${V1}${API_PATH_SEGMENTS.LOGS.EXPORT}`,
+  },
+  BOOKINGS: {
+    LIST: `${V1}${API_PATH_SEGMENTS.BOOKINGS}`,
+    BY_ID: (bookingId: string): string =>
+      `${V1}${API_PATH_SEGMENTS.BOOKINGS}/${bookingId}`,
+    ACCEPT: (bookingId: string): string =>
+      `${V1}${API_PATH_SEGMENTS.BOOKINGS}/${bookingId}${API_PATH_SEGMENTS.BOOKING_SUFFIXES.ACCEPT}`,
+    DECLINE: (bookingId: string): string =>
+      `${V1}${API_PATH_SEGMENTS.BOOKINGS}/${bookingId}${API_PATH_SEGMENTS.BOOKING_SUFFIXES.DECLINE}`,
+    CANCEL: (bookingId: string): string =>
+      `${V1}${API_PATH_SEGMENTS.BOOKINGS}/${bookingId}${API_PATH_SEGMENTS.BOOKING_SUFFIXES.CANCEL}`,
+    CHECK_IN: (bookingId: string): string =>
+      `${V1}${API_PATH_SEGMENTS.BOOKINGS}/${bookingId}${API_PATH_SEGMENTS.BOOKING_SUFFIXES.CHECK_IN}`,
+    EXTEND: (bookingId: string): string =>
+      `${V1}${API_PATH_SEGMENTS.BOOKINGS}/${bookingId}${API_PATH_SEGMENTS.BOOKING_SUFFIXES.EXTEND}`,
+    CHECK_OUT: (bookingId: string): string =>
+      `${V1}${API_PATH_SEGMENTS.BOOKINGS}/${bookingId}${API_PATH_SEGMENTS.BOOKING_SUFFIXES.CHECK_OUT}`,
+    RATINGS: `${V1}${API_PATH_SEGMENTS.RATINGS}`,
+  },
+  CHAT: {
+    THREADS: `${V1}${API_PATH_SEGMENTS.CHAT.THREADS}`,
+    MESSAGES: (threadId: string): string =>
+      `${V1}${API_PATH_SEGMENTS.CHAT.THREADS}/${threadId}${API_PATH_SEGMENTS.CHAT.MESSAGES_SUFFIX}`,
+  },
+  DISPUTES: {
+    CREATE: `${V1}${API_PATH_SEGMENTS.DISPUTES}`,
+  },
+} as const;

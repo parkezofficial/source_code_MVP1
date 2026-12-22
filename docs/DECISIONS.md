@@ -4,6 +4,57 @@ A shared log for all developers and AI coding agents. Add a new entry at the top
 
 ---
 
+## 2026-12-20 — Prefix All Type Filenames with `Types`
+- **Author / Teammate:** Aditya Pachupate
+- **Decision:** Renamed `mobile/src/types/api.ts` → `TypesApi.ts` and `mobile/src/types/domain.ts` → `TypesDomain.ts`, updating all `@/types/*` imports, `AGENTS.md`, and `docs/MIGRATION_PLAN.md`.
+- **Why:** Matches the `Constants*` prefixing convention (`ConstantsApi.ts`, `ConstantsDomain.ts`, etc.) so type files are immediately identifiable by filename.
+- **Take Care Of:** Always name any new file inside `mobile/src/types/` with the `Types` prefix (`Types<Topic>.ts`), and close any old `api.ts` / `domain.ts` tabs so VS Code does not auto-save stale buffers.
+
+## 2026-12-20 — Prefix All Constants Filenames with `Constants`
+- **Author / Teammate:** Aditya Pachupate
+- **Decision:** Prefixed all files in `mobile/src/constants/` with `Constants`: `ConstantsApi.ts`, `ConstantsAppConfig.ts`, `ConstantsDomain.ts`, `ConstantsMessages.ts`, `ConstantsStorageKeys.ts`, `ConstantsTheme.ts`, and updated all imports and docs across the repo.
+- **Why:** Makes constants files immediately distinguishable by filename across editor tabs and imports (`@/constants/ConstantsDomain`, `@/constants/ConstantsMessages`, etc.).
+- **Take Care Of:** Always name any new file inside `mobile/src/constants/` with the `Constants` prefix (`Constants<Topic>.ts`), and close any stale `useParkezStore.ts` editor buffer so it is not auto-saved back onto disk.
+
+## 2026-12-20 — Module 2 Step 4: API Endpoints & HTTP Client
+- **Author / Teammate:** Aditya Pachupate
+- **Decision:**
+  - Created `mobile/src/services/api/endpoints.ts` centralizing all `/api/v1/*` paths and `mobile/src/services/api/client.ts` (`apiClient.get/post/put/patch/delete/request`) with tracing headers (`X-Request-ID`, `X-App-Version`, `X-Platform`), auto `Idempotency-Key` on mutations, 15s timeout via `AbortController`, `401` single-flight refresh retry, `AppApiError` normalization, and `__DEV__`-only `registerDevMockHandler`.
+  - Added `mobile/src/constants/api.ts` (`API_CONFIG`, `API_PATH_SEGMENTS`), `HTTP_METHODS`, `HTTP_STATUS`, and `API_HEADERS` constants in `mobile/src/constants/domain.ts` so `client.ts` and `endpoints.ts` contain zero inline route/config literals, plus unit tests in `mobile/src/services/api/__tests__/client.test.ts` (3 tests passing).
+- **Why:** Ensures every screen/domain service shares consistent tracing, basement-garage idempotency, token refresh retry, and structured error handling while keeping `__DEV__` mocks tree-shakable in release builds.
+- **Take Care Of:** Always pass `EXPO_PUBLIC_API_URL` via env config in staging/prod; never import `__mocks__/mockData.ts` unconditionally in production services without `if (__DEV__)` gating.
+
+## 2026-12-20 — Module 2 Step 3: Auth, Error & AppState Middlewares
+- **Author / Teammate:** Aditya Pachupate
+- **Decision:**
+  - Implemented `mobile/src/middlewares/auth.interceptor.ts` (`attachAuthHeader` + single-flight `refreshAccessTokenWithMutex`), `error.interceptor.ts` (`AppApiError`, `normalizeApiError` using `resolveApiErrorMessage()`, `registerErrorReporter` Sentry hook), and `appState.middleware.ts` (`syncServerClockOffset` + `subscribeAppLifecycle` integrating `AppState`, TanStack Query `focusManager`/`onlineManager`, and `queryClient.invalidateQueries()`).
+  - Added `HTTP_STATUS`, `AUTH_HEADER_PREFIX`, `UNKNOWN_REQUEST_ID`, and `API_ERROR_CODES.UNKNOWN_ERROR` to `mobile/src/constants/domain.ts`.
+  - Added unit tests in `mobile/src/middlewares/__tests__/middlewares.test.ts` (4 tests covering Bearer injection, 401 refresh mutex + signOut fallback, `ApiError` normalization + 5xx reporting, and foreground/reconnect clock sync + cache invalidation).
+- **Why:** Keeps token refresh race-free, prevents leaking raw backend/PII details in UI/logs, and keeps countdown timers & query caches synced after backgrounding or basement-garage signal loss without hard-coupling to NetInfo/Sentry SDKs before they are installed.
+- **Take Care Of:** Pass a `registerConnectivityListener` (NetInfo) and `registerErrorReporter` (Sentry) adapter when wiring root `_layout.tsx` in Module 3; never log tokens, Gov IDs, or PINs inside `error.interceptor.ts`.
+
+## 2026-12-20 — Code Review Fixes: Store Consolidation, Storage Security, Theme Tokens & ESLint
+- **Author / Teammate:** Aditya Pachupate
+- **Decision:**
+  - Removed client state duplication from `mobile/src/store/app.store.ts` (`role`, `selectedVehicleId`, `filters`, `termsAccepted`) and wired all PR #4 screens (`RoleSelectionScreen`, `TermsScreen`, `ExploreScreen`, `SpotDetailsScreen`, `VehiclesListScreen`, `VehicleFormScreen`, `(tabs)/profile`) to `useRoleStore`, `useExploreFilterStore`, and `useAuthStore`. `app.store.ts` now holds only temporary mock entity arrays until Module 2 services + TanStack Query replace them.
+  - Removed `pin` from `OfflineTicketCache` in `storage.service.ts` (PINs live strictly in encrypted `SecureStore`); persisted `AUTH_USER` & `TERMS_ACCEPTED` in `STORAGE_KEYS` so `auth.store.ts` `hydrate()` restores `user` and `termsAccepted` on cold launch when an access token is present.
+  - Added semantic UI color tokens (`onPrimary`, `onDark`, `onDarkMuted`, `darkCard`, `chipActiveBg`, `chipActiveText`, `danger*`, `success*`, `warning*`, `info*`, `star`, `googleBlue`, `shadow`) to `mobile/src/constants/theme.ts` and replaced all hardcoded hex colors across `components/` and `modules/`.
+  - Added `mobile/eslint.config.js` (`eslint-config-expo/flat`) and moved `PhoneScreen` copy to `MESSAGES.onboarding`.
+- **Why:** Fixes dark-mode inconsistencies, keeps sensitive PINs in encrypted storage, ensures persisted role/filter/auth state survives app restarts, and establishes clean `eslint` verification.
+- **Take Care Of:** Keep `app.store.ts` limited to temporary mock entity collections until Module 2 Steps 4–5 + Module 4 TanStack Query hooks replace it; run `npx eslint .` if `bun` is not installed (since `npx expo lint` tries to spawn `bun` when `bun.lock` exists).
+
+## 2026-12-20 — Dedicated Domain & Storage Constants (Zero Hardcoded Literals) & Module 2 Steps 1–2
+- **Author / Teammate:** Aditya Pachupate
+- **Decision:**
+  - Created `mobile/src/constants/domain.ts` (roles `CONST_ROLE_*` / `ROLES`, `DEFAULT_ROLE`, `VEHICLE_TYPES`, `PARKING_TYPES`, `SPOT_AVAILABILITY`, `SPOT_IMAGE_KEYS`, `PRICING_DURATIONS`, `CONST_SETTLEMENT_CASH`, `BOOKING_STATUS`, `RECORD_STATES`, `CHAT_SENDERS`, `RATING_DIRECTIONS`, `NOTICE_TONES`, `FILTER_DEFAULTS`, `API_ERROR_CODES`) and `mobile/src/constants/storageKeys.ts` (`STORAGE_KEYS`, `SECURE_KEYS`).
+  - Updated `mobile/src/types/domain.ts` to derive its union types directly from `src/constants/domain.ts`.
+  - Expanded `mobile/src/constants/messages.ts` (`CONST_WELCOME_MSG`, `onboarding`, `vehicleFit`, `vehicles`, `explore`, `bookings`) and `mobile/src/constants/appConfig.ts` (`SWITCHABLE_ROLES`, `AMENITY_KEYS`, `ONBOARDING_TERMS`, `COMMERCIAL_PRO_PLAN`), and refactored `utils/`, `services/`, `store/`, `app/(tabs)/`, and `modules/` to eliminate hardcoded role/type/status/message strings.
+  - Renamed files to avoid the `parkez`/`parkex` brand word in filenames: `constants/parkez.ts` → `constants/appConfig.ts`, `store/useParkezStore.ts` → `store/app.store.ts` (`useAppStore`), `utils/__tests__/parkezModel.test.ts` → `utils/__tests__/domainLogic.test.ts`.
+  - Added Module 2 Step 1 (`storage.service.ts` with MMKV v4 + SecureStore + Web/Jest fallbacks) and Step 2 (client Zustand stores `auth.store.ts`, `role.store.ts`, `exploreFilter.store.ts`, `ui.store.ts` + unit tests).
+  - Note: PR #4 also introduced `mobile/src/store/app.store.ts` alongside the modular `auth`/`role`/`exploreFilter`/`ui` stores; both now share `DEFAULT_ROLE` and `FILTER_DEFAULTS` from `@/constants/domain`.
+- **Why:** Eliminates magic string literals (`'driver'`, `'car'`, `'All areas'`, `'Hour'`, `'Cash at spot'`, error strings) across stores, utils, services, and UI screens, keeps TypeScript types locked to exact constant values, and keeps filenames clean and domain-focused without app branding.
+- **Take Care Of:** Never write raw role/type/status literals or inline user/error copy in code—always add/import them from `mobile/src/constants/domain.ts`, `storageKeys.ts`, `appConfig.ts`, or `messages.ts`, and do not include `parkez`/`parkex` in mobile filenames. `isHydrated` in `auth.store.ts` tracks whether `SecureStore` token check finished on launch before routing away from splash.
+
 ## 2026-12-18 — Module 1 Theme Tokens & Onboarding Color Cleanup
 - **Author / Teammate:** Aditya Pachupate
 - **Decision:** Kept the lime-green (`#AAF466`) + `Manrope`/`DMSans` palette in `mobile/src/constants/theme.ts` and added the `MIGRATION_PLAN.md` semantic tokens (`cobalt`, `marine`, `alabaster`, `canvas`, `sage`, `terra`, `line`, `softBlue`, `mapGround`, `mapRoad`), `Radii` (`card: 20`), and `TabularNums`. Replaced hardcoded `#040404` in `mobile/src/app/onboarding/index.tsx` with `Colors.light.text`.

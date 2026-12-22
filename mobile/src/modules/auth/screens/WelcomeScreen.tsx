@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Fonts } from '@/constants/theme';
+import { Colors, Fonts } from '@/constants/ConstantsTheme';
 import { useTheme } from '@/hooks/use-theme';
 
 export function WelcomeScreen() {
@@ -73,7 +73,7 @@ export function WelcomeScreen() {
             ]}
             onPress={handleContinue}
           >
-            <FontAwesome name="google" size={20} color="#4285F4" />
+            <FontAwesome name="google" size={20} color={theme.googleBlue} />
           </Pressable>
 
           <Pressable
@@ -126,7 +126,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   brandIconText: {
-    color: '#040404',
+    color: Colors.light.onPrimary,
     fontFamily: Fonts.heading,
     fontSize: 20,
   },
@@ -222,7 +222,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   primaryButtonText: {
-    color: '#040404',
+    color: Colors.light.onPrimary,
     fontFamily: Fonts.bodyBold,
     fontSize: 16,
   },

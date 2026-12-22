@@ -8,43 +8,22 @@ import { AppButton } from '@/components/AppButton';
 import { Card } from '@/components/Card';
 import { Pill } from '@/components/Pill';
 import { ScreenHeader } from '@/components/ScreenHeader';
-import { Fonts } from '@/constants/theme';
+import { MESSAGES } from '@/constants/ConstantsMessages';
+import { ONBOARDING_TERMS } from '@/constants/ConstantsAppConfig';
+import { Fonts } from '@/constants/ConstantsTheme';
 import { useTheme } from '@/hooks/use-theme';
-import { useParkezStore } from '@/store/useParkezStore';
-
-const TERMS = [
-  {
-    number: '01',
-    title: 'Cash-Only Settlement',
-    copy: 'All payments are settled 100% in cash upon arrival. No card transactions, wallets, or platform fees.',
-  },
-  {
-    number: '02',
-    title: 'No Extra-Money Demands',
-    copy: 'Hosts may never demand more than the Locked Agreed Cash Price shown at booking.',
-  },
-  {
-    number: '03',
-    title: 'Vehicle & Bay Liability',
-    copy: 'Drivers are responsible for parking within marked boundaries and adhering to height clearance limits.',
-  },
-  {
-    number: '04',
-    title: 'Cancellation Grace Window',
-    copy: 'Free cancellation is guaranteed up to 30 minutes before booking start time.',
-  },
-] as const;
+import { useAuthStore } from '@/store/auth.store';
 
 export function TermsScreen() {
   const router = useRouter();
   const theme = useTheme();
-  const storedAccepted = useParkezStore((s) => s.termsAccepted);
-  const acceptTerms = useParkezStore((s) => s.acceptTerms);
+  const storedAccepted = useAuthStore((s) => s.termsAccepted);
+  const setTermsAccepted = useAuthStore((s) => s.setTermsAccepted);
   const [agreed, setAgreed] = useState(storedAccepted);
 
   const handleContinue = () => {
     if (!agreed) return;
-    acceptTerms();
+    setTermsAccepted(true);
     router.push('/onboarding/roles' as Href);
   };
 
@@ -55,8 +34,8 @@ export function TermsScreen() {
         showsVerticalScrollIndicator={false}
       >
         <ScreenHeader
-          title="Community Terms"
-          subtitle="Please review our core rules before using ParkEZ."
+          title={MESSAGES.onboarding.TERMS_SCREEN_TITLE}
+          subtitle={MESSAGES.onboarding.TERMS_SCREEN_SUBTITLE}
           showBack
         />
 
@@ -65,7 +44,7 @@ export function TermsScreen() {
         </View>
 
         <View style={styles.termsList}>
-          {TERMS.map((item) => (
+          {ONBOARDING_TERMS.map((item) => (
             <Card key={item.number} style={styles.termCard}>
               <View style={[styles.badge, { backgroundColor: theme.buttonSecondary }]}>
                 <Text style={[styles.badgeText, { color: theme.text }]}>
@@ -106,7 +85,7 @@ export function TermsScreen() {
               },
             ]}
           >
-            {agreed ? <Check size={14} color="#040404" strokeWidth={3} /> : null}
+            {agreed ? <Check size={14} color={theme.onPrimary} strokeWidth={3} /> : null}
           </View>
           <Text style={[styles.agreeText, { color: theme.text }]}>
             I agree to the Cash Terms & Community Rules
