@@ -9,6 +9,8 @@ export const STORAGE_KEYS = {
   SERVER_CLOCK_OFFSET: 'pullover.serverClockOffset',
   AUTH_USER: 'pullover.auth.user',
   TERMS_ACCEPTED: 'pullover.auth.termsAccepted',
+  THEME_PREFERENCE: 'pullover.ui.themePreference',
+  NOTIFICATION_PREFS: 'pullover.ui.notificationPrefs',
 } as const;
 
 export const SECURE_KEYS = {

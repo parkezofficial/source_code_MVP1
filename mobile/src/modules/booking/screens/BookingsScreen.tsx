@@ -128,6 +128,8 @@ export function BookingsScreen() {
               >
                 <Text
                   numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.85}
                   style={[
                     styles.tabLabel,
                     { color: isSelected ? theme.onPrimary : theme.textSecondary },
@@ -221,38 +223,41 @@ const styles = StyleSheet.create({
   tabBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 5,
+    padding: 4,
     borderRadius: Radii.md,
     borderWidth: 1,
     marginTop: 10,
     marginBottom: 16,
-    gap: 4,
+    gap: 2,
   },
   tabButton: {
     flex: 1,
+    minWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 10,
-    paddingHorizontal: 8,
+    paddingHorizontal: 4,
     borderRadius: Radii.sm,
-    gap: 6,
+    gap: 4,
   },
   tabLabel: {
     fontFamily: Fonts.bodyBold,
-    fontSize: 13,
+    fontSize: 12,
+    textAlign: 'center',
+    flexShrink: 1,
   },
   countBadge: {
-    minWidth: 20,
-    height: 20,
-    paddingHorizontal: 6,
+    minWidth: 18,
+    height: 18,
+    paddingHorizontal: 5,
     borderRadius: Radii.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
   countText: {
     fontFamily: Fonts.bodyBold,
-    fontSize: 11,
+    fontSize: 10,
   },
   list: {
     gap: 12,

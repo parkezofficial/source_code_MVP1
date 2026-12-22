@@ -6,7 +6,11 @@ import {
   INITIAL_BOOKINGS,
   INITIAL_CHAT_MESSAGES,
   INITIAL_PARKING_RECORDS,
+  INITIAL_PAYMENT_METHODS,
+  INITIAL_PROFILE,
+  INITIAL_REFERRALS,
   INITIAL_SPOTS,
+  INITIAL_USER_RATINGS,
   INITIAL_VEHICLES,
 } from '@/services/__mocks__/mockData';
 import type {
@@ -14,6 +18,10 @@ import type {
   ChatMessage,
   ParkingRecord,
   ParkingSpot,
+  PaymentMethod,
+  ReferralRecord,
+  UserProfileInfo,
+  UserRatingItem,
   Vehicle,
 } from '@/types/TypesDomain';
 
@@ -30,6 +38,10 @@ interface AppEntityState {
   bookings: Booking[];
   records: ParkingRecord[];
   chatMessages: ChatMessage[];
+  profile: UserProfileInfo;
+  paymentMethods: PaymentMethod[];
+  userRatings: UserRatingItem[];
+  referrals: ReferralRecord[];
 
   addVehicle: (vehicle: Vehicle) => void;
   toggleSavedSpot: (spotId: string) => void;
@@ -37,15 +49,24 @@ interface AppEntityState {
   extendBooking: (bookingId: string, extraMinutes: number) => void;
   completeBooking: (bookingId: string, elapsedSeconds: number) => void;
   cancelBooking: (bookingId: string, reason?: string) => void;
+  updateProfile: (patch: Partial<UserProfileInfo>) => void;
+  addPaymentMethod: (method: Omit<PaymentMethod, 'id' | 'isDefault'>) => void;
+  removePaymentMethod: (methodId: string) => void;
+  setDefaultPaymentMethod: (methodId: string) => void;
+  resetLocalProfileData: () => void;
 }
 
 export const useAppStore = create<AppEntityState>((set) => ({
   spots: INITIAL_SPOTS,
   vehicles: INITIAL_VEHICLES,
-  savedSpotIds: ['greenwood-driveway'],
+  savedSpotIds: ['greenwood-driveway', 'indiranagar-metro-deck'],
   bookings: INITIAL_BOOKINGS,
   records: INITIAL_PARKING_RECORDS,
   chatMessages: INITIAL_CHAT_MESSAGES,
+  profile: INITIAL_PROFILE,
+  paymentMethods: INITIAL_PAYMENT_METHODS,
+  userRatings: INITIAL_USER_RATINGS,
+  referrals: INITIAL_REFERRALS,
 
   addVehicle: (vehicle) =>
     set((state) => ({
@@ -110,4 +131,45 @@ export const useAppStore = create<AppEntityState>((set) => ({
           : booking,
       ),
     })),
+  updateProfile: (patch) =>
+    set((state) => ({
+      profile: {
+        ...state.profile,
+        ...patch,
+      },
+    })),
+  addPaymentMethod: (method) =>
+    set((state) => {
+      const id = `pm-${Date.now()}`;
+      const shouldBeDefault = state.paymentMethods.length === 0;
+      const newMethod: PaymentMethod = {
+        ...method,
+        id,
+        isDefault: shouldBeDefault,
+      };
+      return {
+        paymentMethods: [...state.paymentMethods, newMethod],
+      };
+    }),
+  removePaymentMethod: (methodId) =>
+    set((state) => {
+      const remaining = state.paymentMethods.filter((m) => m.id !== methodId);
+      if (remaining.length > 0 && !remaining.some((m) => m.isDefault)) {
+        remaining[0] = { ...remaining[0], isDefault: true };
+      }
+      return { paymentMethods: remaining };
+    }),
+  setDefaultPaymentMethod: (methodId) =>
+    set((state) => ({
+      paymentMethods: state.paymentMethods.map((m) => ({
+        ...m,
+        isDefault: m.id === methodId,
+      })),
+    })),
+  resetLocalProfileData: () =>
+    set({
+      profile: INITIAL_PROFILE,
+      paymentMethods: [],
+      savedSpotIds: [],
+    }),
 }));

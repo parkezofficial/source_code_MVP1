@@ -50,6 +50,10 @@ export const Colors = {
     softBlue: '#EBF2FE',
     mapGround: '#EEF3F7',
     mapRoad: '#FFFFFF',
+    switchTrackOff: '#D4D4D8',
+    switchTrackBorderOff: '#A1A1AA',
+    switchThumbOff: '#FFFFFF',
+    switchThumbOn: '#040404',
   },
   dark: {
     primary: '#AAF466',
@@ -95,6 +99,10 @@ export const Colors = {
     softBlue: '#1E2438',
     mapGround: '#171C2C',
     mapRoad: '#293044',
+    switchTrackOff: '#27272A',
+    switchTrackBorderOff: '#71717A',
+    switchThumbOff: '#F4F4F5',
+    switchThumbOn: '#040404',
   },
 } as const;
 
