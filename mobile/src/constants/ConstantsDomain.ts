@@ -79,6 +79,35 @@ export const BOOKING_STATUS = {
   NO_SHOW: 'no-show',
 } as const;
 
+export const BOOKING_TABS = {
+  ACTIVE: 'active',
+  COMPLETED: 'completed',
+  CANCELLED: 'cancelled',
+} as const;
+
+export const ACTIVE_BOOKING_STATUSES = [
+  BOOKING_STATUS.PENDING,
+  BOOKING_STATUS.CONFIRMED,
+  BOOKING_STATUS.ACTIVE,
+] as const;
+
+export const COMPLETED_BOOKING_STATUSES = [
+  BOOKING_STATUS.COMPLETED,
+] as const;
+
+export const CANCELLED_BOOKING_STATUSES = [
+  BOOKING_STATUS.CANCELLED,
+  BOOKING_STATUS.DECLINED,
+  BOOKING_STATUS.EXPIRED,
+  BOOKING_STATUS.NO_SHOW,
+] as const;
+
+export const BOOKING_TIMER_DEFAULTS = {
+  PRE_EXPIRY_WARNING_SECONDS: 15 * 60,
+  EXTENSION_STEP_MINUTES: 30,
+  ARRIVAL_GRACE_SECONDS: 20 * 60,
+} as const;
+
 export const RECORD_STATES = {
   COMPLETED: 'completed',
   PARKED: 'parked',

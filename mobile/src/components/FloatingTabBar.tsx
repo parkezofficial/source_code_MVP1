@@ -8,16 +8,7 @@ import { Colors, Fonts } from '@/constants/ConstantsTheme';
 import { useTheme } from '@/hooks/use-theme';
 
 type TabBarFn = Exclude<ComponentProps<typeof Tabs>['tabBar'], undefined>;
-type FloatingTabBarProps = Parameters<TabBarFn>[0] & {
-  navigation?: {
-    emit: (event: {
-      type: 'tabPress' | 'tabLongPress';
-      target: string;
-      canPreventDefault?: boolean;
-    }) => { defaultPrevented?: boolean };
-    navigate: (name: string, params?: object) => void;
-  };
-};
+type FloatingTabBarProps = Parameters<TabBarFn>[0];
 
 const TAB_ICONS: Record<string, typeof Compass> = {
   explore: Compass,
@@ -26,7 +17,12 @@ const TAB_ICONS: Record<string, typeof Compass> = {
   profile: User,
 };
 
-export function FloatingTabBar({ state, descriptors, navigation }: FloatingTabBarProps) {
+export function FloatingTabBar({
+  state,
+  descriptors,
+  emitter,
+  navigateToTab,
+}: FloatingTabBarProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
 
@@ -49,7 +45,12 @@ export function FloatingTabBar({ state, descriptors, navigation }: FloatingTabBa
       >
         {state.routes.map((route, index) => {
           const { options } = descriptors[route.key];
-          if ((options as { href?: string | null }).href === null) {
+          const itemStyle = StyleSheet.flatten(options.tabBarItemStyle);
+          if (
+            options.hidden ||
+            (options as { href?: string | null }).href === null ||
+            itemStyle?.display === 'none'
+          ) {
             return null;
           }
 
@@ -62,19 +63,19 @@ export function FloatingTabBar({ state, descriptors, navigation }: FloatingTabBa
           const Icon = TAB_ICONS[route.name] ?? Compass;
 
           const onPress = () => {
-            const event = navigation?.emit({
+            const event = emitter.emit({
               type: 'tabPress',
               target: route.key,
               canPreventDefault: true,
             });
 
-            if (!isFocused && !event?.defaultPrevented) {
-              navigation?.navigate(route.name, route.params);
+            if (!isFocused && !event.defaultPrevented) {
+              navigateToTab(route.key);
             }
           };
 
           const onLongPress = () => {
-            navigation?.emit({
+            emitter.emit({
               type: 'tabLongPress',
               target: route.key,
             });
@@ -121,6 +122,7 @@ const styles = StyleSheet.create({
     left: 14,
     right: 14,
     bottom: 0,
+    zIndex: 100,
   },
   bar: {
     flexDirection: 'row',

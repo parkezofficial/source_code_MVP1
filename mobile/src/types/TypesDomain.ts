@@ -1,5 +1,6 @@
 import {
   BOOKING_STATUS,
+  BOOKING_TABS,
   CHAT_SENDERS,
   CONST_SETTLEMENT_CASH,
   NOTICE_TONES,
@@ -124,6 +125,8 @@ export interface SpotFilters {
 
 export type BookingStatus = (typeof BOOKING_STATUS)[keyof typeof BOOKING_STATUS];
 
+export type BookingTab = (typeof BOOKING_TABS)[keyof typeof BOOKING_TABS];
+
 export interface Booking {
   id: string;
   spotId: string;
@@ -140,6 +143,8 @@ export interface Booking {
   requestExpiresAt?: string;
   graceEndsAt?: string;
   checkedInAt?: string;
+  completedAt?: string;
+  cancellationReason?: string;
 }
 
 export type RecordState = (typeof RECORD_STATES)[keyof typeof RECORD_STATES];

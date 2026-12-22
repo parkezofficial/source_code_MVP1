@@ -4,7 +4,7 @@ import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-na
 import { Fonts } from '@/constants/ConstantsTheme';
 import { useTheme } from '@/hooks/use-theme';
 
-export type PillTone = 'soft' | 'primary' | 'good' | 'warning' | 'blue' | 'dark';
+export type PillTone = 'soft' | 'primary' | 'good' | 'warning' | 'blue' | 'dark' | 'danger';
 
 export interface PillProps {
   label: string;
@@ -23,6 +23,7 @@ export function Pill({ label, tone = 'soft', icon, style }: PillProps) {
     warning: { bg: theme.warningBg, fg: theme.warningText },
     blue: { bg: theme.infoBg, fg: theme.infoText },
     dark: { bg: theme.buttonDark, fg: theme.background },
+    danger: { bg: theme.dangerBg, fg: theme.dangerText },
   };
 
   const palette = toneStyles[tone];
