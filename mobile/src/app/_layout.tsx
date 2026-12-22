@@ -1,11 +1,12 @@
-
 import { useEffect } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { useColorScheme } from '@/hooks/use-color-scheme';
-import { Colors } from '@/constants/ConstantsTheme';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 import {
   useFonts,
@@ -22,12 +23,50 @@ import {
   DMSans_700Bold,
 } from '@expo-google-fonts/dm-sans';
 
+import { NoticeBanner } from '@/components/NoticeBanner';
+import { Colors, Spacing } from '@/constants/ConstantsTheme';
+import { useColorScheme } from '@/hooks/use-color-scheme';
+import { subscribeAppLifecycle } from '@/middlewares/appState.middleware';
+import { useAuthStore } from '@/store/auth.store';
+
 SplashScreen.preventAutoHideAsync();
 
+/** Shared TanStack Query client for caching server data across all feature modules. */
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: 1,
+      staleTime: 30_000,
+    },
+  },
+});
+
+/**
+ * Floating safe-area overlay that renders global `NoticeBanner` alerts
+ * above active screens without shifting screen layouts.
+ */
+function GlobalNoticeOverlay() {
+  const insets = useSafeAreaInsets();
+
+  return (
+    <View
+      pointerEvents="box-none"
+      style={[styles.noticeOverlay, { top: insets.top + Spacing.two }]}
+    >
+      <NoticeBanner />
+    </View>
+  );
+}
+
+/**
+ * Root application shell wrapping all Expo Router screens with gesture handling,
+ * safe-area insets, TanStack Query, bottom sheets, theme tokens, and global notices.
+ */
 export default function RootLayout() {
   const colorScheme = useColorScheme();
+  const isHydrated = useAuthStore((state) => state.isHydrated);
 
-  const [fontsLoaded] = useFonts({
+  const [fontsLoaded, fontError] = useFonts({
     Manrope_400Regular,
     Manrope_500Medium,
     Manrope_600SemiBold,
@@ -39,12 +78,22 @@ export default function RootLayout() {
   });
 
   useEffect(() => {
-    if (fontsLoaded) {
-      SplashScreen.hideAsync();
-    }
-  }, [fontsLoaded]);
+    void useAuthStore.getState().hydrate();
+  }, []);
 
-  if (!fontsLoaded) {
+  useEffect(() => {
+    return subscribeAppLifecycle({ queryClient });
+  }, []);
+
+  const isReady = (fontsLoaded || Boolean(fontError)) && isHydrated;
+
+  useEffect(() => {
+    if (isReady) {
+      void SplashScreen.hideAsync();
+    }
+  }, [isReady]);
+
+  if (!isReady) {
     return null;
   }
 
@@ -63,11 +112,35 @@ export default function RootLayout() {
   };
 
   return (
-    <SafeAreaProvider>
-      <ThemeProvider value={navigationTheme}>
-        <Stack screenOptions={{ headerShown: false }} />
-        <StatusBar style="auto" />
-      </ThemeProvider>
-    </SafeAreaProvider>
+    <GestureHandlerRootView style={styles.root}>
+      <SafeAreaProvider>
+        <QueryClientProvider client={queryClient}>
+          <BottomSheetModalProvider>
+            <ThemeProvider value={navigationTheme}>
+              <Stack screenOptions={{ headerShown: false }}>
+                <Stack.Screen
+                  name="modals/role-switcher"
+                  options={{ presentation: 'modal' }}
+                />
+              </Stack>
+              <GlobalNoticeOverlay />
+              <StatusBar style="auto" />
+            </ThemeProvider>
+          </BottomSheetModalProvider>
+        </QueryClientProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
+  noticeOverlay: {
+    position: 'absolute',
+    left: Spacing.three,
+    right: Spacing.three,
+    zIndex: 200,
+  },
+});

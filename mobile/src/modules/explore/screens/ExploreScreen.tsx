@@ -175,7 +175,7 @@ export function ExploreScreen() {
 
           <View style={styles.topActions}>
             <Pressable
-              onPress={() => router.push('/(tabs)/profile' as Href)}
+              onPress={() => router.push('/modals/role-switcher' as Href)}
               style={[styles.modePill, { backgroundColor: theme.surface }]}
             >
               <ArrowLeftRight size={14} color={theme.text} />
@@ -186,7 +186,7 @@ export function ExploreScreen() {
 
             <Pressable
               accessibilityLabel="Open Profile"
-              onPress={() => router.push('/(tabs)/profile' as Href)}
+              onPress={() => router.push('/(driver)/profile' as Href)}
               style={[styles.avatarBtn, { backgroundColor: theme.surface }]}
             >
               <User size={18} color={theme.text} />

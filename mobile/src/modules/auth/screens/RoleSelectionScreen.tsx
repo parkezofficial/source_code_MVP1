@@ -9,7 +9,7 @@ import { Pill } from '@/components/Pill';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { DEFAULT_ROLE, ROLES } from '@/constants/ConstantsDomain';
 import { MESSAGES } from '@/constants/ConstantsMessages';
-import { ROLE_NAMES } from '@/constants/ConstantsAppConfig';
+import { ROLE_LANDING_ROUTES, ROLE_NAMES } from '@/constants/ConstantsAppConfig';
 import { Fonts } from '@/constants/ConstantsTheme';
 import { useTheme } from '@/hooks/use-theme';
 import { useRoleStore } from '@/store/role.store';
@@ -65,7 +65,7 @@ export function RoleSelectionScreen() {
       router.push('/onboarding/subscription' as Href);
       return;
     }
-    router.replace('/(tabs)/explore');
+    router.replace(ROLE_LANDING_ROUTES[selectedRole] as Href);
   };
 
   return (

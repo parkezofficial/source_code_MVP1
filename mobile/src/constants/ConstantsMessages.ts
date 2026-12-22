@@ -179,6 +179,18 @@ export const MESSAGES = {
     TIMEOUT: 'The request timed out. Please check your connection and try again.',
     GENERIC_ERROR: 'Something went wrong. Please try again.',
   },
+  uiKit: {
+    DISMISS_NOTICE: 'Dismiss notification',
+    QR_UNAVAILABLE: 'QR ticket unavailable right now.',
+    QR_SCAN_HINT: 'Show this QR code at the gate or to your host to check in.',
+  },
+  navigation: {
+    ROLE_SWITCHER_TITLE: 'Switch Workspace',
+    ROLE_SWITCHER_SUBTITLE: 'Choose which ParkEZ role you want to use right now.',
+    SWITCH_ROLE_BUTTON: 'Switch Role Workspace',
+    COMMERCIAL_NO_CHAT_NOTE: 'Commercial Lot workspace uses Instant Book, QR/PIN, and direct phone calls only (no in-app chat).',
+    WORKSPACE_PLACEHOLDER_BODY: 'This workspace screen will be built in Module 4.',
+  },
 } as const;
 
 /**

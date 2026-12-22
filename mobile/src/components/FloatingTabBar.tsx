@@ -2,7 +2,15 @@ import type { ComponentProps } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Tabs } from 'expo-router';
-import { Car, CalendarCheck, Compass, User } from 'lucide-react-native';
+import {
+  CalendarCheck,
+  Car,
+  Clock,
+  Compass,
+  Home,
+  SlidersHorizontal,
+  User,
+} from 'lucide-react-native';
 
 import { Colors, Fonts } from '@/constants/ConstantsTheme';
 import { useTheme } from '@/hooks/use-theme';
@@ -15,6 +23,14 @@ const TAB_ICONS: Record<string, typeof Compass> = {
   bookings: CalendarCheck,
   vehicles: Car,
   profile: User,
+  'home-dashboard': Home,
+  space: SlidersHorizontal,
+  'home-log': Clock,
+  'home-profile': User,
+  'lot-dashboard': Home,
+  setup: SlidersHorizontal,
+  'lot-log': Clock,
+  'lot-profile': User,
 };
 
 export function FloatingTabBar({
