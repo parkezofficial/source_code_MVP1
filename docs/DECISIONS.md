@@ -4,6 +4,12 @@ A shared log for all developers and AI coding agents. Add a new entry at the top
 
 ---
 
+## 2026-12-22 — Module 2 Deferred Cleanup: `app.store.ts` Direct `__mocks__/mockData.ts` Import
+- **Author / Teammate:** Aditya Pachupate
+- **Decision:** Explicitly tracking the removal (or `__DEV__` gating) of `mobile/src/store/app.store.ts`'s direct import of `mobile/src/services/__mocks__/mockData.ts` as the **only remaining deferred cleanup item** for Module 2. Module 2 itself is otherwise functionally complete and does not block Module 3.
+- **Why:** Existing prototype UI screens (`Explore`, `Bookings`, `Vehicles`) still read and mutate temporary entity arrays through `useAppStore`. Removing `mockData.ts` right now would break those screens before TanStack Query hooks and Module 2 services replace them.
+- **Take Care Of:** Once Module 3 adds `QueryClientProvider` in `mobile/src/app/_layout.tsx` and **all** screens in Modules 4–5 migrate off `useAppStore` to TanStack Query + Module 2 services, remove `app.store.ts` (or gate `__mocks__/mockData.ts` strictly behind `__DEV__`) so mock fixtures are excluded from production builds. If running without a live backend in dev, wire mocks via `registerDevMockHandler` in `mobile/src/services/api/client.ts`.
+
 ## 2026-12-22 — Module 2 Domain Services Completion (Lots, Logs, Bookings, Chat, Disputes)
 - **Author / Teammate:** Aditya Pachupate
 - **Decision:**
