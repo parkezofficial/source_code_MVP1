@@ -1,61 +1,6 @@
-import { StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { ProfileScreen } from '@/modules/profile/screens/ProfileScreen';
 
-import { AppButton } from '@/components/AppButton';
-import { Card } from '@/components/Card';
-import { Pill } from '@/components/Pill';
-import { ScreenHeader } from '@/components/ScreenHeader';
-import { ROLE_NAMES, SWITCHABLE_ROLES } from '@/constants/ConstantsAppConfig';
-import { Fonts } from '@/constants/ConstantsTheme';
-import { useTheme } from '@/hooks/use-theme';
-import { useRoleStore } from '@/store/role.store';
-
+/** Thin Expo Router tab wrapper for the Profile hub screen. */
 export default function ProfileTabRoute() {
-  const theme = useTheme();
-  const role = useRoleStore((s) => s.activeRole);
-  const setRole = useRoleStore((s) => s.setRole);
-
-  return (
-    <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
-      <ScreenHeader
-        title="Profile & Chat"
-        subtitle={`Active workspace: ${ROLE_NAMES[role]}`}
-      />
-      <Card style={styles.card}>
-        <Pill label={ROLE_NAMES[role]} tone="primary" />
-        <Text style={[styles.sectionLabel, { color: theme.text }]}>
-          Switch Role Workspace
-        </Text>
-        <View style={styles.roleButtons}>
-          {SWITCHABLE_ROLES.map((item) => (
-            <AppButton
-              key={item}
-              label={ROLE_NAMES[item]}
-              tone={role === item ? 'dark' : 'secondary'}
-              onPress={() => setRole(item)}
-            />
-          ))}
-        </View>
-      </Card>
-    </SafeAreaView>
-  );
+  return <ProfileScreen />;
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    paddingHorizontal: 20,
-    paddingTop: 8,
-  },
-  card: {
-    marginTop: 12,
-    gap: 12,
-  },
-  sectionLabel: {
-    fontFamily: Fonts.bodySemiBold,
-    fontSize: 15,
-  },
-  roleButtons: {
-    gap: 8,
-  },
-});

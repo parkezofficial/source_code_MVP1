@@ -1,17 +1,21 @@
 import {
   BOOKING_STATUS,
   BOOKING_TABS,
+  CARD_BRANDS,
   CHAT_SENDERS,
   CONST_SETTLEMENT_CASH,
   NOTICE_TONES,
   PARKING_TYPES,
+  PAYMENT_METHOD_TYPES,
   PRICING_DURATIONS,
   RATING_DIRECTIONS,
   RECORD_STATES,
+  REFERRAL_STATUS,
   REVIEW_SORT_OPTIONS,
   ROLES,
   SPOT_AVAILABILITY,
   SPOT_IMAGE_KEYS,
+  THEME_PREFERENCES,
   VEHICLE_TYPES,
 } from '@/constants/ConstantsDomain';
 
@@ -181,4 +185,82 @@ export interface RatingTarget {
   place: string;
   direction: RatingDirection;
   twoWay: boolean;
+}
+
+/** User-selectable color theme mode persisted in local storage. */
+export type ThemePreference = (typeof THEME_PREFERENCES)[keyof typeof THEME_PREFERENCES];
+
+/** Supported saved payment method categories on the Profile Payments screen. */
+export type PaymentMethodType = (typeof PAYMENT_METHOD_TYPES)[keyof typeof PAYMENT_METHOD_TYPES];
+
+/** Card network label for display on saved card rows. */
+export type CardBrand = (typeof CARD_BRANDS)[keyof typeof CARD_BRANDS];
+
+/** Saved payment method (card or UPI) stored in client state until backend billing APIs wire in. */
+export interface PaymentMethod {
+  id: string;
+  type: PaymentMethodType;
+  label: string;
+  subtitle: string;
+  brand?: CardBrand;
+  last4?: string;
+  expiry?: string;
+  upiId?: string;
+  isDefault: boolean;
+}
+
+/** Editable user profile summary displayed across the Profile hub and Edit Info screen. */
+export interface UserProfileInfo {
+  name: string;
+  phone: string;
+  email: string;
+  city: string;
+  avatarUri?: string;
+  verified: boolean;
+  memberSince: string;
+  rating: number;
+  totalRatings: number;
+  referralCode: string;
+}
+
+/** Individual rating/review item received by the user (respects host rating-only rule). */
+export interface UserRatingItem {
+  id: string;
+  reviewerName: string;
+  spotName: string;
+  rating: number;
+  tags: readonly string[];
+  /** Present for spot/driver/lot targets; omitted when targetType is host. */
+  comment?: string;
+  date: string;
+  targetType: RatingDirection;
+}
+
+/** Status of an invited friend in the Refer & Earn program. */
+export type ReferralStatus = (typeof REFERRAL_STATUS)[keyof typeof REFERRAL_STATUS];
+
+/** Single referral invite record for the Referrals screen. */
+export interface ReferralRecord {
+  id: string;
+  inviteeName: string;
+  status: ReferralStatus;
+  rewardAmount: number;
+  date: string;
+}
+
+/** Per-category notification toggles persisted in Settings. */
+export interface NotificationPreferences {
+  bookingUpdates: boolean;
+  timerAlerts: boolean;
+  hostMessages: boolean;
+  referralRewards: boolean;
+  promotions: boolean;
+}
+
+/** Static FAQ item displayed in the Help & Support accordion. */
+export interface HelpFaqItem {
+  id: string;
+  category: string;
+  question: string;
+  answer: string;
 }

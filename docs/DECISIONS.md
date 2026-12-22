@@ -4,6 +4,17 @@ A shared log for all developers and AI coding agents. Add a new entry at the top
 
 ---
 
+## 2026-12-23 — Mobile Profile Hub, Internal Sub-Pages & Live Theme Switching
+- **Author / Teammate:** Sudhanshu Uttarwar
+- **Decision:**
+  - Built `mobile/src/modules/profile/` (`ProfileScreen.tsx`, `EditProfileScreen.tsx`, `MyRatingScreen.tsx`, `FavouritesScreen.tsx`, `PaymentsScreen.tsx`, `ReferralsScreen.tsx`, `HelpScreen.tsx`, `SettingsScreen.tsx`, `TermsReferenceScreen.tsx`, `components/ProfileMenuRow.tsx`, `profileHelpers.ts`, and Jest tests in `__tests__/profile.test.ts`).
+  - Wired thin Expo Router wrappers in `mobile/src/app/(tabs)/profile.tsx` and `mobile/src/app/profile/{edit,rating,favourites,payments,referrals,help,settings,terms}.tsx` (with `/profile/terms` providing a read-only Community Terms & Cash Rules reference without re-prompting Accept & Continue).
+  - Added persisted Light / Dark / System theme preference (`THEME_PREFERENCES`, `STORAGE_KEYS.THEME_PREFERENCE`) and granular notification toggles (`STORAGE_KEYS.NOTIFICATION_PREFS`) in `storage.service.ts` + `ui.store.ts`, built a reusable `components/AppSwitch.tsx` with high-contrast `switchTrackOff` / `switchTrackBorderOff` / `switchThumbOff` / `switchThumbOn` tokens in `ConstantsTheme.ts` (avoiding Android's translucent native `Switch` track), and updated `hooks/use-color-scheme.ts`, `hooks/use-color-scheme.web.ts`, and `app/_layout.tsx` (`StatusBar`) so selecting a theme in Settings switches the entire app live.
+  - Added domain constants (`THEME_PREFERENCES`, `PAYMENT_METHOD_TYPES`, `CARD_BRANDS`, `REFERRAL_STATUS`, `PROFILE_DEFAULTS`) in `ConstantsDomain.ts`, types (`ThemePreference`, `PaymentMethod`, `UserProfileInfo`, `UserRatingItem`, `ReferralRecord`, `NotificationPreferences`, `HelpFaqItem`) in `TypesDomain.ts`, and centralized copy in `ConstantsMessages.ts` (`MESSAGES.profile`).
+  - Kept the Role Switcher card inline on `ProfileScreen` for now (to be moved to its own page later), displayed the verified tick next to the profile name (with OAuth linking noted as upcoming), and preserved the Cash-at-Spot notice on `PaymentsScreen` and the Owner rating-only rule on `MyRatingScreen`.
+- **Why:** Delivers the full Profile experience (personal info editing with photo picker, rating breakdown, bookings shortcut, favourites management, cards/UPI management, referrals, searchable help FAQs, and live theme/notification/account settings) while strictly following PullOver's `#AAF466` + `Manrope`/`DMSans` design tokens and single-source-of-truth rules.
+- **Take Care Of:** Keep `mobile/src/app/(tabs)/profile.tsx` and `mobile/src/app/profile/*.tsx` as thin route wrappers. When backend `/users/me`, `/reviews`, and `/payments` endpoints are wired via TanStack Query, replace the temporary `profile`, `paymentMethods`, `userRatings`, and `referrals` state in `app.store.ts` (and keep `ui.store.ts` strictly for client UI preferences like `themePreference` and `notificationPrefs`). When moving the Role Switcher out of `ProfileScreen` to its own page, remove the bottom Role Switcher `Card` from `ProfileScreen.tsx`.
+
 ## 2026-12-22 — Module 2 Deferred Cleanup: `app.store.ts` Direct `__mocks__/mockData.ts` Import
 - **Author / Teammate:** Aditya Pachupate
 - **Decision:** Explicitly tracking the removal (or `__DEV__` gating) of `mobile/src/store/app.store.ts`'s direct import of `mobile/src/services/__mocks__/mockData.ts` as the **only remaining deferred cleanup item** for Module 2. Module 2 itself is otherwise functionally complete and does not block Module 3.

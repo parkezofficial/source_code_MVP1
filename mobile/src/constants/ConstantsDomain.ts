@@ -139,6 +139,38 @@ export const NOTICE_TONES = {
   ERROR: 'error',
 } as const;
 
+// Theme & Profile Settings
+export const THEME_PREFERENCES = {
+  SYSTEM: 'system',
+  LIGHT: 'light',
+  DARK: 'dark',
+} as const;
+
+export const PAYMENT_METHOD_TYPES = {
+  CARD: 'card',
+  UPI: 'upi',
+  CASH: 'cash',
+} as const;
+
+export const CARD_BRANDS = {
+  VISA: 'Visa',
+  MASTERCARD: 'Mastercard',
+  RUPAY: 'RuPay',
+  AMEX: 'Amex',
+} as const;
+
+export const REFERRAL_STATUS = {
+  COMPLETED: 'completed',
+  PENDING: 'pending',
+} as const;
+
+export const PROFILE_DEFAULTS = {
+  REFERRAL_REWARD_INR: 50,
+  SUPPORT_PHONE: '+91 80 4568 2200',
+  SUPPORT_EMAIL: 'support@pullover.app',
+  APP_VERSION: '1.0.0',
+} as const;
+
 // Explore Filter Defaults
 export const CONST_AREA_ALL = 'All areas' as const;
 export const CONST_DEFAULT_RADIUS_KM = 5;
