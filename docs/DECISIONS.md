@@ -4,6 +4,14 @@ A shared log for all developers and AI coding agents. Add a new entry at the top
 
 ---
 
+## 2026-12-22 — Expo Go Safe Lazy-Load for MMKV (`NitroModules`)
+- **Author / Teammate:** Aditya Pachupate
+- **Decision:**
+  - Added `react-native-nitro-modules` (required peer dependency for `react-native-mmkv` v4) in `mobile/package.json`.
+  - Updated `mobile/src/services/storage.service.ts` to replace the top-level `react-native-mmkv` value import with `import type { MMKV }`, and to lazy-require `expo-constants` (`isExpoGoRuntime()`) and `react-native-mmkv` inside `getKv()`, falling back to the in-memory adapter on Web and Expo Go (`ExecutionEnvironment.StoreClient`).
+- **Why:** A static top-level import of `react-native-mmkv` evaluates `react-native-nitro-modules` at bundle load time, crashing Expo Go on boot with `Failed to get NitroModules`. Lazy-requiring inside `getKv()` preserves MMKV in native dev/EAS builds while keeping Expo Go and Jest working without native NitroModules bindings.
+- **Take Care Of:** Keep `react-native-mmkv` as `import type` only at the top of `storage.service.ts` (never a static value import). When installing packages with `npm`, always pass `--no-package-lock` so `bun.lock` stays the sole lockfile.
+
 ## 2026-12-22 — Mobile Bookings Screen (3-Tab Layout) & Live Booking Details Timer
 - **Author / Teammate:** Sudhanshu Uttarwar
 - **Decision:**
