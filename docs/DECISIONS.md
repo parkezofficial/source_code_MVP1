@@ -4,6 +4,18 @@ A shared log for all developers and AI coding agents. Add a new entry at the top
 
 ---
 
+## 2026-12-23 — Multi-Role Account & Role-Switching Edge Cases
+- **Author / Teammate:** Aditya Pachupate
+- **Decision:** Keep the single-account, multi-role switching model (`SWITCHABLE_ROLES`: `driver`, `homeowner`, `commercial` via `useRoleStore`) where users register once by picking a starting role and switch/add roles anytime from Profile. Documented 5 required edge cases to enforce across `mobile/` (Modules 3–5) and the backend:
+  1. **Self-booking block (backend):** A user must not be able to book their own home spot or commercial lot when switched into Driver mode.
+  2. **Cross-role alerts & deep links:** If a Homeowner is in Driver mode when a driveway request arrives (or vice-versa for an active parking session), push notifications (`expo-notifications`) must still alert them with `{ targetRole, bookingId }` and automatically switch `activeRole` and deep-link to the target screen.
+  3. **Active sessions stay safe:** Switching roles must only change the active mode/tabs—never clear active driver bookings or ongoing homeowner/lot sessions.
+  4. **Role-specific rules still apply:** Ratings remain separated by target (`host` = star rating + tags only; `spot`/`driver`/`lot` = star rating + written review), and Commercial Lot mode still excludes in-app chat.
+  5. **Commercial plan gate:** Switching from Driver/Homeowner to Commercial Lot Owner for the first time must prompt the `Pro Lot` subscription setup before activating their lot.
+  - **Backend User Model (Recommended):** Instead of storing only a single `role: Role` field on the user profile, store both `activeRole: Role` (the mode the app opens in right now) and `roles: Role[]` (which roles the user has set up/unlocked, e.g., `['driver', 'homeowner']`). Keep onboarding single-select (pick your primary/starting role so signup stays fast and doesn't force users to fill both Vehicle and Driveway forms up front), and let them activate additional roles in 1 tap from Profile whenever needed.
+- **Why:** Users frequently act as both Homeowner and Driver under one account, one phone/OTP, and one Gov ID verification. Capturing these edge cases early prevents self-booking fraud, missed 15-minute host requests, lost sessions, and plan-gate bypasses—while keeping signup conversion high.
+- **Take Care Of:** When finalizing backend user DTOs (`AuthUserDTO`), migrate from single `role` to `activeRole` + `roles: Role[]` when ready. On the client, keep `RoleSelectionScreen` routing synced once Module 3 splits `(driver)`, `(homeowner)`, and `(commercial)` route groups. Consider adding a 1-tap role switch pill in Profile and a cross-role alert banner for pending host requests / active parks.
+
 ## 2026-12-23 — Mobile Profile Hub, Internal Sub-Pages & Live Theme Switching
 - **Author / Teammate:** Sudhanshu Uttarwar
 - **Decision:**
