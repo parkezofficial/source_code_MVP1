@@ -191,7 +191,7 @@
   }
 }
 
-.parkez-stage {
+.pullover-stage {
   min-height: 100dvh;
   display: grid;
   place-items: center;
@@ -199,7 +199,7 @@
   background: var(--color-studio);
 }
 
-.parkez-device {
+.pullover-device {
   position: relative;
   display: flex;
   width: min(390px, calc((100dvh - 48px) * 0.4621));
@@ -213,7 +213,7 @@
   box-shadow: 0 24px 70px color-mix(in oklab, var(--color-marine) 17%, transparent);
 }
 
-.parkez-status {
+.pullover-status {
   position: relative;
   z-index: 20;
   display: flex;
@@ -228,7 +228,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.parkez-island {
+.pullover-island {
   position: absolute;
   top: 8px;
   left: 50%;
@@ -239,7 +239,7 @@
   background: oklch(0.1 0 0);
 }
 
-.parkez-screen-scroll {
+.pullover-screen-scroll {
   min-height: 0;
   flex: 1;
   overflow-x: hidden;
@@ -248,17 +248,17 @@
   overscroll-behavior: contain;
 }
 
-.parkez-screen-scroll::-webkit-scrollbar {
+.pullover-screen-scroll::-webkit-scrollbar {
   display: none;
 }
 
-.parkez-glass {
+.pullover-glass {
   border: 1px solid color-mix(in oklab, var(--color-map-road) 66%, transparent);
   background: color-mix(in oklab, var(--color-map-road) 84%, transparent);
   backdrop-filter: blur(20px) saturate(160%);
 }
 
-.parkez-map {
+.pullover-map {
   position: relative;
   overflow: hidden;
   border-bottom: 1px solid var(--color-line);
@@ -268,35 +268,35 @@
   background-size: 105px 92px;
 }
 
-.parkez-map-block {
+.pullover-map-block {
   position: absolute;
   border: 1px solid color-mix(in oklab, var(--color-sage) 18%, transparent);
   border-radius: 12px;
   background: color-mix(in oklab, var(--color-sage) 11%, var(--color-map-ground));
 }
 
-.parkez-map-pin {
+.pullover-map-pin {
   position: absolute;
   z-index: 2;
   max-width: calc(100% - 24px);
 }
 
-.parkez-map-pin-1 {
+.pullover-map-pin-1 {
   top: 38%;
   right: 7%;
 }
 
-.parkez-map-pin-2 {
+.pullover-map-pin-2 {
   top: 64%;
   left: 5%;
 }
 
-.parkez-map-pin-3 {
+.pullover-map-pin-3 {
   top: 76%;
   right: 5%;
 }
 
-.parkez-explore-sheet {
+.pullover-explore-sheet {
   position: relative;
   z-index: 5;
   margin-top: -22px;
@@ -308,7 +308,7 @@
   box-shadow: 0 -8px 26px color-mix(in oklab, var(--color-marine) 8%, transparent);
 }
 
-.parkez-explore-handle {
+.pullover-explore-handle {
   width: 36px;
   height: 4px;
   margin: 0 auto;
@@ -316,7 +316,7 @@
   background: color-mix(in oklab, var(--color-marine) 18%, transparent);
 }
 
-.parkez-filter-sheet {
+.pullover-filter-sheet {
   position: absolute;
   z-index: 50;
   inset: 54px 0 0;
@@ -325,7 +325,7 @@
   background: var(--color-alabaster);
 }
 
-.parkez-filter-content {
+.pullover-filter-content {
   min-height: 0;
   flex: 1;
   overflow-x: hidden;
@@ -335,13 +335,13 @@
   overscroll-behavior: contain;
 }
 
-.parkez-filter-section {
+.pullover-filter-section {
   border-bottom: 1px solid var(--color-line);
   padding-top: 10px;
   padding-bottom: 10px;
 }
 
-.parkez-modal-scrim {
+.pullover-modal-scrim {
   position: absolute;
   z-index: 60;
   inset: 54px 0 0;
@@ -351,7 +351,7 @@
   backdrop-filter: blur(12px);
 }
 
-.parkez-modal-panel {
+.pullover-modal-panel {
   width: 100%;
   max-height: calc(100% - 12px);
   overflow-y: auto;
@@ -362,7 +362,7 @@
   padding: 12px 16px 24px;
 }
 
-.parkez-bottom-tabs {
+.pullover-bottom-tabs {
   position: absolute;
   z-index: 30;
   right: 16px;
@@ -380,7 +380,7 @@
   backdrop-filter: blur(20px) saturate(160%);
 }
 
-.parkez-home-indicator {
+.pullover-home-indicator {
   position: absolute;
   z-index: 40;
   bottom: 8px;
@@ -392,22 +392,22 @@
   background: var(--color-marine);
 }
 
-.parkez-number {
+.pullover-number {
   font-variant-numeric: tabular-nums;
 }
 
-.parkez-title {
+.pullover-title {
   letter-spacing: -0.4px;
 }
 
 @media (max-width: 480px) {
-  .parkez-stage {
+  .pullover-stage {
     display: block;
     min-height: 100dvh;
     padding: 0;
   }
 
-  .parkez-device {
+  .pullover-device {
     width: 100%;
     height: 100dvh;
     max-height: none;

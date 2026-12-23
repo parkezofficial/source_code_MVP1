@@ -2,15 +2,21 @@ import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import type { MMKV } from 'react-native-mmkv';
 
-import { ROLES } from '@/constants/ConstantsDomain';
+import { ROLES, THEME_PREFERENCES } from '@/constants/ConstantsDomain';
 import { SECURE_KEYS, STORAGE_KEYS } from '@/constants/ConstantsStorageKeys';
-import type { Role } from '@/types/TypesDomain';
+import type {
+  NotificationPreferences,
+  Role,
+  ThemePreference,
+} from '@/types/TypesDomain';
 
 export interface StoredAuthUser {
   id: string;
   name: string;
   phone: string;
   email?: string;
+  city?: string;
+  avatarUri?: string;
   verified: boolean;
   role: Role;
 }
@@ -24,6 +30,15 @@ export interface OfflineTicketCache {
 }
 
 const VALID_ROLES = new Set<string>(Object.values(ROLES));
+const VALID_THEMES = new Set<string>(Object.values(THEME_PREFERENCES));
+
+export const DEFAULT_NOTIFICATION_PREFS: NotificationPreferences = {
+  bookingUpdates: true,
+  timerAlerts: true,
+  hostMessages: true,
+  referralRewards: true,
+  promotions: false,
+};
 
 interface KeyValueAdapter {
   getString(key: string): string | undefined;
@@ -82,7 +97,7 @@ function getKv(): KeyValueAdapter {
     // Lazy-require react-native-mmkv so Expo Go doesn't evaluate NitroModules at module load time.
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { createMMKV } = require('react-native-mmkv') as typeof import('react-native-mmkv');
-    const mmkv: MMKV = createMMKV({ id: 'parkez-storage' });
+    const mmkv: MMKV = createMMKV({ id: 'pullover-storage' });
     mmkvInstance = mmkv;
   } catch {
     // Fallback for Jest or environments without native MMKV JSI bindings
@@ -219,6 +234,31 @@ export const appStorage = {
   },
   setServerClockOffset(offsetMs: number): void {
     kvStorage.set(STORAGE_KEYS.SERVER_CLOCK_OFFSET, offsetMs);
+  },
+
+  /** Reads persisted Light/Dark/System theme preference, defaulting to System. */
+  getThemePreference(): ThemePreference {
+    const raw = kvStorage.getString(STORAGE_KEYS.THEME_PREFERENCE);
+    if (raw && VALID_THEMES.has(raw)) {
+      return raw as ThemePreference;
+    }
+    return THEME_PREFERENCES.SYSTEM;
+  },
+  /** Persists the user's chosen theme preference in local KV storage. */
+  setThemePreference(preference: ThemePreference): void {
+    kvStorage.set(STORAGE_KEYS.THEME_PREFERENCE, preference);
+  },
+
+  /** Reads persisted notification toggle preferences, merged with safe defaults. */
+  getNotificationPrefs(): NotificationPreferences {
+    const saved = kvStorage.getJSON<Partial<NotificationPreferences>>(
+      STORAGE_KEYS.NOTIFICATION_PREFS,
+    );
+    return { ...DEFAULT_NOTIFICATION_PREFS, ...(saved ?? {}) };
+  },
+  /** Persists notification toggle preferences in local KV storage. */
+  setNotificationPrefs(prefs: NotificationPreferences): void {
+    kvStorage.setJSON(STORAGE_KEYS.NOTIFICATION_PREFS, prefs);
   },
 
   async setAuthTokens(accessToken: string, refreshToken: string): Promise<void> {

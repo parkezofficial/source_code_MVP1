@@ -1,4 +1,4 @@
-# ParkEZ — Architecture & Teamwork Decision Log
+# PullOver — Architecture & Teamwork Decision Log
 
 A shared log for all developers and AI coding agents. Add a new entry at the top whenever a PR establishes or changes a convention.
 
@@ -13,6 +13,35 @@ A shared log for all developers and AI coding agents. Add a new entry at the top
   - Replaced legacy `(tabs)/` with 3 role route groups (`(driver)/`, `(homeowner)/`, `(commercial)/`), added `onboarding/_layout.tsx`, `modals/role-switcher.tsx`, `ROLE_LANDING_ROUTES` in `ConstantsAppConfig.ts`, and smart auth/role redirection in `mobile/src/app/index.tsx`.
 - **Why:** Unblocks parallel Priority 4–5 module development with distinct per-role URL segments (`home-dashboard`/`lot-dashboard`, `home-log`/`lot-log`, `home-profile`/`lot-profile`) so Expo Router never hits route collisions across transparent `(group)` folders while strictly keeping Commercial Lot free of in-app chat.
 - **Take Care Of:** Always navigate to role landings via `ROLE_LANDING_ROUTES[role]` from `@/constants/ConstantsAppConfig` rather than hardcoding `/(tabs)/...`. Keep `mobile/src/app/` files as thin route wrappers pointing to `mobile/src/modules/`.
+
+## 2026-12-23 — Multi-Role Account & Role-Switching Edge Cases
+- **Author / Teammate:** Aditya Pachupate
+- **Decision:** Keep the single-account, multi-role switching model (`SWITCHABLE_ROLES`: `driver`, `homeowner`, `commercial` via `useRoleStore`) where users register once by picking a starting role and switch/add roles anytime from Profile. Documented 5 required edge cases to enforce across `mobile/` (Modules 3–5) and the backend:
+  1. **Self-booking block (backend):** A user must not be able to book their own home spot or commercial lot when switched into Driver mode.
+  2. **Cross-role alerts & deep links:** If a Homeowner is in Driver mode when a driveway request arrives (or vice-versa for an active parking session), push notifications (`expo-notifications`) must still alert them with `{ targetRole, bookingId }` and automatically switch `activeRole` and deep-link to the target screen.
+  3. **Active sessions stay safe:** Switching roles must only change the active mode/tabs—never clear active driver bookings or ongoing homeowner/lot sessions.
+  4. **Role-specific rules still apply:** Ratings remain separated by target (`host` = star rating + tags only; `spot`/`driver`/`lot` = star rating + written review), and Commercial Lot mode still excludes in-app chat.
+  5. **Commercial plan gate:** Switching from Driver/Homeowner to Commercial Lot Owner for the first time must prompt the `Pro Lot` subscription setup before activating their lot.
+  - **Backend User Model (Recommended):** Instead of storing only a single `role: Role` field on the user profile, store both `activeRole: Role` (the mode the app opens in right now) and `roles: Role[]` (which roles the user has set up/unlocked, e.g., `['driver', 'homeowner']`). Keep onboarding single-select (pick your primary/starting role so signup stays fast and doesn't force users to fill both Vehicle and Driveway forms up front), and let them activate additional roles in 1 tap from Profile whenever needed.
+- **Why:** Users frequently act as both Homeowner and Driver under one account, one phone/OTP, and one Gov ID verification. Capturing these edge cases early prevents self-booking fraud, missed 15-minute host requests, lost sessions, and plan-gate bypasses—while keeping signup conversion high.
+- **Take Care Of:** When finalizing backend user DTOs (`AuthUserDTO`), migrate from single `role` to `activeRole` + `roles: Role[]` when ready. On the client, keep `RoleSelectionScreen` routing synced once Module 3 splits `(driver)`, `(homeowner)`, and `(commercial)` route groups. Consider adding a 1-tap role switch pill in Profile and a cross-role alert banner for pending host requests / active parks.
+
+## 2026-12-23 — Mobile Profile Hub, Internal Sub-Pages & Live Theme Switching
+- **Author / Teammate:** Sudhanshu Uttarwar
+- **Decision:**
+  - Built `mobile/src/modules/profile/` (`ProfileScreen.tsx`, `EditProfileScreen.tsx`, `MyRatingScreen.tsx`, `FavouritesScreen.tsx`, `PaymentsScreen.tsx`, `ReferralsScreen.tsx`, `HelpScreen.tsx`, `SettingsScreen.tsx`, `TermsReferenceScreen.tsx`, `components/ProfileMenuRow.tsx`, `profileHelpers.ts`, and Jest tests in `__tests__/profile.test.ts`).
+  - Wired thin Expo Router wrappers in `mobile/src/app/(tabs)/profile.tsx` and `mobile/src/app/profile/{edit,rating,favourites,payments,referrals,help,settings,terms}.tsx` (with `/profile/terms` providing a read-only Community Terms & Cash Rules reference without re-prompting Accept & Continue).
+  - Added persisted Light / Dark / System theme preference (`THEME_PREFERENCES`, `STORAGE_KEYS.THEME_PREFERENCE`) and granular notification toggles (`STORAGE_KEYS.NOTIFICATION_PREFS`) in `storage.service.ts` + `ui.store.ts`, built a reusable `components/AppSwitch.tsx` with high-contrast `switchTrackOff` / `switchTrackBorderOff` / `switchThumbOff` / `switchThumbOn` tokens in `ConstantsTheme.ts` (avoiding Android's translucent native `Switch` track), and updated `hooks/use-color-scheme.ts`, `hooks/use-color-scheme.web.ts`, and `app/_layout.tsx` (`StatusBar`) so selecting a theme in Settings switches the entire app live.
+  - Added domain constants (`THEME_PREFERENCES`, `PAYMENT_METHOD_TYPES`, `CARD_BRANDS`, `REFERRAL_STATUS`, `PROFILE_DEFAULTS`) in `ConstantsDomain.ts`, types (`ThemePreference`, `PaymentMethod`, `UserProfileInfo`, `UserRatingItem`, `ReferralRecord`, `NotificationPreferences`, `HelpFaqItem`) in `TypesDomain.ts`, and centralized copy in `ConstantsMessages.ts` (`MESSAGES.profile`).
+  - Kept the Role Switcher card inline on `ProfileScreen` for now (to be moved to its own page later), displayed the verified tick next to the profile name (with OAuth linking noted as upcoming), and preserved the Cash-at-Spot notice on `PaymentsScreen` and the Owner rating-only rule on `MyRatingScreen`.
+- **Why:** Delivers the full Profile experience (personal info editing with photo picker, rating breakdown, bookings shortcut, favourites management, cards/UPI management, referrals, searchable help FAQs, and live theme/notification/account settings) while strictly following PullOver's `#AAF466` + `Manrope`/`DMSans` design tokens and single-source-of-truth rules.
+- **Take Care Of:** Keep `mobile/src/app/(tabs)/profile.tsx` and `mobile/src/app/profile/*.tsx` as thin route wrappers. When backend `/users/me`, `/reviews`, and `/payments` endpoints are wired via TanStack Query, replace the temporary `profile`, `paymentMethods`, `userRatings`, and `referrals` state in `app.store.ts` (and keep `ui.store.ts` strictly for client UI preferences like `themePreference` and `notificationPrefs`). When moving the Role Switcher out of `ProfileScreen` to its own page, remove the bottom Role Switcher `Card` from `ProfileScreen.tsx`.
+
+## 2026-12-22 — Module 2 Deferred Cleanup: `app.store.ts` Direct `__mocks__/mockData.ts` Import
+- **Author / Teammate:** Aditya Pachupate
+- **Decision:** Explicitly tracking the removal (or `__DEV__` gating) of `mobile/src/store/app.store.ts`'s direct import of `mobile/src/services/__mocks__/mockData.ts` as the **only remaining deferred cleanup item** for Module 2. Module 2 itself is otherwise functionally complete and does not block Module 3.
+- **Why:** Existing prototype UI screens (`Explore`, `Bookings`, `Vehicles`) still read and mutate temporary entity arrays through `useAppStore`. Removing `mockData.ts` right now would break those screens before TanStack Query hooks and Module 2 services replace them.
+- **Take Care Of:** Once Module 3 adds `QueryClientProvider` in `mobile/src/app/_layout.tsx` and **all** screens in Modules 4–5 migrate off `useAppStore` to TanStack Query + Module 2 services, remove `app.store.ts` (or gate `__mocks__/mockData.ts` strictly behind `__DEV__`) so mock fixtures are excluded from production builds. If running without a live backend in dev, wire mocks via `registerDevMockHandler` in `mobile/src/services/api/client.ts`.
 
 ## 2026-12-22 — Module 2 Domain Services Completion (Lots, Logs, Bookings, Chat, Disputes)
 - **Author / Teammate:** Aditya Pachupate
@@ -79,7 +108,7 @@ A shared log for all developers and AI coding agents. Add a new entry at the top
 - **Author / Teammate:** Aditya Pachupate
 - **Decision:** Prefixed all files in `mobile/src/constants/` with `Constants`: `ConstantsApi.ts`, `ConstantsAppConfig.ts`, `ConstantsDomain.ts`, `ConstantsMessages.ts`, `ConstantsStorageKeys.ts`, `ConstantsTheme.ts`, and updated all imports and docs across the repo.
 - **Why:** Makes constants files immediately distinguishable by filename across editor tabs and imports (`@/constants/ConstantsDomain`, `@/constants/ConstantsMessages`, etc.).
-- **Take Care Of:** Always name any new file inside `mobile/src/constants/` with the `Constants` prefix (`Constants<Topic>.ts`), and close any stale `useParkezStore.ts` editor buffer so it is not auto-saved back onto disk.
+- **Take Care Of:** Always name any new file inside `mobile/src/constants/` with the `Constants` prefix (`Constants<Topic>.ts`), and close any stale `usePulloverStore.ts` editor buffer so it is not auto-saved back onto disk.
 
 ## 2026-12-20 — Module 2 Step 4: API Endpoints & HTTP Client
 - **Author / Teammate:** Aditya Pachupate
@@ -114,11 +143,11 @@ A shared log for all developers and AI coding agents. Add a new entry at the top
   - Created `mobile/src/constants/domain.ts` (roles `CONST_ROLE_*` / `ROLES`, `DEFAULT_ROLE`, `VEHICLE_TYPES`, `PARKING_TYPES`, `SPOT_AVAILABILITY`, `SPOT_IMAGE_KEYS`, `PRICING_DURATIONS`, `CONST_SETTLEMENT_CASH`, `BOOKING_STATUS`, `RECORD_STATES`, `CHAT_SENDERS`, `RATING_DIRECTIONS`, `NOTICE_TONES`, `FILTER_DEFAULTS`, `API_ERROR_CODES`) and `mobile/src/constants/storageKeys.ts` (`STORAGE_KEYS`, `SECURE_KEYS`).
   - Updated `mobile/src/types/domain.ts` to derive its union types directly from `src/constants/domain.ts`.
   - Expanded `mobile/src/constants/messages.ts` (`CONST_WELCOME_MSG`, `onboarding`, `vehicleFit`, `vehicles`, `explore`, `bookings`) and `mobile/src/constants/appConfig.ts` (`SWITCHABLE_ROLES`, `AMENITY_KEYS`, `ONBOARDING_TERMS`, `COMMERCIAL_PRO_PLAN`), and refactored `utils/`, `services/`, `store/`, `app/(tabs)/`, and `modules/` to eliminate hardcoded role/type/status/message strings.
-  - Renamed files to avoid the `parkez`/`parkex` brand word in filenames: `constants/parkez.ts` → `constants/appConfig.ts`, `store/useParkezStore.ts` → `store/app.store.ts` (`useAppStore`), `utils/__tests__/parkezModel.test.ts` → `utils/__tests__/domainLogic.test.ts`.
+  - Renamed files to avoid the `pullover`/`parkex` brand word in filenames: `constants/pullover.ts` → `constants/appConfig.ts`, `store/usePulloverStore.ts` → `store/app.store.ts` (`useAppStore`), `utils/__tests__/pulloverModel.test.ts` → `utils/__tests__/domainLogic.test.ts`.
   - Added Module 2 Step 1 (`storage.service.ts` with MMKV v4 + SecureStore + Web/Jest fallbacks) and Step 2 (client Zustand stores `auth.store.ts`, `role.store.ts`, `exploreFilter.store.ts`, `ui.store.ts` + unit tests).
   - Note: PR #4 also introduced `mobile/src/store/app.store.ts` alongside the modular `auth`/`role`/`exploreFilter`/`ui` stores; both now share `DEFAULT_ROLE` and `FILTER_DEFAULTS` from `@/constants/domain`.
 - **Why:** Eliminates magic string literals (`'driver'`, `'car'`, `'All areas'`, `'Hour'`, `'Cash at spot'`, error strings) across stores, utils, services, and UI screens, keeps TypeScript types locked to exact constant values, and keeps filenames clean and domain-focused without app branding.
-- **Take Care Of:** Never write raw role/type/status literals or inline user/error copy in code—always add/import them from `mobile/src/constants/domain.ts`, `storageKeys.ts`, `appConfig.ts`, or `messages.ts`, and do not include `parkez`/`parkex` in mobile filenames. `isHydrated` in `auth.store.ts` tracks whether `SecureStore` token check finished on launch before routing away from splash.
+- **Take Care Of:** Never write raw role/type/status literals or inline user/error copy in code—always add/import them from `mobile/src/constants/domain.ts`, `storageKeys.ts`, `appConfig.ts`, or `messages.ts`, and do not include `pullover`/`parkex` in mobile filenames. `isHydrated` in `auth.store.ts` tracks whether `SecureStore` token check finished on launch before routing away from splash.
 
 ## 2026-12-18 — Module 1 Theme Tokens & Onboarding Color Cleanup
 - **Author / Teammate:** Aditya Pachupate
@@ -139,6 +168,6 @@ A shared log for all developers and AI coding agents. Add a new entry at the top
   - Renamed spot rate fields to `<vehicleType><Time>Rate` (`carHourlyRate`, `bikeHourlyRate`, and optional `carDailyRate?`, `bikeDailyRate?`, `carMonthlyRate?`, `bikeMonthlyRate?`, `carYearlyRate?`, `bikeYearlyRate?`).
   - Renamed commercial bay quota fields to `carTotalBays`, `carOccupiedBays`, `bikeTotalBays`, `bikeOccupiedBays` (and `carAvailableBays`, `bikeAvailableBays` on `PublicSpotDTO`).
   - Centralized messages and `resolveApiErrorMessage()` in `mobile/src/constants/messages.ts` with dynamic formatters (e.g., `PIN_LOCKED_OUT(retryAfterSeconds?)`, `OTP_RESEND_WAIT(seconds)`).
-  - Configured `jest-expo` + `@react-native/jest-preset` and `"types": ["jest"]` in `mobile/tsconfig.json`; ported all tests to `mobile/src/utils/__tests__/parkezModel.test.ts` (8/8 passing).
+  - Configured `jest-expo` + `@react-native/jest-preset` and `"types": ["jest"]` in `mobile/tsconfig.json`; ported all tests to `mobile/src/utils/__tests__/pulloverModel.test.ts` (8/8 passing).
 - **Why:** Explicit naming prevents confusing bay counts with prices; optional extended rates let owners offer hourly-only parking while `getSpotRate()` falls back to MVP multipliers; centralized `resolveApiErrorMessage()` handles offline + dynamic server `Retry-After` errors consistently.
 - **Take Care Of:** Do not re-add `CHECK_IN_PIN` or mock arrays to `constants/`; keep mocks strictly in `services/__mocks__/mockData.ts` (Module 2). Keep `calculateCashTotal()` as preview-only (backend owns the final settlement ledger).

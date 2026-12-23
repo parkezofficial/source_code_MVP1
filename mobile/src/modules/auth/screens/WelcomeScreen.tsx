@@ -27,7 +27,7 @@ export function WelcomeScreen() {
           <View style={[styles.brandIcon, { backgroundColor: theme.primary }]}>
             <Text style={styles.brandIconText}>P</Text>
           </View>
-          <Text style={[styles.brandName, { color: theme.text }]}>ParkEZ</Text>
+          <Text style={[styles.brandName, { color: theme.text }]}>PullOver</Text>
         </View>
 
         <View style={styles.illustrationStage}>

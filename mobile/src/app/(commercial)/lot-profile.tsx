@@ -1,5 +1,6 @@
-import { WorkspaceTabPlaceholder } from '@/components/WorkspaceTabPlaceholder';
+import { ProfileScreen } from '@/modules/profile/screens/ProfileScreen';
 
+/** Thin Expo Router tab wrapper for the Commercial Lot Profile & Settings screen. */
 export default function LotProfileRoute() {
-  return <WorkspaceTabPlaceholder title="Profile & Settings" />;
+  return <ProfileScreen />;
 }

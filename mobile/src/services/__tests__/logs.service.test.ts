@@ -72,7 +72,7 @@ describe('logsService', () => {
   it('requests CSV export URL from ENDPOINTS.LOGS.EXPORT', async () => {
     const query: LogQueryParams = { role: ROLES.COMMERCIAL };
     const exportResponse: LogExportResponse = {
-      downloadUrl: 'https://cdn.parkez.app/exports/logs-123.csv',
+      downloadUrl: 'https://cdn.pullover.app/exports/logs-123.csv',
       expiresAt: '2026-12-22T12:00:00.000Z',
     };
 

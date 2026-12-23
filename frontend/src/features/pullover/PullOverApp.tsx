@@ -54,7 +54,7 @@ import {
   type TabId,
   type Vehicle,
   type VehicleType,
-} from "@/lib/parkez-model";
+} from "@/lib/pullover-model";
 
 import coveredCarport from "@/assets/covered-carport.png";
 import greenwoodDriveway from "@/assets/greenwood-driveway.png";
@@ -334,7 +334,7 @@ function titleFor(screen: Screen, role: Role): string {
     phone: "Account Setup",
     otp: "Enter 6-Digit Code",
     terms: "Community Terms",
-    roles: "Choose how you want to use ParkEZ",
+    roles: "Choose how you want to use PullOver",
     subscription: "Commercial Lot Plans",
     explore: "Explore Parking",
     bookings: "My Bookings",
@@ -357,7 +357,7 @@ function titleFor(screen: Screen, role: Role): string {
     verify: "ID Verification",
     "lot-gate": "Lot QR & Gate Operations",
   };
-  return titles[screen] ?? "ParkEZ";
+  return titles[screen] ?? "PullOver";
 }
 
 function AppButton({
@@ -414,7 +414,7 @@ function Pill({
 function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
     <div className="mb-3 mt-5 flex items-center justify-between gap-3">
-      <h2 className="parkez-title text-[20px] font-bold text-marine">{children}</h2>
+      <h2 className="pullover-title text-[20px] font-bold text-marine">{children}</h2>
       {action}
     </div>
   );
@@ -463,7 +463,7 @@ function MainTabs({ role, activeScreen, onSelect }: { role: Role; activeScreen: 
   } as const;
 
   return (
-    <nav className="parkez-bottom-tabs" aria-label={`${ROLE_NAMES[role]} navigation`}>
+    <nav className="pullover-bottom-tabs" aria-label={`${ROLE_NAMES[role]} navigation`}>
       {ROLE_TABS[role].map((tab) => {
         const Icon = icons[tab.id];
         const isActive = tab.id === activeTab;
@@ -488,7 +488,7 @@ function MainTabs({ role, activeScreen, onSelect }: { role: Role; activeScreen: 
   );
 }
 
-export function ParkEZApp() {
+export function PullOverApp() {
   const [screenStack, setScreenStack] = useState<Screen[]>(["welcome"]);
   const [role, setRole] = useState<Role>("driver");
   const [setupRole, setSetupRole] = useState<Role>("driver");
@@ -608,7 +608,7 @@ export function ParkEZApp() {
   }, [issueOpen]);
 
   useEffect(() => {
-    document.querySelector<HTMLElement>(".parkez-device > main.parkez-screen-scroll")?.scrollTo(0, 0);
+    document.querySelector<HTMLElement>(".pullover-device > main.pullover-screen-scroll")?.scrollTo(0, 0);
   }, [screen]);
 
   useEffect(() => {
@@ -719,7 +719,7 @@ export function ParkEZApp() {
       const used = selectedVehicle.type === "car" ? selectedSpot.carOccupied ?? 0 : selectedSpot.bikeOccupied ?? 0;
       const reserved = selectedVehicle.type === "car" ? reservedQuota.car : reservedQuota.bike;
       if (total - used - reserved <= 0) {
-        announce("No ParkEZ quota is available for this vehicle type.");
+        announce("No PullOver quota is available for this vehicle type.");
         return;
       }
       setReservedQuota((current) => ({
@@ -926,7 +926,7 @@ export function ParkEZApp() {
         </div>
       )}
       <div className="min-w-0 flex-1 text-center">
-        <h1 className="parkez-title truncate text-[16px] font-semibold text-marine">{visibleTitle}</h1>
+        <h1 className="pullover-title truncate text-[16px] font-semibold text-marine">{visibleTitle}</h1>
         {screenSubtitle ? <p className="truncate text-[11px] text-muted-foreground">{screenSubtitle}</p> : null}
       </div>
       {!isOnboarding ? (
@@ -948,7 +948,7 @@ export function ParkEZApp() {
     <div className="flex min-h-full flex-col px-5 pb-8 pt-2">
       <div className="mb-4 flex items-center justify-center gap-2 text-marine">
         <span className="grid h-10 w-10 place-items-center rounded-2xl bg-cobalt text-primary-foreground shadow-sm"><ShieldCheck size={22} /></span>
-        <span className="text-[22px] font-bold">ParkEZ</span>
+        <span className="text-[22px] font-bold">PullOver</span>
       </div>
       <p className="mx-auto max-w-[290px] text-center text-[15px] leading-6 text-muted-foreground">
         Effortless Cars & Bikes Parking in Your Neighborhood
@@ -957,7 +957,7 @@ export function ParkEZApp() {
         <img src={welcomeSedan} alt="White sedan on a pale studio background" className="aspect-[16/8] w-full rounded-2xl object-cover" />
         <div className="flex items-center justify-between px-2 pb-1 pt-3 text-[12px]">
           <Pill tone="good"><span className="h-1.5 w-1.5 rounded-full bg-sage" /> Bay 2.6 × 5.2 m</Pill>
-          <span className="parkez-number font-semibold text-marine">₹40 /hr cash</span>
+          <span className="pullover-number font-semibold text-marine">₹40 /hr cash</span>
         </div>
       </div>
       <div className="grid gap-3">
@@ -992,7 +992,7 @@ export function ParkEZApp() {
   const renderPhone = () => (
     <div className="px-5 pb-8 pt-5">
       <Pill tone="blue">Step 1 of 4</Pill>
-      <h2 className="parkez-title mt-5 text-[24px] font-bold text-marine">Connect Phone Number</h2>
+      <h2 className="pullover-title mt-5 text-[24px] font-bold text-marine">Connect Phone Number</h2>
       <p className="mt-2 text-[14px] leading-5 text-muted-foreground">Used for direct calls with parking hosts and check-in PIN verification. Trust us we dont spam.</p>
       <Card className="mt-5 flex items-center gap-3 py-3">
         <span className="grid h-10 w-10 place-items-center rounded-full bg-sage/10 text-sage"><Check size={18} /></span>
@@ -1010,7 +1010,7 @@ export function ParkEZApp() {
 
   const renderOtp = () => (
     <div className="px-5 pb-8 pt-5">
-      <h2 className="parkez-title text-[24px] font-bold text-marine">Enter 6-Digit Code</h2>
+      <h2 className="pullover-title text-[24px] font-bold text-marine">Enter 6-Digit Code</h2>
       <p className="mt-2 text-[14px] text-muted-foreground">Sent via SMS to <span className="font-semibold text-marine">{phone}</span></p>
       <Input
         aria-label="Six digit verification code"
@@ -1037,8 +1037,8 @@ export function ParkEZApp() {
     return (
       <div className="px-5 pb-8 pt-5">
         <Pill tone="blue">Step 3 of 4</Pill>
-        <h2 className="parkez-title mt-4 text-[24px] font-bold text-marine">Community Terms</h2>
-        <p className="mt-2 text-[14px] text-muted-foreground">Please review our core rules before using ParkEZ.</p>
+        <h2 className="pullover-title mt-4 text-[24px] font-bold text-marine">Community Terms</h2>
+        <p className="mt-2 text-[14px] text-muted-foreground">Please review our core rules before using PullOver.</p>
         <div className="mt-5 grid gap-3">
           {terms.map(([number, title, copy]) => (
             <Card key={number} className="flex gap-3 py-3">
@@ -1070,7 +1070,7 @@ export function ParkEZApp() {
     return (
       <div className="px-5 pb-8 pt-5">
         <div className="mb-4 h-1.5 overflow-hidden rounded-full bg-soft-blue"><div className="h-full w-3/4 rounded-full bg-cobalt" /></div>
-        <h2 className="parkez-title text-[23px] font-bold text-marine">How will you use ParkEZ?</h2>
+        <h2 className="pullover-title text-[23px] font-bold text-marine">How will you use PullOver?</h2>
         <p className="mt-2 text-[13px] text-muted-foreground">You can switch or add roles anytime from Settings.</p>
         <div className="mt-5 grid gap-3">
           {options.map(({ role: optionRole, title, description, note, icon: Icon }) => (
@@ -1100,18 +1100,18 @@ export function ParkEZApp() {
 
   const renderSubscription = () => (
     <div className="px-5 pb-8 pt-5">
-      <h2 className="parkez-title text-[23px] font-bold text-marine">Commercial Lot Plans</h2>
+      <h2 className="pullover-title text-[23px] font-bold text-marine">Commercial Lot Plans</h2>
       <p className="mt-2 text-[13px] leading-5 text-muted-foreground">Choose a tier based on the total number of parking bays you operate.</p>
       <Card className="mt-5 border-cobalt bg-cobalt text-primary-foreground shadow-md">
         <div className="flex items-start justify-between gap-3">
-          <div><p className="text-[17px] font-bold">{plan}</p><p className="mt-1 text-[12px] text-primary-foreground/75">Up to 50 dedicated ParkEZ bays</p></div>
+          <div><p className="text-[17px] font-bold">{plan}</p><p className="mt-1 text-[12px] text-primary-foreground/75">Up to 50 dedicated PullOver bays</p></div>
           <Pill tone="good" className="bg-primary-foreground/15 text-primary-foreground">Selected</Pill>
         </div>
-        <div className="mt-5 flex items-baseline gap-2"><span className="parkez-number text-[28px] font-bold">₹1,999</span><span className="text-[13px] text-primary-foreground/80">/ month</span></div>
+        <div className="mt-5 flex items-baseline gap-2"><span className="pullover-number text-[28px] font-bold">₹1,999</span><span className="text-[13px] text-primary-foreground/80">/ month</span></div>
         <ul className="mt-4 grid gap-2 text-[13px]">
           <li className="flex items-center gap-2"><Check size={15} /> PIN & QR Gate Verification</li>
           <li className="flex items-center gap-2"><Check size={15} /> Real-Time Empty/Occupied Status</li>
-          <li className="flex items-center gap-2"><Check size={15} /> Dedicated ParkEZ quota</li>
+          <li className="flex items-center gap-2"><Check size={15} /> Dedicated PullOver quota</li>
         </ul>
       </Card>
       <Card className="mt-3 flex items-start gap-3 py-3">
@@ -1123,11 +1123,11 @@ export function ParkEZApp() {
   );
 
   const renderMap = () => (
-    <div className="parkez-map h-full min-h-[300px]" aria-label="Map of available ParkEZ spots in Bengaluru">
-      <div className="parkez-map-block left-[7%] top-[12%] h-10 w-[21%]" />
-      <div className="parkez-map-block left-[63%] top-[10%] h-12 w-[25%]" />
-      <div className="parkez-map-block left-[11%] top-[63%] h-12 w-[23%]" />
-      <div className="parkez-map-block left-[67%] top-[61%] h-10 w-[22%]" />
+    <div className="pullover-map h-full min-h-[300px]" aria-label="Map of available PullOver spots in Bengaluru">
+      <div className="pullover-map-block left-[7%] top-[12%] h-10 w-[21%]" />
+      <div className="pullover-map-block left-[63%] top-[10%] h-12 w-[25%]" />
+      <div className="pullover-map-block left-[11%] top-[63%] h-12 w-[23%]" />
+      <div className="pullover-map-block left-[67%] top-[61%] h-10 w-[22%]" />
       <span className="absolute left-[8%] top-[48%] text-[10px] font-medium text-marine/55">Koramangala 4th Block</span>
       <span className="absolute right-[8%] top-[44%] text-[10px] font-medium text-marine/55">100ft Road</span>
       {filteredSpots.slice(0, 3).map((spot, index) => {
@@ -1136,7 +1136,7 @@ export function ParkEZApp() {
           ? spot.availability === "empty" ? "Empty" : "Full"
           : `${Math.max(0, (filters.vehicleType === "car" ? spot.carTotal ?? 0 : spot.bikeTotal ?? 0) - (filters.vehicleType === "car" ? spot.carOccupied ?? 0 : spot.bikeOccupied ?? 0))} left`;
         return (
-          <div className={`parkez-map-pin parkez-map-pin-${index + 1}`} key={spot.id}>
+          <div className={`pullover-map-pin pullover-map-pin-${index + 1}`} key={spot.id}>
             <AppButton
               onClick={() => { setSelectedSpotId(spot.id); navigate("details"); }}
               aria-label={`${rateForSpot(spot)} · ${spot.name}`}
@@ -1177,7 +1177,7 @@ export function ParkEZApp() {
           </div>
         </div>
         <div className="flex items-center justify-between gap-2 border-t border-line px-4 py-3">
-          <span className="parkez-number text-[15px] font-bold text-marine">{rateForSpot(spot)} <span className="text-[11px] font-normal text-muted-foreground">cash</span></span>
+          <span className="pullover-number text-[15px] font-bold text-marine">{rateForSpot(spot)} <span className="text-[11px] font-normal text-muted-foreground">cash</span></span>
           <AppButton asChild tone="secondary" className="h-10 min-h-10 px-3 text-[12px]">
             <a href={telHref(spot.phone)} aria-label={`Call ${spot.type === "home" ? "owner" : "lot"} ${spot.phone}`}><Phone size={14} /> Call {spot.type === "home" ? "Owner" : "Lot"}</a>
           </AppButton>
@@ -1196,20 +1196,20 @@ export function ParkEZApp() {
       setRadiusKm(2);
     };
     return (
-      <div className="parkez-explore pb-28">
+      <div className="pullover-explore pb-28">
         {exploreMode === "map" ? (
           <div className="relative h-[310px]">
             {renderMap()}
             <div className="absolute inset-x-4 top-3 z-10 flex gap-2">
-              <label className="parkez-glass flex h-12 min-w-0 flex-1 items-center gap-2 rounded-full px-4 shadow-sm">
+              <label className="pullover-glass flex h-12 min-w-0 flex-1 items-center gap-2 rounded-full px-4 shadow-sm">
                 <Search size={17} className="shrink-0 text-muted-foreground" />
                 <Input aria-label="Search parking areas" value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search Koramangala, Indiranagar..." className="h-full border-0 bg-transparent px-0 text-[13px] shadow-none focus-visible:ring-0" />
               </label>
-              <AppButton tone="soft" aria-label="Open filters" onClick={() => setFiltersOpen(true)} className="relative h-12 w-12 shrink-0 rounded-full p-0 parkez-glass text-cobalt">
+              <AppButton tone="soft" aria-label="Open filters" onClick={() => setFiltersOpen(true)} className="relative h-12 w-12 shrink-0 rounded-full p-0 pullover-glass text-cobalt">
                 <SlidersHorizontal size={18} />{activeFilters > 0 ? <span className="absolute -right-0.5 -top-0.5 grid h-5 w-5 place-items-center rounded-full bg-terra text-[10px] text-primary-foreground">{activeFilters}</span> : null}
               </AppButton>
             </div>
-            <div className="absolute left-4 right-4 top-[68px] z-10 flex gap-1 rounded-full p-1 parkez-glass">
+            <div className="absolute left-4 right-4 top-[68px] z-10 flex gap-1 rounded-full p-1 pullover-glass">
               <AppButton tone={filters.vehicleType === "car" ? "primary" : "soft"} aria-pressed={filters.vehicleType === "car"} onClick={() => setFilters((current) => ({ ...current, vehicleType: "car" }))} className="h-10 min-h-10 flex-1 text-[12px]">
                 <CarFront size={15} /> Cars{selectedVehicle?.type === "car" ? ` (Selected: ${selectedVehicle.name})` : ""}
               </AppButton>
@@ -1234,8 +1234,8 @@ export function ParkEZApp() {
             <AppButton tone="soft" onClick={() => setExploreMode("map")} className="mt-2 h-9 min-h-9 px-3 text-[11px]"><Map size={14} /> Map view</AppButton>
           </div>
         )}
-        <div className={cn("parkez-explore-sheet", exploreMode === "list" && "mt-0 rounded-none")}>
-          <div className="parkez-explore-handle" aria-hidden="true" />
+        <div className={cn("pullover-explore-sheet", exploreMode === "list" && "mt-0 rounded-none")}>
+          <div className="pullover-explore-handle" aria-hidden="true" />
           <SectionTitle action={<div className="flex items-center gap-2"><span className="text-[13px] font-medium text-cobalt">({filteredSpots.length})</span><AppButton tone="soft" aria-label={exploreMode === "map" ? "List view" : "Map view"} onClick={() => setExploreMode(exploreMode === "map" ? "list" : "map")} className="h-9 w-9 min-h-9 rounded-full p-0">{exploreMode === "map" ? <List size={15} /> : <Map size={15} />}</AppButton></div>}>Available Spots Nearby</SectionTitle>
           {filteredSpots.length === 0 ? (
             <Card className="py-8 text-center">
@@ -1258,21 +1258,21 @@ export function ParkEZApp() {
       setRadiusKm(2);
     };
     return (
-      <div className="parkez-filter-sheet">
+      <div className="pullover-filter-sheet">
         <div className="flex h-[60px] shrink-0 items-center justify-between border-b border-line px-4">
           <AppButton tone="soft" aria-label="Close filters" onClick={() => setFiltersOpen(false)} className="h-10 w-10 min-h-10 rounded-full p-0"><ArrowLeft size={18} /></AppButton>
-          <div className="text-center"><h2 className="parkez-title text-[17px] font-bold text-marine">Filters</h2><p className="text-[11px] text-muted-foreground">Refine spot availability & amenities</p></div>
+          <div className="text-center"><h2 className="pullover-title text-[17px] font-bold text-marine">Filters</h2><p className="text-[11px] text-muted-foreground">Refine spot availability & amenities</p></div>
           <AppButton tone="soft" onClick={resetFilters} className="h-10 min-h-10 px-2 text-[12px]">Reset</AppButton>
         </div>
-        <div className="parkez-filter-content px-4">
-          <section className="parkez-filter-section">
+        <div className="pullover-filter-content px-4">
+          <section className="pullover-filter-section">
             <p className="text-[12px] font-semibold text-muted-foreground">Vehicle type</p>
             <div className="mt-2 grid grid-cols-2 gap-2">
               {(["car", "bike"] as const).map((type) => <AppButton key={type} tone={filters.vehicleType === type ? "primary" : "soft"} aria-pressed={filters.vehicleType === type} onClick={() => setFilters((current) => ({ ...current, vehicleType: type }))} className="h-10 min-h-10">{type === "car" ? <CarFront size={15} /> : <Bike size={15} />}{type === "car" ? "Car" : "Bike"}</AppButton>)}
             </div>
           </section>
-          <section className="parkez-filter-section">
-            <div className="flex items-center justify-between"><p className="text-[12px] font-semibold text-muted-foreground">Location & radius</p><span className="parkez-number text-[12px] font-semibold text-cobalt">{radiusKm} km</span></div>
+          <section className="pullover-filter-section">
+            <div className="flex items-center justify-between"><p className="text-[12px] font-semibold text-muted-foreground">Location & radius</p><span className="pullover-number text-[12px] font-semibold text-cobalt">{radiusKm} km</span></div>
             <label className="mt-2 flex h-10 items-center gap-2 rounded-xl border border-line bg-card px-3">
               <MapPin size={15} className="shrink-0 text-cobalt" />
               <select aria-label="Area" value={filters.area} onChange={(event) => setFilters((current) => ({ ...current, area: event.target.value }))} className="h-full min-w-0 flex-1 bg-transparent text-[12px] text-marine outline-none">
@@ -1283,7 +1283,7 @@ export function ParkEZApp() {
             <input aria-label="Search radius in kilometers" type="range" min="0.5" max="5" step="0.5" value={radiusKm} onChange={(event) => setRadiusKm(Number(event.target.value))} className="mt-2 h-2 w-full accent-cobalt" />
             <div className="flex justify-between text-[10px] text-muted-foreground"><span>0.5 km</span><span>5 km</span></div>
           </section>
-          <section className="parkez-filter-section">
+          <section className="pullover-filter-section">
             <p className="text-[12px] font-semibold text-muted-foreground">Parking type</p>
             <div className="mt-2 grid grid-cols-3 gap-2">
               {[{ id: "all", label: "All" }, { id: "home", label: "Home Parking" }, { id: "commercial", label: "Commercial Lot" }].map((option) => (
@@ -1291,11 +1291,11 @@ export function ParkEZApp() {
               ))}
             </div>
           </section>
-          <section className="parkez-filter-section flex items-center justify-between py-3">
+          <section className="pullover-filter-section flex items-center justify-between py-3">
             <div className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-sage" /><p className="text-[12px] font-semibold text-marine">Empty / Available Now Only</p></div>
             <Switch checked={filters.emptyNow} onCheckedChange={(checked) => setFilters((current) => ({ ...current, emptyNow: checked }))} aria-label="Only show empty spots" />
           </section>
-          <section className="parkez-filter-section">
+          <section className="pullover-filter-section">
             <p className="text-[12px] font-semibold text-muted-foreground">Amenities</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {AMENITY_CHOICES.slice(0, 5).map((amenity) => {
@@ -1304,7 +1304,7 @@ export function ParkEZApp() {
               })}
             </div>
           </section>
-          <section className="parkez-filter-section border-b-0">
+          <section className="pullover-filter-section border-b-0">
             <p className="text-[12px] font-semibold text-muted-foreground">Duration & pricing</p>
             <div className="mt-2 grid grid-cols-3 gap-2">
               {["Hour", "Day", "Month"].map((duration) => <AppButton key={duration} tone={durationFilter === duration ? "primary" : "soft"} aria-pressed={durationFilter === duration} onClick={() => setDurationFilter(duration)} className="h-9 min-h-9 px-2 text-[11px]">{duration === "Hour" ? "Hourly" : duration === "Day" ? "Daily Flat" : "Monthly Pass"}</AppButton>)}
@@ -1335,7 +1335,7 @@ export function ParkEZApp() {
           <Pill tone="soft" className="absolute bottom-3 right-3">{selectedSpot.type === "home" ? "1 / 3" : "1 / 4"}</Pill>
         </div>
         <div className="mt-3 flex items-start justify-between gap-2">
-          <div><h2 className="parkez-title text-[20px] font-bold leading-6 text-marine">{selectedSpot.name}</h2><p className="mt-1 text-[12px] text-muted-foreground">{selectedSpot.type === "home" ? "Covered Carport" : "Multi-Level Covered Garage"} · {selectedSpot.area}</p></div>
+          <div><h2 className="pullover-title text-[20px] font-bold leading-6 text-marine">{selectedSpot.name}</h2><p className="mt-1 text-[12px] text-muted-foreground">{selectedSpot.type === "home" ? "Covered Carport" : "Multi-Level Covered Garage"} · {selectedSpot.area}</p></div>
           <Pill tone={selectedSpot.type === "home" ? "blue" : "good"}>{selectedSpot.type === "home" ? "Home" : "Lot"}</Pill>
         </div>
         {selectedVehicle ? (
@@ -1354,7 +1354,7 @@ export function ParkEZApp() {
           </div>
           <div className="mt-3 border-t border-line pt-3">
             <p className="text-[11px] uppercase text-muted-foreground">{phoneLabel}</p>
-            <div className="mt-1 flex items-center justify-between gap-2"><p className="parkez-number text-[16px] font-semibold text-marine">{selectedSpot.phone}</p><AppButton asChild tone="secondary" className="h-10 min-h-10 px-3 text-[12px]"><a href={telHref(selectedSpot.phone)}><Phone size={14} /> Call {selectedSpot.type === "home" ? "Host" : "Lot"}</a></AppButton></div>
+            <div className="mt-1 flex items-center justify-between gap-2"><p className="pullover-number text-[16px] font-semibold text-marine">{selectedSpot.phone}</p><AppButton asChild tone="secondary" className="h-10 min-h-10 px-3 text-[12px]"><a href={telHref(selectedSpot.phone)}><Phone size={14} /> Call {selectedSpot.type === "home" ? "Host" : "Lot"}</a></AppButton></div>
           </div>
         </Card>
         <SectionTitle>Amenities</SectionTitle>
@@ -1365,7 +1365,7 @@ export function ParkEZApp() {
             ["Hourly", formatMoney(filters.vehicleType === "car" ? selectedSpot.carRate : selectedSpot.bikeRate)],
             ["Daily Flat", formatMoney(filters.vehicleType === "car" ? selectedSpot.dailyCarRate : Math.round(selectedSpot.dailyCarRate * 0.4))],
             ["Monthly", formatMoney(filters.vehicleType === "car" ? selectedSpot.monthlyCarRate : Math.round(selectedSpot.monthlyCarRate * 0.35))],
-          ].map(([label, amount]) => <div key={label} className="flex items-center justify-between px-4 py-3 text-[13px]"><span className="text-marine">{label}</span><span className="parkez-number font-semibold text-marine">{amount}</span></div>)}
+          ].map(([label, amount]) => <div key={label} className="flex items-center justify-between px-4 py-3 text-[13px]"><span className="text-marine">{label}</span><span className="pullover-number font-semibold text-marine">{amount}</span></div>)}
         </Card>
         <SectionTitle>Rules</SectionTitle>
         <Card className="grid gap-3 py-3">{selectedSpot.rules.map((rule) => <p key={rule} className="flex items-start gap-2 text-[12px] text-marine"><span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-terra" />{rule}</p>)}</Card>
@@ -1376,21 +1376,21 @@ export function ParkEZApp() {
   const renderPublicProfile = () => {
     if (!selectedSpot) return <div className="p-4"><Card>Profile unavailable.</Card></div>;
     const profileReviews = selectedSpot.type === "commercial"
-      ? [{ name: "Arjun K.", note: "Clear 2.4m clearance, well lit, guard immediately guided me to the designated ParkEZ bays.", date: "Yesterday", score: 5 }, { name: "Sneha M.", note: "Dedicated clean bike slots near the exit gate. Effortless cash payment.", date: "Nov 28, 2026", score: 5 }]
+      ? [{ name: "Arjun K.", note: "Clear 2.4m clearance, well lit, guard immediately guided me to the designated PullOver bays.", date: "Yesterday", score: 5 }, { name: "Sneha M.", note: "Dedicated clean bike slots near the exit gate. Effortless cash payment.", date: "Nov 28, 2026", score: 5 }]
       : [{ name: "Rahul S.", note: "Accurate driveway dimensions, host was waiting at the gate, smooth cash exchange.", date: "2 days ago", score: 5 }, { name: "Ananya T.", note: "Super safe neighborhood, EV charger worked flawlessly.", date: "Nov 28, 2026", score: 5 }];
     return (
       <div className="px-4 pb-28 pt-3">
         <div className="overflow-hidden rounded-card border border-line bg-card"><img src={spotPhoto(selectedSpot)} alt={`${selectedSpot.name} profile`} className="aspect-[16/8] w-full object-cover" /></div>
         <Card className="mt-3">
           <div className="flex items-center gap-3"><span className="grid h-12 w-12 place-items-center rounded-full bg-cobalt/10 text-cobalt"><UserRound size={22} /></span><div className="min-w-0 flex-1"><h2 className="text-[17px] font-bold text-marine">{selectedSpot.host}</h2><Pill tone="good" className="mt-1"><BadgeCheck size={13} />{selectedSpot.type === "home" ? "Verified Resident & Property Owner" : "Verified Commercial Lot"}</Pill></div></div>
-          <div className="mt-4 flex items-center justify-between gap-2 border-t border-line pt-3"><span className="parkez-number font-semibold text-marine">{selectedSpot.phone}</span><AppButton asChild className="h-10 min-h-10 px-3 text-[12px]"><a href={telHref(selectedSpot.phone)}><Phone size={14} /> Call {selectedSpot.type === "home" ? "Host" : "Parking Lot"}</a></AppButton></div>
+          <div className="mt-4 flex items-center justify-between gap-2 border-t border-line pt-3"><span className="pullover-number font-semibold text-marine">{selectedSpot.phone}</span><AppButton asChild className="h-10 min-h-10 px-3 text-[12px]"><a href={telHref(selectedSpot.phone)}><Phone size={14} /> Call {selectedSpot.type === "home" ? "Host" : "Parking Lot"}</a></AppButton></div>
         </Card>
         <div className="mt-3 flex flex-wrap gap-2"><Pill tone="good">Replies in 5m</Pill><Pill tone="soft">100% Reliability</Pill><Pill tone="blue">★ {selectedSpot.rating.toFixed(2)} ({selectedSpot.reviews} reviews)</Pill></div>
-        <Card className="mt-3"><p className="text-[13px] leading-5 text-marine">{selectedSpot.type === "home" ? "Resident in Koramangala 4th Block since 2012. Wide covered driveway with EV charging. Welcoming responsible drivers who park neatly." : "A well-lit covered commercial deck near Indiranagar Metro with dedicated ParkEZ bays, CCTV, security staff, and fast EV charging."}</p></Card>
+        <Card className="mt-3"><p className="text-[13px] leading-5 text-marine">{selectedSpot.type === "home" ? "Resident in Koramangala 4th Block since 2012. Wide covered driveway with EV charging. Welcoming responsible drivers who park neatly." : "A well-lit covered commercial deck near Indiranagar Metro with dedicated PullOver bays, CCTV, security staff, and fast EV charging."}</p></Card>
         <SectionTitle action={<span className="text-[13px] font-bold text-cobalt">★ {selectedSpot.rating.toFixed(1)}</span>}>{selectedSpot.type === "home" ? "Ratings as Host" : "Driver Reviews"}</SectionTitle>
         {selectedSpot.type === "home" ? <div className="mb-3 grid grid-cols-2 gap-2"><AppButton tone="primary" className="h-10 min-h-10 text-[11px]">Ratings Taken ({selectedSpot.reviews})</AppButton><AppButton tone="soft" className="h-10 min-h-10 text-[11px]">Ratings Given (44)</AppButton></div> : <p className="mb-3 text-[11px] text-muted-foreground">Facility reviews only · one-way user reviews</p>}
         <div className="grid gap-3">{profileReviews.map((review) => <Card key={review.name} className="py-3"><div className="flex items-center justify-between"><div><p className="font-semibold text-marine">{review.name}</p><p className="text-[11px] text-muted-foreground">{review.date}</p></div><Pill tone="good">{review.score.toFixed(1)} ★</Pill></div><p className="mt-3 text-[12px] leading-5 text-marine">{review.note}</p></Card>)}</div>
-        <Card className="mt-3"><p className="text-[13px] font-semibold text-marine">{selectedSpot.name}</p><p className="mt-1 text-[12px] text-muted-foreground">{selectedSpot.type === "home" ? "1 bay" : `${selectedSpot.carTotal ?? 0} car bays · ${selectedSpot.bikeTotal ?? 0} bike slots`}</p><p className="mt-2 parkez-number text-[12px] font-semibold text-cobalt">{formatMoney(selectedSpot.carRate)}/hr Car · {formatMoney(selectedSpot.bikeRate)}/hr Bike</p></Card>
+        <Card className="mt-3"><p className="text-[13px] font-semibold text-marine">{selectedSpot.name}</p><p className="mt-1 text-[12px] text-muted-foreground">{selectedSpot.type === "home" ? "1 bay" : `${selectedSpot.carTotal ?? 0} car bays · ${selectedSpot.bikeTotal ?? 0} bike slots`}</p><p className="mt-2 pullover-number text-[12px] font-semibold text-cobalt">{formatMoney(selectedSpot.carRate)}/hr Car · {formatMoney(selectedSpot.bikeRate)}/hr Bike</p></Card>
       </div>
     );
   };
@@ -1406,7 +1406,7 @@ export function ParkEZApp() {
           <Pill tone={selectedSpot.type === "home" ? "blue" : "good"}>{selectedSpot.type === "home" ? "Home Parking" : "Commercial Lot"}</Pill>
           <h2 className="mt-2 text-[17px] font-bold leading-5 text-marine">{selectedSpot.name}</h2>
           <p className="mt-1 text-[12px] text-muted-foreground">{selectedSpot.area} · {selectedSpot.address}</p>
-          <div className="mt-3 flex items-center justify-between gap-2 border-t border-line pt-3"><div><p className="text-[12px] font-semibold text-marine">{selectedSpot.host}</p><p className="parkez-number text-[11px] text-muted-foreground">{selectedSpot.phone}</p></div><AppButton asChild tone="secondary" className="h-10 min-h-10 px-3 text-[12px]"><a href={telHref(selectedSpot.phone)}><Phone size={14} /> Call</a></AppButton></div>
+          <div className="mt-3 flex items-center justify-between gap-2 border-t border-line pt-3"><div><p className="text-[12px] font-semibold text-marine">{selectedSpot.host}</p><p className="pullover-number text-[11px] text-muted-foreground">{selectedSpot.phone}</p></div><AppButton asChild tone="secondary" className="h-10 min-h-10 px-3 text-[12px]"><a href={telHref(selectedSpot.phone)}><Phone size={14} /> Call</a></AppButton></div>
         </Card>
         <Card className="mt-3 py-3">
           <div className="flex items-center justify-between gap-2"><div><p className="text-[14px] font-semibold text-marine">Vehicle</p><p className="text-[12px] text-muted-foreground">{selectedVehicle ? `${selectedVehicle.name} · ${selectedVehicle.category}` : "No registered vehicle"}</p></div><label className="flex items-center gap-1 text-[12px] font-semibold text-cobalt">Change<ChevronDown size={14} /><select aria-label="Select booking vehicle" value={selectedVehicle?.id ?? ""} onChange={(event) => setSelectedVehicleId(event.target.value)} className="absolute h-px w-px opacity-0">{vehicles.map((vehicle) => <option key={vehicle.id} value={vehicle.id}>{vehicle.name}</option>)}</select></label></div>
@@ -1416,15 +1416,15 @@ export function ParkEZApp() {
             <label className="text-[11px] font-medium text-muted-foreground">Arrival<Input aria-label="Arrival time" value="Today, 02:15 PM" readOnly className="mt-1 h-10 rounded-xl bg-soft-blue text-[12px] text-marine" /></label>
             <label className="text-[11px] font-medium text-muted-foreground">Departure<select aria-label="Booking duration" value={durationMinutes} onChange={(event) => setDurationMinutes(Number(event.target.value))} className="mt-1 h-10 w-full rounded-xl border border-line bg-soft-blue px-3 text-[12px] text-marine outline-none"><option value={60}>1 hour · 03:15 PM</option><option value={120}>2 hours · 04:15 PM</option><option value={180}>3 hours · 05:15 PM</option><option value={240}>4 hours · 06:15 PM</option></select></label>
           </div>
-          <p className="mt-3 flex items-center justify-between border-t border-line pt-3 text-[12px] text-muted-foreground"><span>Duration</span><span className="parkez-number font-semibold text-marine">{formatDuration(durationMinutes)} total</span></p>
+          <p className="mt-3 flex items-center justify-between border-t border-line pt-3 text-[12px] text-muted-foreground"><span>Duration</span><span className="pullover-number font-semibold text-marine">{formatDuration(durationMinutes)} total</span></p>
         </Card>
         <Card className="mt-3 border-cobalt/30 bg-cobalt/5">
           <div className="flex items-center gap-2"><span className="grid h-8 w-8 place-items-center rounded-full bg-cobalt/10 text-cobalt"><ShieldCheck size={17} /></span><h3 className="text-[14px] font-semibold text-marine">Locked Agreed Cash Price</h3></div>
           <div className="mt-3 space-y-2 border-b border-line pb-3 text-[12px]">
-            <p className="flex justify-between gap-2"><span className="text-muted-foreground">Base Parking Fee ({formatDuration(durationMinutes)} × {formatMoney(rate)}/hr)</span><span className="parkez-number font-semibold text-marine">{formatMoney(total.baseAmount)}.00</span></p>
-            <p className="flex justify-between gap-2"><span className="text-muted-foreground">Platform Convenience Fee</span><span className="parkez-number font-semibold text-sage">₹0.00 (Free)</span></p>
+            <p className="flex justify-between gap-2"><span className="text-muted-foreground">Base Parking Fee ({formatDuration(durationMinutes)} × {formatMoney(rate)}/hr)</span><span className="pullover-number font-semibold text-marine">{formatMoney(total.baseAmount)}.00</span></p>
+            <p className="flex justify-between gap-2"><span className="text-muted-foreground">Platform Convenience Fee</span><span className="pullover-number font-semibold text-sage">₹0.00 (Free)</span></p>
           </div>
-          <p className="mt-3 flex items-center justify-between"><span className="text-[13px] font-semibold text-marine">Total Agreed Cash</span><span className="parkez-number text-[20px] font-bold text-cobalt">{formatMoney(total.totalAmount)}.00</span></p>
+          <p className="mt-3 flex items-center justify-between"><span className="text-[13px] font-semibold text-marine">Total Agreed Cash</span><span className="pullover-number text-[20px] font-bold text-cobalt">{formatMoney(total.totalAmount)}.00</span></p>
           <p className="mt-2 text-[11px] leading-4 text-muted-foreground">100% Cash Settlement. Pay {formatMoney(total.totalAmount)} directly to {selectedSpot.host} upon arrival. No online surcharge.</p>
         </Card>
         <Card className="mt-3 flex items-start gap-2 py-3"><Clock3 className="mt-0.5 shrink-0 text-sage" size={16} /><p className="text-[12px] text-marine">Free cancellation within <strong>10 minutes</strong> of booking confirmation.</p></Card>
@@ -1436,10 +1436,10 @@ export function ParkEZApp() {
     if (!activeBooking || !activeSpot || !activeVehicle) return <div className="p-4"><Card>No booking request is active.</Card></div>;
     return (
       <div className="px-4 pb-8 pt-4">
-        <div className="text-center"><Pill tone="blue"><Timer size={14} /> 15m window</Pill><h2 className="parkez-title mt-3 text-[20px] font-bold text-marine">Live Request Awaiting Host</h2><p className="mt-1 text-[13px] text-muted-foreground">The homeowner has 15 minutes to accept.</p></div>
+        <div className="text-center"><Pill tone="blue"><Timer size={14} /> 15m window</Pill><h2 className="pullover-title mt-3 text-[20px] font-bold text-marine">Live Request Awaiting Host</h2><p className="mt-1 text-[13px] text-muted-foreground">The homeowner has 15 minutes to accept.</p></div>
         <Card className="mt-4">
-          <div className="flex items-center justify-between gap-2"><div className="min-w-0"><h3 className="truncate font-semibold text-marine">{activeSpot.name}</h3><p className="text-[12px] text-muted-foreground">{activeSpot.area}</p></div><Pill tone="warning" className="parkez-number">{formatShortTime(activeBooking.requestSecondsLeft)}</Pill></div>
-          <div className="mt-4 flex items-center justify-between border-t border-line pt-3 text-[12px]"><span className="text-muted-foreground">Cash on Arrival</span><strong className="parkez-number text-marine">{formatMoney(calculateCashTotal(activeVehicle.type === "car" ? activeSpot.carRate : activeSpot.bikeRate, activeBooking.durationMinutes).totalAmount)} total</strong></div>
+          <div className="flex items-center justify-between gap-2"><div className="min-w-0"><h3 className="truncate font-semibold text-marine">{activeSpot.name}</h3><p className="text-[12px] text-muted-foreground">{activeSpot.area}</p></div><Pill tone="warning" className="pullover-number">{formatShortTime(activeBooking.requestSecondsLeft)}</Pill></div>
+          <div className="mt-4 flex items-center justify-between border-t border-line pt-3 text-[12px]"><span className="text-muted-foreground">Cash on Arrival</span><strong className="pullover-number text-marine">{formatMoney(calculateCashTotal(activeVehicle.type === "car" ? activeSpot.carRate : activeSpot.bikeRate, activeBooking.durationMinutes).totalAmount)} total</strong></div>
           <div className="mt-3 flex items-center justify-between text-[12px]"><span className="text-muted-foreground">{activeVehicle.name} · {activeVehicle.category}</span><span className="text-marine">{activeBooking.createdAt}</span></div>
         </Card>
         <div className="mt-3 grid grid-cols-2 gap-2">
@@ -1464,10 +1464,10 @@ export function ParkEZApp() {
         <div className="flex items-center justify-between gap-2"><Pill tone={activeBooking.checkedIn ? "good" : "blue"}><span className="h-1.5 w-1.5 rounded-full bg-sage" />{activeBooking.checkedIn ? "Parked · Bay #01" : activeSpot.type === "commercial" ? "Instant booking confirmed" : "Home request accepted"}</Pill><Pill tone="soft">{activeSpot.type === "home" ? "Home Parking" : "Commercial Lot"}</Pill></div>
         <Card className="mt-3 border-cobalt/20 bg-cobalt text-primary-foreground">
           <p className="text-[10px] font-semibold uppercase text-primary-foreground/70">{activeBooking.checkedIn ? "Elapsed time" : "Check-in window"}</p>
-          <p className="parkez-number mt-2 text-[30px] font-bold leading-none">{activeBooking.checkedIn ? formatClock(activeBooking.elapsedSeconds) : isHost ? formatShortTime(activeBooking.arrivalGraceSeconds) : "Ready"}</p>
+          <p className="pullover-number mt-2 text-[30px] font-bold leading-none">{activeBooking.checkedIn ? formatClock(activeBooking.elapsedSeconds) : isHost ? formatShortTime(activeBooking.arrivalGraceSeconds) : "Ready"}</p>
           <div className="mt-4 flex items-center justify-between gap-2 border-t border-primary-foreground/20 pt-3 text-[12px]">
             <span className="text-primary-foreground/75">Scheduled departure</span>
-            <span className="parkez-number font-semibold">{formatDuration(activeBooking.durationMinutes)} {activeBooking.checkedIn ? `· ${remainingSeconds > 0 ? `${Math.floor(remainingSeconds / 60)}m left` : `${overstayMinutes}m overstay`}` : "· Today, 04:15 PM"}</span>
+            <span className="pullover-number font-semibold">{formatDuration(activeBooking.durationMinutes)} {activeBooking.checkedIn ? `· ${remainingSeconds > 0 ? `${Math.floor(remainingSeconds / 60)}m left` : `${overstayMinutes}m overstay`}` : "· Today, 04:15 PM"}</span>
           </div>
           {warningActive ? <div className="mt-3 flex items-center justify-between gap-2 rounded-2xl bg-primary-foreground/10 p-2"><Pill tone="warning" className="bg-primary-foreground text-terra"><CircleAlert size={13} />15-min warning active</Pill><AppButton tone="secondary" onClick={requestExtension} className="h-9 min-h-9 border-primary-foreground/50 bg-transparent px-3 text-[11px] text-primary-foreground hover:bg-primary-foreground/10">Request Extension</AppButton></div> : null}
           {activeBooking.extensionMinutes > 0 ? <p className="mt-2 text-[11px] text-primary-foreground/80">Extension confirmed · +{activeBooking.extensionMinutes} minutes</p> : null}
@@ -1475,17 +1475,17 @@ export function ParkEZApp() {
         {!activeBooking.checkedIn ? (
           <Card className="mt-3">
             <div className="flex items-center gap-3"><span className="grid h-12 w-12 place-items-center rounded-2xl bg-soft-blue text-cobalt"><QrCode size={24} /></span><div className="flex-1"><h3 className="font-semibold text-marine">Scan Check-In QR</h3><p className="text-[12px] text-muted-foreground">Or confirm with your 4-digit PIN.</p></div><AppButton tone="soft" aria-label={scannerOpen ? "Close QR scanner" : "Open QR scanner"} onClick={() => setScannerOpen((open) => !open)} className="h-10 w-10 min-h-10 rounded-full p-0"><QrCode size={18} /></AppButton></div>
-            {scannerOpen ? <div className="mt-3 rounded-2xl border border-dashed border-cobalt bg-soft-blue p-4 text-center"><div className="mx-auto grid h-24 w-24 grid-cols-7 gap-1 rounded-xl bg-card p-2">{Array.from({ length: 49 }, (_, index) => <span key={index} className={cn("rounded-[2px]", index % 4 === 0 || index % 7 === 0 || [0, 1, 2, 7, 9, 14, 28, 35, 40, 41, 42, 48].includes(index) ? "bg-marine" : "bg-soft-blue")} />)}</div><p className="mt-2 text-[11px] text-muted-foreground">ParkEZ QR scanner is ready</p></div> : null}
+            {scannerOpen ? <div className="mt-3 rounded-2xl border border-dashed border-cobalt bg-soft-blue p-4 text-center"><div className="mx-auto grid h-24 w-24 grid-cols-7 gap-1 rounded-xl bg-card p-2">{Array.from({ length: 49 }, (_, index) => <span key={index} className={cn("rounded-[2px]", index % 4 === 0 || index % 7 === 0 || [0, 1, 2, 7, 9, 14, 28, 35, 40, 41, 42, 48].includes(index) ? "bg-marine" : "bg-soft-blue")} />)}</div><p className="mt-2 text-[11px] text-muted-foreground">PullOver QR scanner is ready</p></div> : null}
             <div className="mt-4 flex gap-2"><AppButton onClick={checkIn} className="flex-1"><ScanLine size={16} /> Simulate QR Check-In</AppButton></div>
             <div className="mt-4 border-t border-line pt-3"><p className="text-[12px] font-medium text-marine">4-digit PIN</p><div className="mt-2 flex gap-2"><Input aria-label="Check-in PIN" inputMode="numeric" maxLength={4} value={pin} onChange={(event) => setPin(event.target.value.replace(/\D/g, "").slice(0, 4))} className="h-12 rounded-2xl bg-soft-blue text-center text-[20px] font-semibold tracking-[0.2em]" /><AppButton tone="secondary" disabled={pin.length !== 4} onClick={checkIn} className="h-12 min-h-12">Confirm PIN</AppButton></div></div>
           </Card>
         ) : (
           <>
-            {isHost && !activeBooking.checkedIn ? <Card className="mt-3 py-3"><p className="font-semibold text-marine">Arrival Grace</p><p className="parkez-number mt-1 text-[22px] font-bold text-cobalt">{formatShortTime(activeBooking.arrivalGraceSeconds)} <span className="text-[12px] font-medium text-muted-foreground">remaining of 20m</span></p><AppButton tone="soft" onClick={simulateArrivalGrace} className="mt-3 w-full">Simulate +20m grace</AppButton>{activeBooking.arrivalGraceSeconds === 0 ? <AppButton tone="danger" onClick={noShow} className="mt-2 w-full">Release Spot / Mark No-Show</AppButton> : null}</Card> : null}
+            {isHost && !activeBooking.checkedIn ? <Card className="mt-3 py-3"><p className="font-semibold text-marine">Arrival Grace</p><p className="pullover-number mt-1 text-[22px] font-bold text-cobalt">{formatShortTime(activeBooking.arrivalGraceSeconds)} <span className="text-[12px] font-medium text-muted-foreground">remaining of 20m</span></p><AppButton tone="soft" onClick={simulateArrivalGrace} className="mt-3 w-full">Simulate +20m grace</AppButton>{activeBooking.arrivalGraceSeconds === 0 ? <AppButton tone="danger" onClick={noShow} className="mt-2 w-full">Release Spot / Mark No-Show</AppButton> : null}</Card> : null}
             <Card className="mt-3 divide-y divide-line p-0">
-              <div className="flex items-center justify-between px-4 py-3 text-[12px]"><span className="text-muted-foreground">Base rate</span><strong className="parkez-number text-marine">{formatMoney(cash.baseAmount)}.00 <span className="text-sage">(Settled)</span></strong></div>
-              <div className="flex items-center justify-between px-4 py-3 text-[12px]"><span className="text-muted-foreground">Current overstay fee</span><strong className={cn("parkez-number", overstayMinutes > 0 ? "text-terra" : "text-marine")}>{overstayMinutes > 0 ? formatMoney(cash.overstayAmount) : "Grace active · ₹0.00"}</strong></div>
-              <div className="flex items-center justify-between px-4 py-3 text-[12px]"><span className="font-semibold text-marine">Locked cash total</span><strong className="parkez-number text-[16px] font-bold text-cobalt">{formatMoney(cash.totalAmount)}</strong></div>
+              <div className="flex items-center justify-between px-4 py-3 text-[12px]"><span className="text-muted-foreground">Base rate</span><strong className="pullover-number text-marine">{formatMoney(cash.baseAmount)}.00 <span className="text-sage">(Settled)</span></strong></div>
+              <div className="flex items-center justify-between px-4 py-3 text-[12px]"><span className="text-muted-foreground">Current overstay fee</span><strong className={cn("pullover-number", overstayMinutes > 0 ? "text-terra" : "text-marine")}>{overstayMinutes > 0 ? formatMoney(cash.overstayAmount) : "Grace active · ₹0.00"}</strong></div>
+              <div className="flex items-center justify-between px-4 py-3 text-[12px]"><span className="font-semibold text-marine">Locked cash total</span><strong className="pullover-number text-[16px] font-bold text-cobalt">{formatMoney(cash.totalAmount)}</strong></div>
             </Card>
             <Card className="mt-3 py-3">
               <div className="flex items-center justify-between gap-3"><div><p className="text-[12px] font-semibold text-marine">Simulate Time</p><p className="text-[11px] text-muted-foreground">15-minute alert and overstay state</p></div><Timer size={18} className="text-cobalt" /></div>
@@ -1521,18 +1521,18 @@ export function ParkEZApp() {
           return <Card key={booking.id} className="border-cobalt/40">
             <Pill tone={booking.status === "pending" ? "warning" : booking.checkedIn ? "good" : "blue"}>{booking.status === "pending" ? "Pending Request" : booking.checkedIn ? "Active Session" : "Confirmed"}</Pill>
             <h3 className="mt-2 font-semibold text-marine">{spot.name}</h3><p className="text-[12px] text-muted-foreground">{vehicle.name} · {vehicle.plate}</p>
-            <div className="mt-3 flex items-end justify-between"><div><p className="parkez-number text-[22px] font-bold text-marine">{booking.status === "pending" ? formatShortTime(booking.requestSecondsLeft) : formatClock(booking.elapsedSeconds)}</p><p className="text-[11px] text-muted-foreground">{booking.status === "pending" ? "request window" : "elapsed"}</p></div><p className="parkez-number font-semibold text-cobalt">{formatMoney(calculateCashTotal(vehicle.type === "car" ? spot.carRate : spot.bikeRate, booking.durationMinutes).totalAmount)} cash</p></div>
+            <div className="mt-3 flex items-end justify-between"><div><p className="pullover-number text-[22px] font-bold text-marine">{booking.status === "pending" ? formatShortTime(booking.requestSecondsLeft) : formatClock(booking.elapsedSeconds)}</p><p className="text-[11px] text-muted-foreground">{booking.status === "pending" ? "request window" : "elapsed"}</p></div><p className="pullover-number font-semibold text-cobalt">{formatMoney(calculateCashTotal(vehicle.type === "car" ? spot.carRate : spot.bikeRate, booking.durationMinutes).totalAmount)} cash</p></div>
             <AppButton onClick={() => { setActiveBookingId(booking.id); resetToScreen(booking.status === "pending" ? "pending" : "session"); }} className="mt-3 w-full">{booking.status === "pending" ? "View Request" : "View Active Ticket & QR"}</AppButton>
           </Card>;
         })}</div> : (
           <div className="mt-3 grid gap-3">{previousRows.map((row, index) => {
             if ("record" in row) {
               const record = row.record;
-              return <Card key={record.id} className="py-3"><div className="flex items-center justify-between"><div><p className="font-semibold text-marine">{record.place}</p><p className="text-[12px] text-muted-foreground">{record.time} · {record.vehicle}</p></div><Pill tone={record.state === "cancelled" ? "soft" : "good"}>{record.state === "cancelled" ? "Cancelled" : "Completed"}</Pill></div><p className="mt-2 parkez-number text-[13px] font-semibold text-marine">{record.state === "cancelled" ? "Cancelled within grace (₹0)" : `${formatMoney(record.amount)} Cash Paid`}</p></Card>;
+              return <Card key={record.id} className="py-3"><div className="flex items-center justify-between"><div><p className="font-semibold text-marine">{record.place}</p><p className="text-[12px] text-muted-foreground">{record.time} · {record.vehicle}</p></div><Pill tone={record.state === "cancelled" ? "soft" : "good"}>{record.state === "cancelled" ? "Cancelled" : "Completed"}</Pill></div><p className="mt-2 pullover-number text-[13px] font-semibold text-marine">{record.state === "cancelled" ? "Cancelled within grace (₹0)" : `${formatMoney(record.amount)} Cash Paid`}</p></Card>;
             }
             const spot = spots.find((item) => item.id === row.spotId);
             const vehicle = vehicles.find((item) => item.id === row.vehicleId);
-            return <Card key={row.id ?? index} className="py-3"><div className="flex items-center justify-between"><div><p className="font-semibold text-marine">{spot?.name ?? "ParkEZ stay"}</p><p className="text-[12px] text-muted-foreground">{row.createdAt} · {vehicle?.name ?? "Vehicle"}</p></div><Pill tone={row.status === "completed" ? "good" : "soft"}>{row.status === "completed" ? "Completed" : row.status}</Pill></div><p className="mt-2 parkez-number text-[13px] font-semibold text-marine">{row.status === "completed" ? "Cash Paid" : "Cancelled within grace (₹0)"}</p></Card>;
+            return <Card key={row.id ?? index} className="py-3"><div className="flex items-center justify-between"><div><p className="font-semibold text-marine">{spot?.name ?? "PullOver stay"}</p><p className="text-[12px] text-muted-foreground">{row.createdAt} · {vehicle?.name ?? "Vehicle"}</p></div><Pill tone={row.status === "completed" ? "good" : "soft"}>{row.status === "completed" ? "Completed" : row.status}</Pill></div><p className="mt-2 pullover-number text-[13px] font-semibold text-marine">{row.status === "completed" ? "Cash Paid" : "Cancelled within grace (₹0)"}</p></Card>;
           })}</div>
         )}
       </div>
@@ -1554,7 +1554,7 @@ export function ParkEZApp() {
           {visibleVehicles.length ? visibleVehicles.map((vehicle) => <Card key={vehicle.id} className={cn("overflow-hidden p-0", selectedVehicleId === vehicle.id && "border-cobalt")}>
             {vehicle.type === "car" ? <img src={vehicle.id === "bmw-330i" ? coveredCarport : welcomeSedan} alt={`${vehicle.name} vehicle`} className="aspect-[16/7] w-full object-cover" /> : <div className="grid aspect-[16/7] place-items-center bg-soft-blue text-cobalt"><Bike size={48} /></div>}
             <div className="p-4 pt-3"><div className="flex items-start justify-between"><div><h3 className="font-semibold text-marine">{vehicle.name}</h3><p className="text-[12px] text-muted-foreground">{vehicle.category} · {vehicle.color}</p></div><Pill tone={selectedVehicleId === vehicle.id ? "good" : "soft"}>{selectedVehicleId === vehicle.id ? "Active for booking" : "Standby"}</Pill></div>
-              <div className="mt-3 grid grid-cols-2 gap-2"><div className="rounded-xl bg-soft-blue p-2"><p className="text-[10px] text-muted-foreground">Plate</p><p className="parkez-number text-[12px] font-semibold text-marine">{vehicle.plate}</p></div><div className="rounded-xl bg-soft-blue p-2"><p className="text-[10px] text-muted-foreground">L × W</p><p className="parkez-number text-[12px] font-semibold text-marine">{vehicle.lengthM.toFixed(1)}m × {vehicle.widthM.toFixed(1)}m</p></div></div>
+              <div className="mt-3 grid grid-cols-2 gap-2"><div className="rounded-xl bg-soft-blue p-2"><p className="text-[10px] text-muted-foreground">Plate</p><p className="pullover-number text-[12px] font-semibold text-marine">{vehicle.plate}</p></div><div className="rounded-xl bg-soft-blue p-2"><p className="text-[10px] text-muted-foreground">L × W</p><p className="pullover-number text-[12px] font-semibold text-marine">{vehicle.lengthM.toFixed(1)}m × {vehicle.widthM.toFixed(1)}m</p></div></div>
               <AppButton tone={selectedVehicleId === vehicle.id ? "primary" : "secondary"} onClick={() => setSelectedVehicleId(vehicle.id)} className="mt-3 w-full">{selectedVehicleId === vehicle.id ? "Selected for Booking" : "Set Default"}</AppButton>
             </div>
           </Card>) : <Card className="py-8 text-center"><CarFront className="mx-auto text-muted-foreground" size={24} /><h3 className="mt-3 font-semibold text-marine">No vehicles saved</h3><p className="mt-1 text-[12px] text-muted-foreground">Add a car or bike to check parking fit.</p><AppButton onClick={() => navigate("vehicle-form")} className="mx-auto mt-4">Add a Vehicle</AppButton></Card>}
@@ -1612,7 +1612,7 @@ export function ParkEZApp() {
         </Card>
         {activeRequest ? (
           <Card className="mt-3 border-terra/30 bg-terra/5">
-            <div className="flex items-start justify-between gap-2"><div><p className="text-[13px] font-semibold text-marine">1 Incoming Request Awaiting Acceptance</p><p className="mt-1 text-[12px] text-muted-foreground">Alex C. · {requestVehicle?.name ?? "BMW 330i"}</p></div><Pill tone="warning" className="parkez-number">{formatShortTime(activeRequest.requestSecondsLeft)}</Pill></div>
+            <div className="flex items-start justify-between gap-2"><div><p className="text-[13px] font-semibold text-marine">1 Incoming Request Awaiting Acceptance</p><p className="mt-1 text-[12px] text-muted-foreground">Alex C. · {requestVehicle?.name ?? "BMW 330i"}</p></div><Pill tone="warning" className="pullover-number">{formatShortTime(activeRequest.requestSecondsLeft)}</Pill></div>
             <p className="mt-3 text-[12px] text-marine">Cash on arrival · {formatMoney(calculateCashTotal(homeSpot?.carRate ?? 40, activeRequest.durationMinutes).totalAmount)} · {activeRequest.createdAt}</p>
             <AppButton onClick={() => navigate("requests")} className="mt-3 w-full">Review Request</AppButton>
           </Card>
@@ -1621,7 +1621,7 @@ export function ParkEZApp() {
         )}
         <Card className="mt-3 p-0"><img src={greenwoodDriveway} alt="Greenwood Villa covered driveway" className="aspect-[16/8] w-full rounded-t-card object-cover" /><div className="p-4 pt-3"><div className="flex items-center justify-between"><div><h3 className="font-semibold text-marine">Greenwood Villa Covered Driveway</h3><p className="text-[12px] text-muted-foreground">Koramangala · 1 bay</p></div><Pill tone="good">Live on Explore</Pill></div><AppButton tone="secondary" onClick={() => resetToScreen("space")} className="mt-3 w-full">Manage space & pricing</AppButton></div></Card>
         <SectionTitle>Trust & reliability</SectionTitle>
-        <div className="grid grid-cols-3 gap-2 text-center"><Card className="px-2 py-3"><p className="parkez-number text-[18px] font-bold text-marine">100%</p><p className="text-[10px] text-muted-foreground">Acceptance</p></Card><Card className="px-2 py-3"><p className="parkez-number text-[18px] font-bold text-marine">0</p><p className="text-[10px] text-muted-foreground">Cancellations</p></Card><Card className="px-2 py-3"><p className="parkez-number text-[18px] font-bold text-marine">4.97 ★</p><p className="text-[10px] text-muted-foreground">48 reviews</p></Card></div>
+        <div className="grid grid-cols-3 gap-2 text-center"><Card className="px-2 py-3"><p className="pullover-number text-[18px] font-bold text-marine">100%</p><p className="text-[10px] text-muted-foreground">Acceptance</p></Card><Card className="px-2 py-3"><p className="pullover-number text-[18px] font-bold text-marine">0</p><p className="text-[10px] text-muted-foreground">Cancellations</p></Card><Card className="px-2 py-3"><p className="pullover-number text-[18px] font-bold text-marine">4.97 ★</p><p className="text-[10px] text-muted-foreground">48 reviews</p></Card></div>
       </div>
     );
   };
@@ -1635,10 +1635,10 @@ export function ParkEZApp() {
         const fit = spot && vehicle ? checkVehicleFit(vehicle, spot) : null;
         if (!spot || !vehicle) return null;
         return <Card key={booking.id} className="overflow-hidden p-0">
-          <div className="flex items-center justify-between bg-terra/5 px-4 py-3"><div><p className="text-[10px] font-semibold uppercase text-terra">Respond within</p><p className="parkez-number text-[24px] font-bold text-terra">{formatShortTime(booking.requestSecondsLeft)}</p></div><span className="text-[12px] text-muted-foreground">/ 15:00</span></div>
+          <div className="flex items-center justify-between bg-terra/5 px-4 py-3"><div><p className="text-[10px] font-semibold uppercase text-terra">Respond within</p><p className="pullover-number text-[24px] font-bold text-terra">{formatShortTime(booking.requestSecondsLeft)}</p></div><span className="text-[12px] text-muted-foreground">/ 15:00</span></div>
           <div className="p-4 pt-3"><div className="flex items-center gap-3"><span className="grid h-11 w-11 place-items-center rounded-full bg-cobalt/10 text-cobalt"><UserRound size={19} /></span><div><p className="font-semibold text-marine">Alex C.</p><Pill tone="good" className="mt-1"><BadgeCheck size={12} /> Verified driver</Pill></div></div>
-            <Card className="mt-3 bg-soft-blue py-3"><p className="font-semibold text-marine">{vehicle.name} · {vehicle.category}</p><p className="mt-1 parkez-number text-[12px] text-muted-foreground">{vehicle.lengthM.toFixed(1)}m × {vehicle.widthM.toFixed(1)}m · Bay {spot.maxLengthM.toFixed(1)}m</p><Pill tone={fit?.fits ? "good" : "warning"} className="mt-2">{fit?.fits ? "Fits bay comfortably" : fit?.reason}</Pill></Card>
-            <p className="mt-3 text-[12px] text-muted-foreground">Today, 02:15 PM – 04:15 PM · Cash on Arrival</p><p className="parkez-number mt-1 text-[18px] font-bold text-marine">{formatMoney(calculateCashTotal(vehicle.type === "car" ? spot.carRate : spot.bikeRate, booking.durationMinutes).totalAmount)}.00</p>
+            <Card className="mt-3 bg-soft-blue py-3"><p className="font-semibold text-marine">{vehicle.name} · {vehicle.category}</p><p className="mt-1 pullover-number text-[12px] text-muted-foreground">{vehicle.lengthM.toFixed(1)}m × {vehicle.widthM.toFixed(1)}m · Bay {spot.maxLengthM.toFixed(1)}m</p><Pill tone={fit?.fits ? "good" : "warning"} className="mt-2">{fit?.fits ? "Fits bay comfortably" : fit?.reason}</Pill></Card>
+            <p className="mt-3 text-[12px] text-muted-foreground">Today, 02:15 PM – 04:15 PM · Cash on Arrival</p><p className="pullover-number mt-1 text-[18px] font-bold text-marine">{formatMoney(calculateCashTotal(vehicle.type === "car" ? spot.carRate : spot.bikeRate, booking.durationMinutes).totalAmount)}.00</p>
             <div className="mt-4 grid grid-cols-[1fr_auto] gap-2"><AppButton disabled={!fit?.fits} onClick={() => acceptRequest(booking.id)} className="w-full">Accept Request</AppButton><AppButton tone="danger" onClick={() => declineRequest(booking.id)} className="px-4">Decline</AppButton></div>
           </div>
         </Card>;
@@ -1653,17 +1653,17 @@ export function ParkEZApp() {
     const toggleHomeAmenity = (amenity: string) => updateSpot(homeSpot.id, (spot) => ({ ...spot, amenities: spot.amenities.includes(amenity) ? spot.amenities.filter((item) => item !== amenity) : [...spot.amenities, amenity] }));
     return (
       <div className="px-4 pb-28 pt-3">
-        <div className="relative overflow-hidden rounded-card border border-line"><div className="parkez-map h-32"><div className="absolute left-1/2 top-1/2 grid h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-cobalt text-primary-foreground shadow-md"><MapPin size={20} /></div><span className="absolute bottom-2 left-3 rounded-full bg-card/90 px-2 py-1 text-[11px] font-semibold text-marine">P · Greenwood Villa, 4th Block</span></div></div>
+        <div className="relative overflow-hidden rounded-card border border-line"><div className="pullover-map h-32"><div className="absolute left-1/2 top-1/2 grid h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-cobalt text-primary-foreground shadow-md"><MapPin size={20} /></div><span className="absolute bottom-2 left-3 rounded-full bg-card/90 px-2 py-1 text-[11px] font-semibold text-marine">P · Greenwood Villa, 4th Block</span></div></div>
         <Card className="mt-3 flex items-center justify-between"><div><h2 className="font-semibold text-marine">Greenwood Villa, 4th Block</h2><p className="text-[12px] text-muted-foreground">Koramangala</p></div><AppButton tone="secondary" onClick={() => announce("Map pin updated.")} className="h-10 min-h-10 px-3 text-[12px]">Edit Pin</AppButton></Card>
         <SectionTitle>Vehicles</SectionTitle>
         <div className="grid grid-cols-3 rounded-full bg-soft-blue p-1">{["Car Only", "Bike Only", "Both Car & Bike"].map((label) => <AppButton key={label} tone="primary" className="h-9 min-h-9 px-1 text-[10px]">{label}</AppButton>)}</div>
-        <Card className="mt-3"><p className="text-[12px] text-muted-foreground">Parking type</p><p className="mt-1 font-semibold text-marine">Covered Private Driveway / Carport</p><div className="mt-4 grid grid-cols-3 gap-2">{[["Length", "5.2m"], ["Width", "2.4m"], ["Height", "2.2m"]].map(([label, value]) => <div key={label} className="rounded-xl bg-soft-blue p-2"><p className="text-[10px] uppercase text-muted-foreground">{label}</p><p className="parkez-number mt-1 font-semibold text-marine">{value}</p></div>)}</div><Pill tone="good" className="mt-3">SUV compatible</Pill></Card>
+        <Card className="mt-3"><p className="text-[12px] text-muted-foreground">Parking type</p><p className="mt-1 font-semibold text-marine">Covered Private Driveway / Carport</p><div className="mt-4 grid grid-cols-3 gap-2">{[["Length", "5.2m"], ["Width", "2.4m"], ["Height", "2.2m"]].map(([label, value]) => <div key={label} className="rounded-xl bg-soft-blue p-2"><p className="text-[10px] uppercase text-muted-foreground">{label}</p><p className="pullover-number mt-1 font-semibold text-marine">{value}</p></div>)}</div><Pill tone="good" className="mt-3">SUV compatible</Pill></Card>
         <SectionTitle>Amenities</SectionTitle>
         <Card className="divide-y divide-line p-0">{["CCTV", "EV Charging", "Automated Gate", "Street Guard"].map((amenity) => <div key={amenity} className="flex min-h-12 items-center justify-between px-4"><span className="text-[13px] text-marine">{amenity === "CCTV" ? "CCTV Surveillance" : amenity}</span><Switch checked={homeSpot.amenities.includes(amenity) || (amenity === "CCTV" && homeSpot.amenities.includes("CCTV 24/7"))} onCheckedChange={() => toggleHomeAmenity(amenity === "CCTV" ? "CCTV 24/7" : amenity)} aria-label={amenity} /></div>)}</Card>
         <SectionTitle action={<span className="text-[12px] text-cobalt">3 of 8</span>}>Space Photos</SectionTitle>
         <div className="grid grid-cols-2 gap-2"><img src={greenwoodDriveway} alt="Driveway photo" className="aspect-[4/3] w-full rounded-2xl object-cover" /><img src={coveredCarport} alt="Covered parking photo" className="aspect-[4/3] w-full rounded-2xl object-cover" /><AppButton tone="secondary" onClick={() => announce("Photo slot ready.")} className="h-20 min-h-20 rounded-2xl text-[12px]"><Camera size={16} /> Add Photo</AppButton></div>
         <SectionTitle>Cash Pricing</SectionTitle>
-        <Card className="grid grid-cols-2 gap-3"><label className="text-[11px] font-medium text-muted-foreground">Car · hourly<Input aria-label="Car hourly cash rate" type="number" min="1" value={homeSpot.carRate} onChange={(event) => updateSpot(homeSpot.id, (spot) => ({ ...spot, carRate: Number(event.target.value) }))} className="mt-1 h-11 rounded-xl bg-card parkez-number" /></label><label className="text-[11px] font-medium text-muted-foreground">Bike · hourly<Input aria-label="Bike hourly cash rate" type="number" min="1" value={homeSpot.bikeRate} onChange={(event) => updateSpot(homeSpot.id, (spot) => ({ ...spot, bikeRate: Number(event.target.value) }))} className="mt-1 h-11 rounded-xl bg-card parkez-number" /></label><div className="col-span-2 rounded-xl bg-sage/10 p-3 text-[12px] text-sage">100% direct cash · zero commission</div></Card>
+        <Card className="grid grid-cols-2 gap-3"><label className="text-[11px] font-medium text-muted-foreground">Car · hourly<Input aria-label="Car hourly cash rate" type="number" min="1" value={homeSpot.carRate} onChange={(event) => updateSpot(homeSpot.id, (spot) => ({ ...spot, carRate: Number(event.target.value) }))} className="mt-1 h-11 rounded-xl bg-card pullover-number" /></label><label className="text-[11px] font-medium text-muted-foreground">Bike · hourly<Input aria-label="Bike hourly cash rate" type="number" min="1" value={homeSpot.bikeRate} onChange={(event) => updateSpot(homeSpot.id, (spot) => ({ ...spot, bikeRate: Number(event.target.value) }))} className="mt-1 h-11 rounded-xl bg-card pullover-number" /></label><div className="col-span-2 rounded-xl bg-sage/10 p-3 text-[12px] text-sage">100% direct cash · zero commission</div></Card>
         <SectionTitle>Rules</SectionTitle>
         <Card className="grid gap-3 py-3">{homeSpot.rules.map((rule) => <p key={rule} className="text-[12px] text-marine">• {rule}</p>)}<AppButton tone="secondary" onClick={() => announce("Rules saved.")} className="h-10 min-h-10">Save Space & Pricing</AppButton></Card>
       </div>
@@ -1679,16 +1679,16 @@ export function ParkEZApp() {
       <div className="px-4 pb-28 pt-3">
         <Card className="flex items-center gap-3 py-3"><img src={metroCommercialDeck} alt="Indiranagar Metro Deck" className="h-14 w-16 rounded-xl object-cover" /><div><p className="font-semibold text-marine">Indiranagar Metro Deck</p><p className="text-[12px] text-muted-foreground">100ft Road, Metro Pillar #124</p></div></Card>
         <div className="mt-3 grid grid-cols-3 rounded-full bg-soft-blue p-1">{["Car Only", "Bike Only", "Both Car & Bike"].map((label) => <AppButton key={label} tone="primary" className="h-9 min-h-9 px-1 text-[10px]">{label}</AppButton>)}</div>
-        <Card className="mt-3"><p className="text-[12px] text-muted-foreground">Type</p><p className="mt-1 font-semibold text-marine">Multi-Level Covered Garage (Level 1–3)</p><div className="mt-3 flex items-center justify-between"><div><p className="text-[12px] text-muted-foreground">Max Height</p><p className="parkez-number font-semibold text-marine">{lot.maxHeightM.toFixed(2)} meters</p></div><Pill tone="warning"><CircleAlert size={13} />Rejects trucks &gt;{lot.maxHeightM.toFixed(1)}m</Pill></div><p className="mt-3 border-t border-line pt-3 text-[12px] text-muted-foreground">Bay Dimensions <strong className="parkez-number text-marine">{lot.maxLengthM.toFixed(1)}m L × {lot.maxWidthM.toFixed(1)}m W</strong></p></Card>
+        <Card className="mt-3"><p className="text-[12px] text-muted-foreground">Type</p><p className="mt-1 font-semibold text-marine">Multi-Level Covered Garage (Level 1–3)</p><div className="mt-3 flex items-center justify-between"><div><p className="text-[12px] text-muted-foreground">Max Height</p><p className="pullover-number font-semibold text-marine">{lot.maxHeightM.toFixed(2)} meters</p></div><Pill tone="warning"><CircleAlert size={13} />Rejects trucks &gt;{lot.maxHeightM.toFixed(1)}m</Pill></div><p className="mt-3 border-t border-line pt-3 text-[12px] text-muted-foreground">Bay Dimensions <strong className="pullover-number text-marine">{lot.maxLengthM.toFixed(1)}m L × {lot.maxWidthM.toFixed(1)}m W</strong></p></Card>
         <SectionTitle>Dedicated Quota</SectionTitle>
         <Card className="grid gap-4">
-          {([["Car Bays for App", "carTotal", lot.carTotal ?? 0], ["Bike Slots for App", "bikeTotal", lot.bikeTotal ?? 0]] as const).map(([label, key, value]) => <div key={key} className="flex items-center justify-between gap-3"><span className="text-[13px] font-medium text-marine">{label}</span><div className="flex items-center gap-2"><AppButton tone="soft" aria-label={`Reduce ${label}`} onClick={() => changeQuota(key, -1)} className="h-10 w-10 min-h-10 rounded-full p-0"><Minus size={16} /></AppButton><span className="parkez-number min-w-[68px] text-center font-semibold text-marine">{value} {key === "carTotal" ? "Bays" : "Slots"}</span><AppButton tone="soft" aria-label={`Increase ${label}`} onClick={() => changeQuota(key, 1)} className="h-10 w-10 min-h-10 rounded-full p-0"><Plus size={16} /></AppButton></div></div>)}
+          {([["Car Bays for App", "carTotal", lot.carTotal ?? 0], ["Bike Slots for App", "bikeTotal", lot.bikeTotal ?? 0]] as const).map(([label, key, value]) => <div key={key} className="flex items-center justify-between gap-3"><span className="text-[13px] font-medium text-marine">{label}</span><div className="flex items-center gap-2"><AppButton tone="soft" aria-label={`Reduce ${label}`} onClick={() => changeQuota(key, -1)} className="h-10 w-10 min-h-10 rounded-full p-0"><Minus size={16} /></AppButton><span className="pullover-number min-w-[68px] text-center font-semibold text-marine">{value} {key === "carTotal" ? "Bays" : "Slots"}</span><AppButton tone="soft" aria-label={`Increase ${label}`} onClick={() => changeQuota(key, 1)} className="h-10 w-10 min-h-10 rounded-full p-0"><Plus size={16} /></AppButton></div></div>)}
         </Card>
         <Card className="mt-3 flex items-center justify-between gap-3 py-3"><div><p className="font-semibold text-marine">Instant Booking</p><p className="text-[12px] text-muted-foreground">Drivers book immediately without manual confirmation</p></div><Switch defaultChecked aria-label="Instant booking" /></Card>
         <SectionTitle>Amenities</SectionTitle>
         <Card className="divide-y divide-line p-0">{["CCTV Surveillance", "Security Guard", "Fast EV Charging", "Covered Roof"].map((amenity) => <div key={amenity} className="flex min-h-12 items-center justify-between px-4"><span className="text-[13px] text-marine">{amenity}</span><Switch checked={lot.amenities.includes(amenity)} onCheckedChange={() => toggleLotAmenity(amenity)} aria-label={amenity} /></div>)}</Card>
         <SectionTitle action={<span className="text-[12px] text-cobalt">Cash only</span>}>Pricing Tiers</SectionTitle>
-        <Card className="grid grid-cols-3 gap-2 text-[12px]"><span className="text-muted-foreground">Hourly</span><span className="parkez-number text-center">{formatMoney(lot.carRate)}/hr</span><span className="parkez-number text-right">{formatMoney(lot.bikeRate)}/hr</span><span className="text-muted-foreground">Daily</span><span className="parkez-number text-center">{formatMoney(lot.dailyCarRate)}/day</span><span className="parkez-number text-right">₹80/day</span><span className="text-muted-foreground">Monthly</span><span className="parkez-number text-center">{formatMoney(lot.monthlyCarRate)}/mo</span><span className="parkez-number text-right">₹1,200/mo</span></Card>
+        <Card className="grid grid-cols-3 gap-2 text-[12px]"><span className="text-muted-foreground">Hourly</span><span className="pullover-number text-center">{formatMoney(lot.carRate)}/hr</span><span className="pullover-number text-right">{formatMoney(lot.bikeRate)}/hr</span><span className="text-muted-foreground">Daily</span><span className="pullover-number text-center">{formatMoney(lot.dailyCarRate)}/day</span><span className="pullover-number text-right">₹80/day</span><span className="text-muted-foreground">Monthly</span><span className="pullover-number text-center">{formatMoney(lot.monthlyCarRate)}/mo</span><span className="pullover-number text-right">₹1,200/mo</span></Card>
         <AppButton onClick={() => announce("Lot configuration saved.")} className="mt-4 w-full">Save Lot Configuration</AppButton>
       </div>
     );
@@ -1707,15 +1707,15 @@ export function ParkEZApp() {
       <div className="px-4 pb-28 pt-3">
         <div className="flex items-center justify-between gap-2"><p className="flex items-center gap-1.5 text-[12px] font-semibold text-marine"><ShieldCheck size={15} className="text-cobalt" /> Verified Commercial Lot</p><Pill tone="good">Instant Booking Live</Pill></div>
         <Card className="mt-3 grid grid-cols-2 divide-x divide-line p-0">
-          <div className="p-4"><p className="text-[12px] text-muted-foreground">Car Quota</p><p className="parkez-number mt-2 text-[28px] font-bold leading-none text-marine">{carOccupied}<span className="text-[14px] text-muted-foreground"> / {carTotal}</span></p><p className="mt-1 text-[11px] text-muted-foreground">occupied</p><div className="mt-3 h-1.5 overflow-hidden rounded-full bg-soft-blue"><div className="h-full rounded-full bg-cobalt" style={{ width: `${carTotal > 0 ? Math.min(100, (carOccupied / carTotal) * 100) : 0}%` }} /></div><p className="mt-2 text-[11px] font-semibold text-cobalt">{carFree} bays for instant book</p></div>
-          <div className="p-4"><p className="text-[12px] text-muted-foreground">Bike Quota</p><p className="parkez-number mt-2 text-[28px] font-bold leading-none text-marine">{bikeOccupied}<span className="text-[14px] text-muted-foreground"> / {bikeTotal}</span></p><p className="mt-1 text-[11px] text-muted-foreground">occupied</p><div className="mt-3 h-1.5 overflow-hidden rounded-full bg-soft-blue"><div className="h-full rounded-full bg-cobalt" style={{ width: `${bikeTotal > 0 ? Math.min(100, (bikeOccupied / bikeTotal) * 100) : 0}%` }} /></div><p className="mt-2 text-[11px] font-semibold text-cobalt">{bikeFree} slots available</p></div>
+          <div className="p-4"><p className="text-[12px] text-muted-foreground">Car Quota</p><p className="pullover-number mt-2 text-[28px] font-bold leading-none text-marine">{carOccupied}<span className="text-[14px] text-muted-foreground"> / {carTotal}</span></p><p className="mt-1 text-[11px] text-muted-foreground">occupied</p><div className="mt-3 h-1.5 overflow-hidden rounded-full bg-soft-blue"><div className="h-full rounded-full bg-cobalt" style={{ width: `${carTotal > 0 ? Math.min(100, (carOccupied / carTotal) * 100) : 0}%` }} /></div><p className="mt-2 text-[11px] font-semibold text-cobalt">{carFree} bays for instant book</p></div>
+          <div className="p-4"><p className="text-[12px] text-muted-foreground">Bike Quota</p><p className="pullover-number mt-2 text-[28px] font-bold leading-none text-marine">{bikeOccupied}<span className="text-[14px] text-muted-foreground"> / {bikeTotal}</span></p><p className="mt-1 text-[11px] text-muted-foreground">occupied</p><div className="mt-3 h-1.5 overflow-hidden rounded-full bg-soft-blue"><div className="h-full rounded-full bg-cobalt" style={{ width: `${bikeTotal > 0 ? Math.min(100, (bikeOccupied / bikeTotal) * 100) : 0}%` }} /></div><p className="mt-2 text-[11px] font-semibold text-cobalt">{bikeFree} slots available</p></div>
         </Card>
         <div className="mt-3 grid gap-2"><AppButton onClick={() => { setGateMode("entry"); navigate("lot-gate"); }} className="w-full"><QrCode size={18} /> Scan Driver Entry/Exit QR</AppButton><AppButton tone="secondary" onClick={() => { setGateMode("entry"); navigate("lot-gate"); }} className="w-full"><CarFront size={17} /> Manual Plate Entry / Exit</AppButton></div>
         <SectionTitle action={<span className="text-[13px] font-medium text-cobalt">Live</span>}>Instant Booking Feed</SectionTitle>
         <div className="grid gap-3">
-          <Card className="py-3"><div className="flex items-start justify-between"><div><p className="font-semibold text-marine">BMW 330i</p><p className="parkez-number text-[11px] text-muted-foreground">KA-01-MJ-4421</p></div><Pill tone="blue">Instant Book</Pill></div><div className="mt-2 flex justify-between text-[11px] text-muted-foreground"><span>Booked 4m ago · ETA ~10m</span><span className="parkez-number font-semibold text-terra">₹60 cash due</span></div></Card>
-          <Card className="py-3"><div className="flex items-start justify-between"><div><p className="font-semibold text-marine">Royal Enfield</p><p className="parkez-number text-[11px] text-muted-foreground">KA-03-HL-1122</p></div><Pill tone="soft">Bay B-04</Pill></div><div className="mt-2 flex justify-between text-[11px] text-muted-foreground"><span>45m elapsed</span><span className="parkez-number font-semibold text-marine">₹15 base rate</span></div></Card>
-          <Card className="py-3"><div className="flex items-start justify-between"><div><p className="font-semibold text-marine">Hyundai Creta</p><p className="parkez-number text-[11px] text-muted-foreground">KA-04-MM-9901</p></div><Pill tone="good">₹90 Collected ✓</Pill></div><p className="mt-2 text-[11px] text-muted-foreground">Checked out 12m ago</p></Card>
+          <Card className="py-3"><div className="flex items-start justify-between"><div><p className="font-semibold text-marine">BMW 330i</p><p className="pullover-number text-[11px] text-muted-foreground">KA-01-MJ-4421</p></div><Pill tone="blue">Instant Book</Pill></div><div className="mt-2 flex justify-between text-[11px] text-muted-foreground"><span>Booked 4m ago · ETA ~10m</span><span className="pullover-number font-semibold text-terra">₹60 cash due</span></div></Card>
+          <Card className="py-3"><div className="flex items-start justify-between"><div><p className="font-semibold text-marine">Royal Enfield</p><p className="pullover-number text-[11px] text-muted-foreground">KA-03-HL-1122</p></div><Pill tone="soft">Bay B-04</Pill></div><div className="mt-2 flex justify-between text-[11px] text-muted-foreground"><span>45m elapsed</span><span className="pullover-number font-semibold text-marine">₹15 base rate</span></div></Card>
+          <Card className="py-3"><div className="flex items-start justify-between"><div><p className="font-semibold text-marine">Hyundai Creta</p><p className="pullover-number text-[11px] text-muted-foreground">KA-04-MM-9901</p></div><Pill tone="good">₹90 Collected ✓</Pill></div><p className="mt-2 text-[11px] text-muted-foreground">Checked out 12m ago</p></Card>
         </div>
         <p className="mt-4 text-center text-[11px] leading-4 text-muted-foreground">Commercial lots operate on instant driver arrival. Quotas auto-decrement upon booking.</p>
       </div>
@@ -1730,7 +1730,7 @@ export function ParkEZApp() {
       <div className="px-4 pb-28 pt-3">
         <Card className="bg-cobalt text-primary-foreground">
           <p className="text-[11px] text-primary-foreground/75">{role === "homeowner" ? "This Month" : "Today · Cash collected"}</p>
-          <p className="parkez-number mt-1 text-[28px] font-bold">{formatMoney(role === "homeowner" ? 6840 : monthlyTotal)}</p>
+          <p className="pullover-number mt-1 text-[28px] font-bold">{formatMoney(role === "homeowner" ? 6840 : monthlyTotal)}</p>
           <p className="mt-1 text-[12px] text-primary-foreground/75">{role === "homeowner" ? "38 Vehicles Parked · Total Cash Collected" : `${records.length} Vehicles parked · ${records.filter((record) => record.state === "completed").length} cash receipts`}</p>
         </Card>
         <div className="mt-3 grid grid-cols-3 rounded-full bg-soft-blue p-1">
@@ -1741,7 +1741,7 @@ export function ParkEZApp() {
           {filteredRecords.filter((record) => role !== "commercial" || !gateQuery || `${record.vehicle} ${record.plate} ${record.person}`.toLowerCase().includes(gateQuery.toLowerCase())).map((record) => <Card key={record.id} className="py-3">
             <div className="flex items-start justify-between gap-2"><div><p className="font-semibold text-marine">{record.person}</p><p className="text-[12px] text-muted-foreground">{record.vehicle} · {record.plate}</p></div><Pill tone={record.state === "parked" ? "blue" : "good"}>{record.state === "parked" ? "Currently Parked" : "Cash Collected ✓"}</Pill></div>
             <p className="mt-3 text-[11px] text-muted-foreground">{record.time}</p>
-            <div className="mt-3 flex items-center justify-between border-t border-line pt-3"><div><p className="parkez-number font-bold text-marine">{formatMoney(record.amount)}</p><p className="text-[10px] text-muted-foreground">{record.overstay ? `${formatMoney(record.amount - record.overstay)} Base + ${formatMoney(record.overstay)} Overstay` : "Base rate"}</p></div>{record.state === "completed" ? <Pill tone="good">Completed · 5.0 ★</Pill> : <AppButton onClick={() => { setGateMode("exit"); navigate("lot-gate"); }} className="h-10 min-h-10 px-3 text-[11px]">Confirm Exit</AppButton>}</div>
+            <div className="mt-3 flex items-center justify-between border-t border-line pt-3"><div><p className="pullover-number font-bold text-marine">{formatMoney(record.amount)}</p><p className="text-[10px] text-muted-foreground">{record.overstay ? `${formatMoney(record.amount - record.overstay)} Base + ${formatMoney(record.overstay)} Overstay` : "Base rate"}</p></div>{record.state === "completed" ? <Pill tone="good">Completed · 5.0 ★</Pill> : <AppButton onClick={() => { setGateMode("exit"); navigate("lot-gate"); }} className="h-10 min-h-10 px-3 text-[11px]">Confirm Exit</AppButton>}</div>
           </Card>)}
         </div>
         {role === "homeowner" ? <AppButton tone="secondary" onClick={() => announce("Parking log is ready.")} className="mx-auto mt-4">Download CSV Log</AppButton> : <AppButton tone="secondary" onClick={() => announce("Day ledger is ready.")} className="mx-auto mt-4">Export Day/Month CSV Ledger</AppButton>}
@@ -1786,7 +1786,7 @@ export function ParkEZApp() {
         <SectionTitle action={<span className="text-[12px] text-cobalt">{searched.filter((record) => record.state === "parked").length} at gate</span>}>Manual Entry / Exit</SectionTitle>
         <div className="grid grid-cols-2 rounded-full bg-soft-blue p-1"><AppButton tone={gateMode === "entry" ? "primary" : "soft"} onClick={() => setGateMode("entry")} className="h-10 min-h-10">Entry</AppButton><AppButton tone={gateMode === "exit" ? "primary" : "soft"} onClick={() => setGateMode("exit")} className="h-10 min-h-10">Exit</AppButton></div>
         <label className="mt-3 flex h-11 items-center gap-2 rounded-full border border-line bg-card px-4"><Search size={15} className="text-muted-foreground" /><Input aria-label="Search plate number or driver name" value={gateQuery} onChange={(event) => setGateQuery(event.target.value)} placeholder="Search plate number or driver name..." className="h-full border-0 bg-transparent px-0 text-[12px] shadow-none focus-visible:ring-0" /></label>
-        {searched.map((record) => <Card key={record.id} className="mt-3 py-3"><div className="flex items-center justify-between"><div><p className="font-semibold text-marine">{record.person}</p><p className="text-[11px] text-muted-foreground">{record.vehicle} · {record.plate}</p></div><Pill tone={record.state === "parked" ? "blue" : "good"}>{record.state === "parked" ? "Arrived" : "Completed"}</Pill></div><div className="mt-3 flex justify-between border-t border-line pt-3 text-[12px]"><span className="text-muted-foreground">Cash due</span><span className="parkez-number font-semibold text-marine">{formatMoney(record.amount)}</span></div></Card>)}
+        {searched.map((record) => <Card key={record.id} className="mt-3 py-3"><div className="flex items-center justify-between"><div><p className="font-semibold text-marine">{record.person}</p><p className="text-[11px] text-muted-foreground">{record.vehicle} · {record.plate}</p></div><Pill tone={record.state === "parked" ? "blue" : "good"}>{record.state === "parked" ? "Arrived" : "Completed"}</Pill></div><div className="mt-3 flex justify-between border-t border-line pt-3 text-[12px]"><span className="text-muted-foreground">Cash due</span><span className="pullover-number font-semibold text-marine">{formatMoney(record.amount)}</span></div></Card>)}
         <Card className="mt-3"><label className="text-[12px] font-medium text-marine">Plate number<Input aria-label="Manual plate number" value={gateQuery} onChange={(event) => setGateQuery(event.target.value.toUpperCase())} placeholder="KA-01-MJ-4421" className="mt-1 h-11 rounded-xl bg-card" /></label><AppButton onClick={confirmManual} className="mt-3 w-full">{gateMode === "entry" ? "Confirm Manual Entry" : "Confirm Manual Exit & Collect Cash"}</AppButton></Card>
       </div>
     );
@@ -1807,8 +1807,8 @@ export function ParkEZApp() {
 
   const renderChatThread = () => (
     <div className="flex min-h-full flex-col px-4 pb-28 pt-3">
-      <Card className="bg-terra/5 py-3"><p className="text-[11px] leading-4 text-marine">Keep all pricing and arrival messages in ParkEZ chat to protect yourself in disputes.</p><div className="mt-3 flex gap-2"><AppButton tone="secondary" className="h-9 min-h-9 flex-1 text-[11px]">Share Live ETA (12m)</AppButton><AppButton asChild tone="secondary" className="h-9 min-h-9 flex-1 text-[11px]"><a href="https://maps.apple.com/?q=Greenwood%20Villa%20Koramangala">Open in Apple Maps</a></AppButton></div></Card>
-      <div className="mt-3 rounded-2xl bg-soft-blue p-3 text-center text-[11px] text-muted-foreground">Booking confirmed · Cash rate <strong className="parkez-number text-marine">₹80 total</strong> · Today, 02:15 PM</div>
+      <Card className="bg-terra/5 py-3"><p className="text-[11px] leading-4 text-marine">Keep all pricing and arrival messages in PullOver chat to protect yourself in disputes.</p><div className="mt-3 flex gap-2"><AppButton tone="secondary" className="h-9 min-h-9 flex-1 text-[11px]">Share Live ETA (12m)</AppButton><AppButton asChild tone="secondary" className="h-9 min-h-9 flex-1 text-[11px]"><a href="https://maps.apple.com/?q=Greenwood%20Villa%20Koramangala">Open in Apple Maps</a></AppButton></div></Card>
+      <div className="mt-3 rounded-2xl bg-soft-blue p-3 text-center text-[11px] text-muted-foreground">Booking confirmed · Cash rate <strong className="pullover-number text-marine">₹80 total</strong> · Today, 02:15 PM</div>
       <div className="mt-4 flex flex-1 flex-col gap-3">
         {chatMessages.map((message) => <div key={message.id} className={cn("max-w-[82%] rounded-card px-4 py-3 text-[13px] leading-5", message.sender === "driver" ? "ml-auto bg-cobalt text-primary-foreground" : "border border-line bg-card text-marine")}><p>{message.text}</p><p className={cn("mt-1 text-right text-[10px]", message.sender === "driver" ? "text-primary-foreground/70" : "text-muted-foreground")}>{message.time}{message.sender === "driver" ? " · Delivered ✓✓" : ""}</p></div>)}
       </div>
@@ -1833,9 +1833,9 @@ export function ParkEZApp() {
           <div className="mt-3 flex flex-wrap gap-2"><Pill tone="good">{role === "commercial" ? "Reliable lot operator" : "Rarely cancels · 98% reliability"}</Pill>{verified ? <Pill tone="good"><ShieldCheck size={13} /> Government ID Verified</Pill> : <Pill tone="warning">Verification pending</Pill>}</div>
         </Card>
         {role !== "commercial" ? (
-          <Card className="mt-3 py-3"><div className="flex items-center justify-between"><div><p className="text-[12px] text-muted-foreground">Registered Vehicles</p><p className="parkez-number mt-1 text-[20px] font-bold text-marine">{vehicles.length}</p></div><AppButton tone="secondary" onClick={() => navigate("vehicle-form")} className="h-10 min-h-10 px-3 text-[12px]"><Plus size={14} /> Add Vehicle</AppButton></div><div className="mt-3 flex flex-wrap gap-2">{vehicles.slice(0, 3).map((vehicle) => <Pill key={vehicle.id} tone="soft">{vehicle.name} · {vehicle.type === "car" ? "Car" : "Bike"}</Pill>)}</div></Card>
+          <Card className="mt-3 py-3"><div className="flex items-center justify-between"><div><p className="text-[12px] text-muted-foreground">Registered Vehicles</p><p className="pullover-number mt-1 text-[20px] font-bold text-marine">{vehicles.length}</p></div><AppButton tone="secondary" onClick={() => navigate("vehicle-form")} className="h-10 min-h-10 px-3 text-[12px]"><Plus size={14} /> Add Vehicle</AppButton></div><div className="mt-3 flex flex-wrap gap-2">{vehicles.slice(0, 3).map((vehicle) => <Pill key={vehicle.id} tone="soft">{vehicle.name} · {vehicle.type === "car" ? "Car" : "Bike"}</Pill>)}</div></Card>
         ) : (
-          <Card className="mt-3 flex items-center justify-between py-3"><div><p className="text-[12px] text-muted-foreground">Lot phone</p><p className="parkez-number font-semibold text-marine">+91 80 2525 9900</p></div><AppButton asChild tone="secondary" className="h-10 min-h-10 px-3 text-[12px]"><a href="tel:+918025259900"><Phone size={14} /> Call Lot</a></AppButton></Card>
+          <Card className="mt-3 flex items-center justify-between py-3"><div><p className="text-[12px] text-muted-foreground">Lot phone</p><p className="pullover-number font-semibold text-marine">+91 80 2525 9900</p></div><AppButton asChild tone="secondary" className="h-10 min-h-10 px-3 text-[12px]"><a href="tel:+918025259900"><Phone size={14} /> Call Lot</a></AppButton></Card>
         )}
         {!verified && role !== "commercial" ? <AppButton tone="secondary" onClick={() => navigate("verify")} className="mt-3 w-full"><ShieldCheck size={16} /> Verify Government ID</AppButton> : null}
         <SectionTitle action={<span className="text-[14px] font-bold text-cobalt">{role === "commercial" ? "4.8 ★" : "4.95 ★"}</span>}>Ratings</SectionTitle>
@@ -1870,8 +1870,8 @@ export function ParkEZApp() {
     return (
       <div className="px-4 pb-8 pt-3">
         <div className="mb-3 text-center"><Pill tone="good"><Check size={13} /> Cash Settled with Host</Pill></div>
-        <Card className="py-3"><h2 className="font-semibold text-marine">{activeSpot.name}</h2><p className="mt-1 text-[12px] text-muted-foreground">Host: {activeSpot.host} ({activeSpot.type === "home" ? "Homeowner" : "Commercial Lot"})</p><div className="mt-4 grid grid-cols-2 gap-3 border-t border-line pt-3"><div><p className="text-[10px] uppercase text-muted-foreground">Check-in</p><p className="parkez-number font-semibold text-marine">02:15 PM</p></div><div className="text-right"><p className="text-[10px] uppercase text-muted-foreground">Check-out</p><p className="parkez-number font-semibold text-marine">04:15 PM</p></div></div><div className="mt-3 border-t border-line pt-3 text-[12px]"><p className="flex justify-between"><span className="text-muted-foreground">Duration</span><strong className="text-marine">{formatDuration(elapsedMinutes)}</strong></p><p className="mt-2 flex justify-between"><span className="text-muted-foreground">Vehicle</span><strong className="text-marine">{activeVehicle.name} ({activeVehicle.plate})</strong></p></div></Card>
-        <Card className="mt-3"><h3 className="font-semibold text-marine">Settlement Ledger</h3><div className="mt-3 space-y-3 text-[12px]"><p className="flex justify-between"><span className="text-muted-foreground">Locked Base Rate</span><strong className="parkez-number text-marine">{formatMoney(cash.baseAmount)}.00</strong></p><p className="flex justify-between"><span className="text-muted-foreground">Overstay Cash Fee ({overstayMinutes} min)</span><strong className="parkez-number text-marine">{formatMoney(cash.overstayAmount)}.00</strong></p><p className="flex justify-between border-t border-line pt-3"><span className="font-semibold text-marine">Total Cash Paid</span><strong className="parkez-number text-[18px] font-bold text-marine">{formatMoney(cash.totalAmount)}.00</strong></p></div></Card>
+        <Card className="py-3"><h2 className="font-semibold text-marine">{activeSpot.name}</h2><p className="mt-1 text-[12px] text-muted-foreground">Host: {activeSpot.host} ({activeSpot.type === "home" ? "Homeowner" : "Commercial Lot"})</p><div className="mt-4 grid grid-cols-2 gap-3 border-t border-line pt-3"><div><p className="text-[10px] uppercase text-muted-foreground">Check-in</p><p className="pullover-number font-semibold text-marine">02:15 PM</p></div><div className="text-right"><p className="text-[10px] uppercase text-muted-foreground">Check-out</p><p className="pullover-number font-semibold text-marine">04:15 PM</p></div></div><div className="mt-3 border-t border-line pt-3 text-[12px]"><p className="flex justify-between"><span className="text-muted-foreground">Duration</span><strong className="text-marine">{formatDuration(elapsedMinutes)}</strong></p><p className="mt-2 flex justify-between"><span className="text-muted-foreground">Vehicle</span><strong className="text-marine">{activeVehicle.name} ({activeVehicle.plate})</strong></p></div></Card>
+        <Card className="mt-3"><h3 className="font-semibold text-marine">Settlement Ledger</h3><div className="mt-3 space-y-3 text-[12px]"><p className="flex justify-between"><span className="text-muted-foreground">Locked Base Rate</span><strong className="pullover-number text-marine">{formatMoney(cash.baseAmount)}.00</strong></p><p className="flex justify-between"><span className="text-muted-foreground">Overstay Cash Fee ({overstayMinutes} min)</span><strong className="pullover-number text-marine">{formatMoney(cash.overstayAmount)}.00</strong></p><p className="flex justify-between border-t border-line pt-3"><span className="font-semibold text-marine">Total Cash Paid</span><strong className="pullover-number text-[18px] font-bold text-marine">{formatMoney(cash.totalAmount)}.00</strong></p></div></Card>
         <AppButton onClick={() => { setRatingTarget({ name: activeSpot.host, place: activeSpot.name, direction: activeSpot.type === "home" ? "host" : "lot", twoWay: activeSpot.type === "home" }); resetToScreen("rating"); }} className="mt-3 w-full">Leave Rating & Review ★</AppButton>
         <Card className="mt-3 flex items-center gap-2 bg-terra/5 py-3"><Clock3 size={16} className="shrink-0 text-terra" /><p className="text-[12px] text-marine"><strong>24 hours</strong> remaining in your dispute window</p></Card>
         <AppButton tone="secondary" onClick={() => { setIssueOpen(true); setIssueSeconds(ISSUE_WINDOW_SECONDS); }} className="mt-3 w-full"><ShieldCheck size={16} /> Report Issue (Within 24h Window)</AppButton>
@@ -1881,7 +1881,7 @@ export function ParkEZApp() {
 
   const renderRating = () => (
     <div className="px-4 pb-8 pt-3">
-      <p className="text-[13px] text-muted-foreground">Rate your experience with {ratingTarget?.name ?? "ParkEZ"}.</p>
+      <p className="text-[13px] text-muted-foreground">Rate your experience with {ratingTarget?.name ?? "PullOver"}.</p>
       <Card className="mt-3 flex items-center gap-3 py-3"><span className="grid h-11 w-11 place-items-center rounded-full bg-cobalt/10 text-cobalt"><UserRound size={19} /></span><div><p className="font-semibold text-marine">{ratingTarget?.name ?? "Rajesh K."}</p><p className="text-[12px] text-muted-foreground">{ratingTarget?.place ?? "Greenwood Villa Driveway"} · Today · 2h</p></div></Card>
       <Card className="mt-3 text-center"><div className="flex justify-center gap-2">{[1, 2, 3, 4, 5].map((star) => <AppButton key={star} tone="soft" aria-label={`Rate ${star} stars`} onClick={() => setRatingStars(star)} className="h-11 w-11 min-h-11 rounded-full p-0 text-cobalt"><Star size={23} fill={star <= ratingStars ? "currentColor" : "none"} /></AppButton>)}</div><p className="mt-2 text-[17px] font-semibold text-marine">{ratingStars.toFixed(1)} · {ratingStars === 5 ? "Excellent" : "Thank you"}</p></Card>
       <SectionTitle>What went well</SectionTitle>
@@ -1893,10 +1893,10 @@ export function ParkEZApp() {
   );
 
   const renderReportModal = () => (
-    <div className="parkez-modal-scrim" role="dialog" aria-modal="true" aria-labelledby="report-title" onClick={() => setIssueOpen(false)}>
-      <div className="parkez-modal-panel" onClick={(event) => event.stopPropagation()}>
+    <div className="pullover-modal-scrim" role="dialog" aria-modal="true" aria-labelledby="report-title" onClick={() => setIssueOpen(false)}>
+      <div className="pullover-modal-panel" onClick={(event) => event.stopPropagation()}>
         <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-marine/20" />
-        <div className="flex items-start justify-between gap-3"><div><h2 id="report-title" className="parkez-title text-[20px] font-bold text-marine">Report an Issue</h2><p className="mt-1 text-[12px] text-muted-foreground">File a claim within 24 hours of checkout</p></div><AppButton tone="soft" aria-label="Close report" onClick={() => setIssueOpen(false)} className="h-10 w-10 min-h-10 rounded-full p-0"><X size={18} /></AppButton></div>
+        <div className="flex items-start justify-between gap-3"><div><h2 id="report-title" className="pullover-title text-[20px] font-bold text-marine">Report an Issue</h2><p className="mt-1 text-[12px] text-muted-foreground">File a claim within 24 hours of checkout</p></div><AppButton tone="soft" aria-label="Close report" onClick={() => setIssueOpen(false)} className="h-10 w-10 min-h-10 rounded-full p-0"><X size={18} /></AppButton></div>
         <Pill tone={issueSeconds > 0 ? "good" : "warning"} className="mt-3"><Clock3 size={13} />{formatClock(issueSeconds)} remaining to report this session</Pill>
         <Card className="mt-3 py-3"><p className="font-semibold text-marine">{activeSpot?.name ?? "Greenwood Villa Driveway"}</p><p className="text-[12px] text-muted-foreground">{formatMoney(activeSpot?.carRate ?? 80)} Cash Paid · Today</p></Card>
         <p className="mt-4 text-[11px] font-semibold uppercase text-muted-foreground">Reason</p>
@@ -1904,7 +1904,7 @@ export function ParkEZApp() {
         <label className="mt-4 block text-[12px] font-semibold text-marine">Provide incident details & what occurred:<Textarea value={issueDetails} onChange={(event) => setIssueDetails(event.target.value.slice(0, 500))} maxLength={500} placeholder="Describe what happened..." className="mt-2 min-h-24 rounded-2xl bg-card text-[12px]" /></label>
         <div className="mt-3 grid grid-cols-2 gap-2"><label className="grid min-h-24 cursor-pointer place-items-center rounded-2xl border border-dashed border-line bg-soft-blue p-2 text-center"><MessageCircle size={18} className="text-cobalt" /><span className="mt-1 text-[11px] text-marine">Chat screenshot</span><Input type="file" accept="image/*" aria-label="Upload chat screenshot" className="mt-1 h-auto border-0 p-0 text-[10px]" /></label><label className="grid min-h-24 cursor-pointer place-items-center rounded-2xl border border-dashed border-cobalt bg-card p-2 text-center"><Camera size={18} className="text-cobalt" /><span className="mt-1 text-[11px] text-marine">Add photo proof / cash receipt</span><Input type="file" accept="image/*" aria-label="Upload photo proof" onChange={(event) => setIssueFileName(event.target.files?.[0]?.name ?? "")} className="mt-1 h-auto border-0 p-0 text-[10px]" /></label></div>
         {issueFileName ? <p className="mt-2 truncate text-[11px] text-sage">Attached: {issueFileName}</p> : null}
-        <Card className="mt-3 flex items-start gap-2 bg-terra/5 py-3"><CircleAlert size={15} className="mt-0.5 shrink-0 text-terra" /><p className="text-[11px] leading-4 text-muted-foreground">ParkEZ investigates all cash-rate discrepancies. Hosts found overcharging face immediate platform suspension.</p></Card>
+        <Card className="mt-3 flex items-start gap-2 bg-terra/5 py-3"><CircleAlert size={15} className="mt-0.5 shrink-0 text-terra" /><p className="text-[11px] leading-4 text-muted-foreground">PullOver investigates all cash-rate discrepancies. Hosts found overcharging face immediate platform suspension.</p></Card>
         <AppButton disabled={issueSeconds === 0} onClick={() => { setIssueOpen(false); setIssueFileName(""); announce("Issue report submitted for review."); }} className="mt-4 w-full">Submit Dispute Ticket</AppButton>
       </div>
     </div>
@@ -1940,14 +1940,14 @@ export function ParkEZApp() {
     if (screen === "terms") return renderTerms();
     if (screen === "roles") return renderRoles();
     if (screen === "subscription") return renderSubscription();
-    return <Card className="m-4">ParkEZ</Card>;
+    return <Card className="m-4">PullOver</Card>;
   };
 
   const renderRoleMenu = () => (
-    <div className="parkez-modal-scrim" role="dialog" aria-modal="true" aria-label="Switch role" onClick={() => setRoleMenuOpen(false)}>
-      <div className="parkez-modal-panel" onClick={(event) => event.stopPropagation()}>
+    <div className="pullover-modal-scrim" role="dialog" aria-modal="true" aria-label="Switch role" onClick={() => setRoleMenuOpen(false)}>
+      <div className="pullover-modal-panel" onClick={(event) => event.stopPropagation()}>
         <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-marine/20" />
-        <div className="flex items-center justify-between"><h2 className="parkez-title text-[20px] font-bold text-marine">Switch Role</h2><AppButton tone="soft" aria-label="Close role switcher" onClick={() => setRoleMenuOpen(false)} className="h-10 w-10 min-h-10 rounded-full p-0"><X size={18} /></AppButton></div>
+        <div className="flex items-center justify-between"><h2 className="pullover-title text-[20px] font-bold text-marine">Switch Role</h2><AppButton tone="soft" aria-label="Close role switcher" onClick={() => setRoleMenuOpen(false)} className="h-10 w-10 min-h-10 rounded-full p-0"><X size={18} /></AppButton></div>
         <div className="mt-3 grid gap-2">{(["driver", "homeowner", "commercial"] as const).map((option) => <AppButton key={option} tone={role === option ? "primary" : "secondary"} onClick={() => chooseRole(option)} className="w-full justify-between">{ROLE_NAMES[option]}{role === option ? <Check size={16} /> : <ChevronRight size={16} />}</AppButton>)}</div>
       </div>
     </div>
@@ -1970,27 +1970,27 @@ export function ParkEZApp() {
         : null;
 
   return (
-    <div className="parkez-stage">
-      <div className="parkez-device" data-testid="parkez-device">
-        <div className="parkez-status" aria-label="iOS status bar"><span>9:41</span><span className="parkez-island" aria-hidden="true" /><span className="flex items-center gap-1"><span className="text-[11px]">●●●</span><span className="h-3 w-5 rounded-sm border border-current p-0.5"><span className="block h-full w-3/4 rounded-[1px] bg-current" /></span></span></div>
+    <div className="pullover-stage">
+      <div className="pullover-device" data-testid="pullover-device">
+        <div className="pullover-status" aria-label="iOS status bar"><span>9:41</span><span className="pullover-island" aria-hidden="true" /><span className="flex items-center gap-1"><span className="text-[11px]">●●●</span><span className="h-3 w-5 rounded-sm border border-current p-0.5"><span className="block h-full w-3/4 rounded-[1px] bg-current" /></span></span></div>
         {showAppHeader ? (
           <header className="relative z-20 flex h-14 flex-shrink-0 items-center gap-2 border-b border-line/70 bg-card/85 px-3 backdrop-blur-xl">
             {showBack ? <AppButton tone="soft" aria-label="Go back" onClick={goBack} className="h-11 w-11 min-h-11 shrink-0 rounded-full p-0"><ArrowLeft size={19} /></AppButton> : <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-cobalt/10 text-cobalt"><ShieldCheck size={19} /></div>}
-            <div className="min-w-0 flex-1 text-center"><h1 className="parkez-title truncate text-[16px] font-semibold text-marine">{visibleTitle}</h1>{screenSubtitle ? <p className="truncate text-[11px] text-muted-foreground">{screenSubtitle}</p> : null}</div>
+            <div className="min-w-0 flex-1 text-center"><h1 className="pullover-title truncate text-[16px] font-semibold text-marine">{visibleTitle}</h1>{screenSubtitle ? <p className="truncate text-[11px] text-muted-foreground">{screenSubtitle}</p> : null}</div>
             {!isOnboarding ? <AppButton tone="soft" aria-label="Switch role" onClick={() => setRoleMenuOpen(true)} className="h-11 w-11 min-h-11 shrink-0 rounded-full p-0 text-cobalt"><Settings2 size={19} /></AppButton> : <div className="h-11 w-11 shrink-0" />}
           </header>
         ) : null}
-        <main className={cn("parkez-screen-scroll", hasTabs ? "pb-28" : showDeepDock ? "pb-24" : "pb-4")}>
+        <main className={cn("pullover-screen-scroll", hasTabs ? "pb-28" : showDeepDock ? "pb-24" : "pb-4")}>
           {renderMainContent()}
         </main>
         {hasTabs ? <MainTabs role={role} activeScreen={screen} onSelect={updateTab} /> : null}
-        {showDeepDock && deepDock ? <div className="absolute inset-x-4 bottom-7 z-30 rounded-full p-1 parkez-glass">{deepDock}</div> : null}
-        {screen === "session" && activeBooking?.checkedIn ? <div className="absolute inset-x-4 bottom-7 z-30 rounded-full p-1 parkez-glass"><AppButton onClick={finishSession} className="w-full">{role === "homeowner" ? `Complete Session & Confirm Cash (${formatMoney(activeBooking && activeSpot && activeVehicle ? calculateCashTotal(activeVehicle.type === "car" ? activeSpot.carRate : activeSpot.bikeRate, activeBooking.durationMinutes).totalAmount : 0)})` : "Scan Exit QR · Complete Check-Out"}</AppButton></div> : null}
+        {showDeepDock && deepDock ? <div className="absolute inset-x-4 bottom-7 z-30 rounded-full p-1 pullover-glass">{deepDock}</div> : null}
+        {screen === "session" && activeBooking?.checkedIn ? <div className="absolute inset-x-4 bottom-7 z-30 rounded-full p-1 pullover-glass"><AppButton onClick={finishSession} className="w-full">{role === "homeowner" ? `Complete Session & Confirm Cash (${formatMoney(activeBooking && activeSpot && activeVehicle ? calculateCashTotal(activeVehicle.type === "car" ? activeSpot.carRate : activeSpot.bikeRate, activeBooking.durationMinutes).totalAmount : 0)})` : "Scan Exit QR · Complete Check-Out"}</AppButton></div> : null}
         {filtersOpen ? renderFilters() : null}
         {roleMenuOpen ? renderRoleMenu() : null}
         {issueOpen ? renderReportModal() : null}
         {notice ? <div role="status" className="absolute left-4 right-4 top-[64px] z-[80] rounded-2xl bg-marine px-4 py-3 text-center text-[12px] font-medium text-primary-foreground shadow-lg">{notice}</div> : null}
-        <div className="parkez-home-indicator" aria-hidden="true" />
+        <div className="pullover-home-indicator" aria-hidden="true" />
       </div>
     </div>
   );

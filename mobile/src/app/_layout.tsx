@@ -124,7 +124,7 @@ export default function RootLayout() {
                 />
               </Stack>
               <GlobalNoticeOverlay />
-              <StatusBar style="auto" />
+              <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
             </ThemeProvider>
           </BottomSheetModalProvider>
         </QueryClientProvider>

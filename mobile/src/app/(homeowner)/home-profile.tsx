@@ -1,5 +1,6 @@
-import { WorkspaceTabPlaceholder } from '@/components/WorkspaceTabPlaceholder';
+import { ProfileScreen } from '@/modules/profile/screens/ProfileScreen';
 
+/** Thin Expo Router tab wrapper for the Homeowner Profile hub screen. */
 export default function HomeProfileRoute() {
-  return <WorkspaceTabPlaceholder title="Chat & Profile" />;
+  return <ProfileScreen />;
 }

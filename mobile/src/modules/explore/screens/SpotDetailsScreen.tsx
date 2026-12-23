@@ -189,7 +189,7 @@ export function SpotDetailsScreen() {
                 ) : null}
               </View>
               <Text style={[styles.hostSub, { color: theme.textSecondary }]}>
-                Verified ParkEZ Host · {spot.phone}
+                Verified PullOver Host · {spot.phone}
               </Text>
             </View>
 

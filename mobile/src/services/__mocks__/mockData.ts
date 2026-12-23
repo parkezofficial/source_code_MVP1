@@ -1,8 +1,12 @@
 import {
   BOOKING_STATUS,
+  CARD_BRANDS,
   CHAT_SENDERS,
   PARKING_TYPES,
+  PAYMENT_METHOD_TYPES,
+  RATING_DIRECTIONS,
   RECORD_STATES,
+  REFERRAL_STATUS,
   SPOT_AVAILABILITY,
   SPOT_IMAGE_KEYS,
   VEHICLE_TYPES,
@@ -11,8 +15,13 @@ import { AMENITY_KEYS } from '@/constants/ConstantsAppConfig';
 import type {
   Booking,
   ChatMessage,
+  HelpFaqItem,
   ParkingRecord,
   ParkingSpot,
+  PaymentMethod,
+  ReferralRecord,
+  UserProfileInfo,
+  UserRatingItem,
   Vehicle,
 } from '@/types/TypesDomain';
 
@@ -284,5 +293,147 @@ export const INITIAL_CHAT_MESSAGES: ChatMessage[] = [
     sender: CHAT_SENDERS.DRIVER,
     text: 'Got it, reaching in 5 minutes!',
     time: '10:18 AM',
+  },
+];
+
+/** Default mock user profile displayed in the Profile tab until backend /users/me is connected. */
+export const INITIAL_PROFILE: UserProfileInfo = {
+  name: 'Sudhanshu Uttarwar',
+  phone: '+91 79722 21594',
+  email: 'sudhanshu.u@pullover.app',
+  city: 'Bengaluru',
+  verified: true,
+  memberSince: 'Nov 2025',
+  rating: 4.84,
+  totalRatings: 38,
+  referralCode: 'PULLOVER50',
+};
+
+/** Default saved payment methods for the My Payments screen (local preview). */
+export const INITIAL_PAYMENT_METHODS: PaymentMethod[] = [
+  {
+    id: 'pm-upi-1',
+    type: PAYMENT_METHOD_TYPES.UPI,
+    label: 'Google Pay / UPI',
+    subtitle: 'sudhanshu@okhdfcbank',
+    upiId: 'sudhanshu@okhdfcbank',
+    isDefault: true,
+  },
+  {
+    id: 'pm-card-1',
+    type: PAYMENT_METHOD_TYPES.CARD,
+    label: 'HDFC Regalia Visa',
+    subtitle: '•••• 4821 · Exp 08/28',
+    brand: CARD_BRANDS.VISA,
+    last4: '4821',
+    expiry: '08/28',
+    isDefault: false,
+  },
+];
+
+/** Sample ratings received by the driver across Home Parking and Commercial Lot sessions. */
+export const INITIAL_USER_RATINGS: UserRatingItem[] = [
+  {
+    id: 'rt-1',
+    reviewerName: 'Rajesh K.',
+    spotName: 'Greenwood Villa Covered Driveway',
+    rating: 5,
+    tags: ['On time', 'Neat parking', 'Exact cash'],
+    comment: 'Arrived right on schedule, parked cleanly inside the bay, and closed the gate.',
+    date: 'Dec 21, 2026',
+    targetType: RATING_DIRECTIONS.DRIVER,
+  },
+  {
+    id: 'rt-2',
+    reviewerName: 'Metro Deck Attendant',
+    spotName: 'Indiranagar Metro Commercial Deck',
+    rating: 5,
+    tags: ['Quick check-in', 'Polite'],
+    comment: 'Smooth QR scan at gate entry and prompt checkout.',
+    date: 'Dec 15, 2026',
+    targetType: RATING_DIRECTIONS.DRIVER,
+  },
+  {
+    id: 'rt-3',
+    reviewerName: 'Ananya S.',
+    spotName: 'Oakview Private Driveway',
+    rating: 4,
+    tags: ['Good communication'],
+    comment: 'Shared live ETA before arriving. Slight 5-min delay at exit but informed ahead.',
+    date: 'Dec 09, 2026',
+    targetType: RATING_DIRECTIONS.DRIVER,
+  },
+  {
+    id: 'rt-4',
+    reviewerName: 'Forum Lot Attendant',
+    spotName: 'MG Road Forum Parking Hub',
+    rating: 5,
+    tags: ['Exact cash', 'Followed bay rules'],
+    date: 'Dec 02, 2026',
+    targetType: RATING_DIRECTIONS.DRIVER,
+  },
+];
+
+/** Sample referral invites for the Refer and Earn screen. */
+export const INITIAL_REFERRALS: ReferralRecord[] = [
+  {
+    id: 'ref-1',
+    inviteeName: 'Aarav Kulkarni',
+    status: REFERRAL_STATUS.COMPLETED,
+    rewardAmount: 50,
+    date: 'Dec 18, 2026',
+  },
+  {
+    id: 'ref-2',
+    inviteeName: 'Meera Nair',
+    status: REFERRAL_STATUS.COMPLETED,
+    rewardAmount: 50,
+    date: 'Dec 10, 2026',
+  },
+  {
+    id: 'ref-3',
+    inviteeName: 'Rohan Deshmukh',
+    status: REFERRAL_STATUS.PENDING,
+    rewardAmount: 50,
+    date: 'Dec 21, 2026',
+  },
+];
+
+/** Frequently Asked Questions for the Help & Support screen. */
+export const HELP_FAQ_ITEMS: HelpFaqItem[] = [
+  {
+    id: 'faq-1',
+    category: 'Payments',
+    question: 'How does Cash at Spot settlement work?',
+    answer:
+      'PullOver locks your agreed hourly/daily rate when you book. At check-out, you pay the exact total directly to the homeowner or lot attendant in cash — zero hidden platform fees.',
+  },
+  {
+    id: 'faq-2',
+    category: 'Check-In',
+    question: 'What if I have no mobile signal in a basement garage?',
+    answer:
+      'Your active booking QR code is cached offline on your device so you can always present it at the gate. Timers automatically resync once your signal returns.',
+  },
+  {
+    id: 'faq-3',
+    category: 'Cancellations',
+    question: 'Is there any fee for cancelling a booking?',
+    answer:
+      'Cancelling while a homeowner request is still pending or within your free arrival grace window carries ₹0 penalty.',
+  },
+  {
+    id: 'faq-4',
+    category: 'Commercial Lots',
+    question: 'Why is in-app chat unavailable for Commercial Lots?',
+    answer:
+      'Commercial lots operate with Instant Booking, gate QR scanning, and direct phone support. In-app chat is reserved exclusively for Home Parking hosts and drivers.',
+  },
+  {
+    id: 'faq-5',
+    category: 'Disputes',
+    question: 'How do I report an issue after a session ends?',
+    answer:
+      'Open the completed booking from My Bookings within 24 hours of check-out to file a dispute with photos or notes. Our support team reviews every report promptly.',
   },
 ];

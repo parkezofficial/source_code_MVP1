@@ -3,16 +3,18 @@
  */
 
 export const STORAGE_KEYS = {
-  ACTIVE_ROLE: 'parkez.activeRole',
-  SELECTED_VEHICLE_ID: 'parkez.selectedVehicleId',
-  OFFLINE_TICKET: 'parkez.offlineTicket',
-  SERVER_CLOCK_OFFSET: 'parkez.serverClockOffset',
-  AUTH_USER: 'parkez.auth.user',
-  TERMS_ACCEPTED: 'parkez.auth.termsAccepted',
+  ACTIVE_ROLE: 'pullover.activeRole',
+  SELECTED_VEHICLE_ID: 'pullover.selectedVehicleId',
+  OFFLINE_TICKET: 'pullover.offlineTicket',
+  SERVER_CLOCK_OFFSET: 'pullover.serverClockOffset',
+  AUTH_USER: 'pullover.auth.user',
+  TERMS_ACCEPTED: 'pullover.auth.termsAccepted',
+  THEME_PREFERENCE: 'pullover.ui.themePreference',
+  NOTIFICATION_PREFS: 'pullover.ui.notificationPrefs',
 } as const;
 
 export const SECURE_KEYS = {
-  ACCESS_TOKEN: 'parkez.auth.accessToken',
-  REFRESH_TOKEN: 'parkez.auth.refreshToken',
-  CHECK_IN_PIN: 'parkez.booking.checkInPin',
+  ACCESS_TOKEN: 'pullover.auth.accessToken',
+  REFRESH_TOKEN: 'pullover.auth.refreshToken',
+  CHECK_IN_PIN: 'pullover.booking.checkInPin',
 } as const;

@@ -1,4 +1,4 @@
-# ParkEZ — App Brainstorming & Feature List
+# PullOver — App Brainstorming & Feature List
 
 > **Concept:** A two-sided mobile marketplace (inspired by **BlaBlaCar**'s trust & community model) connecting homeowners and commercial parking owners with drivers/riders looking for safe, flexible parking for **cars and bikes**.
 
@@ -63,7 +63,7 @@
     - On arrival, the user checks in via **QR scan** (or **manual entry / PIN** by the owner) → spot automatically marks **Occupied**.
     - On exit, the user scans the **QR code again** (or the owner marks **manual exit**) → spot automatically returns to **Empty**.
   - **Home Owners:** Also retain manual control to toggle their spot Occupied/Empty when using it themselves.
-  - **Commercial Lots (Dedicated ParkEZ Quota):** Only the allocated ParkEZ spots are tracked in the app (see Section 9); walk-in traffic uses the rest of the lot with zero manual updates.
+  - **Commercial Lots (Dedicated PullOver Quota):** Only the allocated PullOver spots are tracked in the app (see Section 9); walk-in traffic uses the rest of the lot with zero manual updates.
 - **Parking Log & Records**:
   - Complete history of which vehicle (**car or bike**) parked and when, linked to the **user's profile and vehicle details**, check-in/check-out timestamps, and agreed price.
 
@@ -134,7 +134,7 @@
 Since payments happen in cash/offline for now, the platform enforces the following manual-review verification workflow:
 
 1. **"Keep Chat in the App" Rule**:
-   - Display a persistent banner in chat: *"Keep all pricing and arrival messages in ParkEZ chat—this protects you in case of a dispute."*
+   - Display a persistent banner in chat: *"Keep all pricing and arrival messages in PullOver chat—this protects you in case of a dispute."*
    - Support gets automatic read-only access to the booking's chat log when a ticket is opened.
 2. **Lightweight Check-In Proof (PIN / QR + Timestamp)**:
    - When the user arrives, they share a 4-digit check-in code (or scan the owner's QR) to start the session and automatically mark the spot **Filled**.
@@ -185,11 +185,11 @@ Since payments happen in cash/offline for now, the platform enforces the followi
 
 To avoid forcing commercial parking lot owners to manually track offline walk-in cars alongside app bookings:
 
-- **Dedicated ParkEZ Quota / Reserved Zone:**
-  - The lot owner assigns a fixed number of spots exclusively for ParkEZ (e.g., **"10 ParkEZ Reserved Spots"** or **Zone A**).
+- **Dedicated PullOver Quota / Reserved Zone:**
+  - The lot owner assigns a fixed number of spots exclusively for PullOver (e.g., **"10 PullOver Reserved Spots"** or **Zone A**).
   - Offline walk-in drivers park in the rest of the lot, requiring **zero manual updates** in the app from the owner.
 - **Automated Check-In / Check-Out Flow:**
-  1. **Reservation (Instant Book):** Reserves 1 slot from the ParkEZ quota.
+  1. **Reservation (Instant Book):** Reserves 1 slot from the PullOver quota.
   2. **Arrival (Check-In):** User scans the **QR code** (or owner does a **manual entry** in the app) → spot automatically changes to **Occupied**.
   3. **Departure (Check-Out):** User scans the **QR code again** on exit (or owner confirms **manual exit**) → spot automatically changes back to **Empty** and logs the final duration/cash total.
 - *(Optional future enhancement)*: Gatekeeper/attendant login or barrier-gate integration in later phases.
@@ -197,5 +197,5 @@ To avoid forcing commercial parking lot owners to manually track offline walk-in
 ---
 
 ## 10. Remaining Open Questions
-1. **Subscription Tiers for Paid Owners:** Flat monthly fee per parking lot owner, or tiered by the size of their ParkEZ quota (e.g., up to 10 app spots vs. 50+ app spots)?
+1. **Subscription Tiers for Paid Owners:** Flat monthly fee per parking lot owner, or tiered by the size of their PullOver quota (e.g., up to 10 app spots vs. 50+ app spots)?
 2. **Next Step:** Ready to turn this brainstorm into **MVP v1 Screens & User Flows** (Homeowner flow, Commercial Lot flow, Driver flow) or an **Architecture / Tech Stack** plan?
