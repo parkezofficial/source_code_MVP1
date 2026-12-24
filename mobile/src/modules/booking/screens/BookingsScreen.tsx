@@ -183,7 +183,7 @@ export function BookingsScreen() {
               <AppButton
                 label={MESSAGES.bookings.EXPLORE_SPOTS_CTA}
                 tone="primary"
-                onPress={() => router.push('/(tabs)/explore' as Href)}
+                onPress={() => router.push('/(driver)/explore' as Href)}
                 style={styles.exploreBtn}
               />
             ) : null}

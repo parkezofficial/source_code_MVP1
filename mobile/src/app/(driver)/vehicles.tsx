@@ -1,5 +1,5 @@
 import { VehiclesListScreen } from '@/modules/vehicles/screens/VehiclesListScreen';
 
-export default function VehiclesTabRoute() {
+export default function DriverVehiclesRoute() {
   return <VehiclesListScreen />;
 }

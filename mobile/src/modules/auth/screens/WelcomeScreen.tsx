@@ -46,6 +46,7 @@ export function WelcomeScreen() {
               source={require('../../../../assets/images/img.png')}
               style={styles.carImage}
               contentFit="contain"
+              contentPosition="center"
             />
           </View>
         </View>
@@ -142,16 +143,16 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   heroCircle: {
-    width: 350,
-    height: 260,
+    width: 325,
+    height: 420,
     borderRadius: 130,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
   },
   carImage: {
-    width: '108%',
-    height: '108%',
+    width: 325,
+    height: 380,
   },
   floatingPillTop: {
     position: 'absolute',

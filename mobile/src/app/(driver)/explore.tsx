@@ -1,5 +1,5 @@
 import { ExploreScreen } from '@/modules/explore/screens/ExploreScreen';
 
-export default function ExploreRoute() {
+export default function DriverExploreRoute() {
   return <ExploreScreen />;
 }

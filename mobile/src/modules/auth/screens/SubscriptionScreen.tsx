@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { useRouter, type Href } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Check, ShieldCheck } from 'lucide-react-native';
@@ -8,7 +8,8 @@ import { Card } from '@/components/Card';
 import { Pill } from '@/components/Pill';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { MESSAGES } from '@/constants/ConstantsMessages';
-import { COMMERCIAL_PRO_PLAN } from '@/constants/ConstantsAppConfig';
+import { COMMERCIAL_PRO_PLAN, ROLE_LANDING_ROUTES } from '@/constants/ConstantsAppConfig';
+import { ROLES } from '@/constants/ConstantsDomain';
 import { Colors, Fonts } from '@/constants/ConstantsTheme';
 import { useTheme } from '@/hooks/use-theme';
 
@@ -17,7 +18,7 @@ export function SubscriptionScreen() {
   const theme = useTheme();
 
   const handleContinue = () => {
-    router.replace('/(tabs)/explore');
+    router.replace(ROLE_LANDING_ROUTES[ROLES.COMMERCIAL] as Href);
   };
 
   return (

@@ -40,6 +40,17 @@ export const ROLE_NAMES: Record<Role, string> = {
   [ROLES.ADMIN]: 'Admin',
 };
 
+/**
+ * Default Expo Router landing route for each role workspace.
+ * Uses distinct route segments per role group to prevent Expo Router URL collisions.
+ */
+export const ROLE_LANDING_ROUTES: Record<Role, string> = {
+  [ROLES.DRIVER]: '/(driver)/explore',
+  [ROLES.HOMEOWNER]: '/(homeowner)/home-dashboard',
+  [ROLES.COMMERCIAL]: '/(commercial)/lot-dashboard',
+  [ROLES.ADMIN]: '/(driver)/explore',
+};
+
 export const SETTLEMENT_METHODS = [CONST_SETTLEMENT_CASH] as const;
 
 export const AMENITY_CHOICES = [

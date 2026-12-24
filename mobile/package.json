@@ -58,6 +58,7 @@
     "eslint-config-expo": "~58.0.4",
     "jest": "~30.5.2",
     "jest-expo": "~58.0.17",
+    "react-test-renderer": "19.3.0",
     "typescript": "~6.0.3"
   },
   "scripts": {
@@ -71,6 +72,8 @@
   "jest": {
     "preset": "jest-expo",
     "moduleNameMapper": {
+      "^react-native/react-private-interface$": "<rootDir>/node_modules/react-native/src/react-private-interface.js",
+      "^react-native/setup-env$": "<rootDir>/node_modules/react-native/src/setup-env.js",
       "^@/(.*)$": "<rootDir>/src/$1"
     }
   },

@@ -4,6 +4,16 @@ A shared log for all developers and AI coding agents. Add a new entry at the top
 
 ---
 
+## 2026-12-23 — Module 3: Shared UI Kit, Root Providers & 3-Role Navigation Shell
+- **Author / Teammate:** Suraj
+- **Decision:**
+  - Completed Module 3 shared UI kit in `mobile/src/components/`: `SectionTitle.tsx`, `GlassContainer.tsx` (lazy-loaded `expo-glass-effect` with safe surface fallback), `NoticeBanner.tsx` (bound to `useUiStore` with auto-dismiss), `QRCodeDisplay.tsx` (always high-contrast light frame + empty payload fallback), and `WorkspaceTabPlaceholder.tsx`, plus 10 unit tests in `mobile/src/components/__tests__/uiKit.test.tsx`.
+  - Pinned `react-test-renderer@19.3.0` and added `react-native/react-private-interface` + `react-native/setup-env` to `jest.moduleNameMapper` in `mobile/package.json` so `@testing-library/react-native` component tests run cleanly under React Native 0.88 + `jest-expo` 58.
+  - Updated `mobile/app.json` (`web.output: "single"`) and wrapped `mobile/src/app/_layout.tsx` in `GestureHandlerRootView`, `SafeAreaProvider`, `QueryClientProvider`, `BottomSheetModalProvider`, `ThemeProvider`, `GlobalNoticeOverlay`, startup `useAuthStore.getState().hydrate()`, and `subscribeAppLifecycle({ queryClient })`.
+  - Replaced legacy `(tabs)/` with 3 role route groups (`(driver)/`, `(homeowner)/`, `(commercial)/`), added `onboarding/_layout.tsx`, `modals/role-switcher.tsx`, `ROLE_LANDING_ROUTES` in `ConstantsAppConfig.ts`, and smart auth/role redirection in `mobile/src/app/index.tsx`.
+- **Why:** Unblocks parallel Priority 4–5 module development with distinct per-role URL segments (`home-dashboard`/`lot-dashboard`, `home-log`/`lot-log`, `home-profile`/`lot-profile`) so Expo Router never hits route collisions across transparent `(group)` folders while strictly keeping Commercial Lot free of in-app chat.
+- **Take Care Of:** Always navigate to role landings via `ROLE_LANDING_ROUTES[role]` from `@/constants/ConstantsAppConfig` rather than hardcoding `/(tabs)/...`. Keep `mobile/src/app/` files as thin route wrappers pointing to `mobile/src/modules/`.
+
 ## 2026-12-23 — Multi-Role Account & Role-Switching Edge Cases
 - **Author / Teammate:** Aditya Pachupate
 - **Decision:** Keep the single-account, multi-role switching model (`SWITCHABLE_ROLES`: `driver`, `homeowner`, `commercial` via `useRoleStore`) where users register once by picking a starting role and switch/add roles anytime from Profile. Documented 5 required edge cases to enforce across `mobile/` (Modules 3–5) and the backend:

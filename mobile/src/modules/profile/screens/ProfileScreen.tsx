@@ -132,7 +132,7 @@ export function ProfileScreen() {
           <ProfileMenuRow
             icon={<CalendarClock size={20} color={theme.textSecondary} />}
             title={MESSAGES.profile.MENU_BOOKINGS}
-            onPress={() => router.push('/(tabs)/bookings')}
+            onPress={() => router.push('/(driver)/bookings' as Href)}
           />
           <ProfileMenuRow
             icon={<Heart size={20} color={theme.textSecondary} />}

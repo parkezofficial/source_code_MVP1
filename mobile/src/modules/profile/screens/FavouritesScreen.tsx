@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useRouter, type Href } from 'expo-router';
 import { Heart, MapPin, Star } from 'lucide-react-native';
 
 import { AppButton } from '@/components/AppButton';
@@ -58,7 +58,7 @@ export function FavouritesScreen() {
             </Text>
             <AppButton
               label={MESSAGES.profile.FAVOURITES_EXPLORE_CTA}
-              onPress={() => router.push('/(tabs)/explore')}
+              onPress={() => router.push('/(driver)/explore' as Href)}
               style={styles.emptyCta}
             />
           </Card>
