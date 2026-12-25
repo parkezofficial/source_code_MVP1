@@ -43,7 +43,7 @@ export function AppButton({
       borderWidth: 1,
       borderColor: theme.textSecondary,
     },
-    danger: { backgroundColor: theme.dangerText },
+    danger: { backgroundColor: theme.dangerButton },
   };
 
   const textColors: Record<AppButtonTone, string> = {
