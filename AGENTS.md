@@ -1,12 +1,14 @@
 # PullOver — Shared AI Agent Instructions
 
-Read this file, [`docs/DECISIONS.md`](./docs/DECISIONS.md), and [`docs/MIGRATION_PLAN.md`](./docs/MIGRATION_PLAN.md) **at the start of every task (especially right after `git pull`)** before making any changes. For mobile-specific Expo/React Native rules, also follow [`mobile/AGENTS.md`](./mobile/AGENTS.md).
+Read this file, [`docs/DECISIONS.md`](./docs/DECISIONS.md), and [`docs/MIGRATION_PLAN.md`](./docs/MIGRATION_PLAN.md) **at the start of every task (especially right after `git pull`)** before making any changes. For frontend/mobile architecture, design patterns, performance, and security guidance, consult [`docs/FRONTEND_DESIGN_KB.md`](./docs/FRONTEND_DESIGN_KB.md) (or activate the `frontend-design-kb` workspace skill). For mobile-specific Expo/React Native rules, also follow [`mobile/AGENTS.md`](./mobile/AGENTS.md).
 
 ## 1. Repository Structure
 - `frontend/` — Web MVP prototype (product reference only; do not break).
 - `mobile/` — Production React Native (Expo) application.
 - `docs/MIGRATION_PLAN.md` — Module-by-module blueprint (follow priority order and strict folder ownership).
 - `docs/DECISIONS.md` — Chronological log of architectural decisions, rationale, and gotchas across teammates.
+- `docs/FRONTEND_DESIGN_KB.md` — Frontend & mobile design knowledge base (RADIO, modular boundaries, JS/UI patterns, performance, accessibility & security).
+- `.agents/skills/frontend-design-kb/` — Workspace skill loading the frontend design KB on demand for UI/architecture tasks.
 
 ## 2. Non-Negotiable Rules for All Agents
 1. **Single Source of Truth:**

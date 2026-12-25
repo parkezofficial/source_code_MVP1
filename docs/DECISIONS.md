@@ -4,6 +4,15 @@ A shared log for all developers and AI coding agents. Add a new entry at the top
 
 ---
 
+## 2026-12-25 — Frontend & Mobile Design Knowledge Base (`docs/FRONTEND_DESIGN_KB.md` & `frontend-design-kb` Skill)
+- **Author / Teammate:** Aditya Pachupate
+- **Decision:**
+  - Created [`docs/FRONTEND_DESIGN_KB.md`](./FRONTEND_DESIGN_KB.md) synthesizing all chapters of the four reference resources (*Frontend System Design / RADIO* from System Design Handbook, *Building Micro-Frontends* Ch. 1–10 by Luca Mezzalira, *Learning JavaScript Design Patterns* Ch. 1–15 by Addy Osmani, and *Responsible JavaScript* Ch. 1–7 by Jeremy Wagner), mapped directly to PullOver's `mobile/` (Expo React Native) and `frontend/` architecture.
+  - Added workspace skill [`.agents/skills/frontend-design-kb/SKILL.md`](../.agents/skills/frontend-design-kb/SKILL.md) using progressive disclosure so agents automatically apply the knowledge base when designing, building, refactoring, or reviewing UI screens, state, data hooks, or performance.
+  - Linked `docs/FRONTEND_DESIGN_KB.md` and `.agents/skills/frontend-design-kb/` in `AGENTS.md` and `README.md`.
+- **Why:** Establishes a single, token-efficient reference covering system design (`RADIO`, state layering, normalization, WebSockets/real-time, `i18n`, virtualization), vertical-split modular boundaries & governance (zero cross-module imports, thin route shells, CI fitness functions, RFCs/ADRs, Strangler Fig), pragmatic JS/UI design patterns (Facade, Adapter, Mediator, Strategy, Flyweight, Best Options, MV* separation, anti-patterns), and budget-device performance/accessibility/security discipline across the team.
+- **Take Care Of:** Keep `docs/FRONTEND_DESIGN_KB.md` as the canonical reference and `.agents/skills/frontend-design-kb/SKILL.md` concise; repository-specific rules in `AGENTS.md`, `mobile/AGENTS.md`, and `docs/MIGRATION_PLAN.md` always take precedence if a general web practice differs on Expo/React Native.
+
 ## 2026-12-25 — Module 4B: Driver Vehicles (TanStack Query + Zod Validation)
 - **Author / Teammate:** Aditya Pachupate
 - **Decision:**

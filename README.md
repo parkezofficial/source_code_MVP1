@@ -30,5 +30,6 @@ We are migrating the existing PullOver web frontend to a React Native mobile app
 
 - [`docs/MIGRATION_PLAN.md`](./docs/MIGRATION_PLAN.md) – Module-by-module React Native migration blueprint.
 - [`docs/DECISIONS.md`](./docs/DECISIONS.md) – Shared architecture & teamwork decision log.
+- [`docs/FRONTEND_DESIGN_KB.md`](./docs/FRONTEND_DESIGN_KB.md) – Frontend & mobile design knowledge base (architecture, patterns, performance & security).
 - [`docs/USER_FLOWS_AND_SCREENS.md`](./docs/USER_FLOWS_AND_SCREENS.md) – User journeys and screen requirements.
 - [`docs/BRAINSTORMING.md`](./docs/BRAINSTORMING.md) – Product brainstorming.
