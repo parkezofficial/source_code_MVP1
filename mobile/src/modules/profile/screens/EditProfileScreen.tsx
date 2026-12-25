@@ -22,6 +22,7 @@ import { Pill } from '@/components/Pill';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { MESSAGES } from '@/constants/ConstantsMessages';
 import { Fonts, Radii } from '@/constants/ConstantsTheme';
+import { stripNonDigits } from '@/constants/ConstantsValidation';
 import { useTheme } from '@/hooks/use-theme';
 import { useAppStore } from '@/store/app.store';
 import { useAuthStore } from '@/store/auth.store';
@@ -69,7 +70,7 @@ export function EditProfileScreen() {
 
   const handleSave = () => {
     const trimmedName = name.trim();
-    const digitsOnly = phone.replace(/\D/g, '');
+    const digitsOnly = stripNonDigits(phone);
     if (!trimmedName) {
       Alert.alert(MESSAGES.profile.EDIT_TITLE, MESSAGES.profile.EDIT_INVALID_NAME);
       return;

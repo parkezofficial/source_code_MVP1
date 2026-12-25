@@ -19,12 +19,14 @@ Before writing any code, here is what is currently in `mobile/` after inspecting
    - **Testing:** `jest`, `jest-expo`, `@testing-library/react-native`.
 2. **Assets Already Staged (`mobile/assets/images/spots/`):**
    - `covered-carport.png`, `greenwood-driveway.png`, `metro-commercial-deck.png`, `welcome-sedan.png`.
-3. **Existing `mobile/src/` Structure:**
-   - `src/constants/theme.ts` — Expo template light/dark colors, font helpers, spacing (`half`..`six`).
-   - `src/hooks/use-theme.ts` & `use-color-scheme.ts` — Theme selector hook.
-   - `src/components/themed-text.tsx` & `themed-view.tsx` — Base themed wrappers.
-   - Empty scaffold folders ready to use: `src/types/`, `src/utils/`, `src/utils/__tests__/`, `src/__tests__/`.
-   - **Broken template entry files:** `src/app/_layout.tsx` and `src/app/index.tsx` still import deleted template components (`animated-icon`, `app-tabs`, `hint-row`, `web-badge`). These will be cleanly replaced in **Module 3 (Priority 3 — Shared UI Kit & Navigation Shell)**.
+3. **Current `mobile/src/` Architecture Status:**
+   - **Completed Foundations (Modules 1, 2, 3, and 4B):**
+     - `src/types/` (`TypesDomain.ts`, `TypesApi.ts`) and `src/constants/` (`ConstantsDomain.ts`, `ConstantsStorageKeys.ts`, `ConstantsApi.ts`, `ConstantsAppConfig.ts`, `ConstantsMessages.ts`, `ConstantsTheme.ts`, `ConstantsValidation.ts`).
+     - `src/utils/` (pure fit, pricing, filters, and formatters + Jest suite) and `src/services/` + `src/middlewares/` + `src/store/` (plus `__DEV__`-only `services/__mocks__/devMockHandler.ts`).
+     - `src/components/` shared UI kit (`AppButton`, `AppErrorBoundary`, `AppSwitch`, `Card`, `FloatingTabBar`, `GlassContainer`, `NoticeBanner`, `Pill`, `QRCodeDisplay`, `ScreenHeader`, `SectionTitle`, `WorkspaceTabPlaceholder`) and 3-role Expo Router shell (`src/app/_layout.tsx`, `src/app/index.tsx`, `(driver)/`, `(homeowner)/`, `(commercial)/`, `onboarding/`, `modals/role-switcher.tsx`).
+     - `src/modules/vehicles/` (Module 4B) migrated onto TanStack Query + `react-hook-form` + `zod`.
+   - **In Progress (Modules 4A, 4C, 4F, 5A):** Auth (`onboarding/`), Explore, Profile, and Bookings screens exist; Explore, Booking, and Profile sub-screens are next to migrate off temporary `useAppStore` arrays onto TanStack Query + Module 2 services.
+   - **Pending (Modules 4D, 4E, 5B, 5C):** Homeowner, Commercial, Home Chat, and 24h Disputes screens (currently backed by `WorkspaceTabPlaceholder`).
 
 ---
 
@@ -141,20 +143,20 @@ To let every team member pick up a module and code with **minimum interdependenc
 
 ### Kanban Upload & Dependency Matrix
 
-| Module | Kanban Priority | Depends On | Blocks | Owned Folder(s) | Parallelizable? |
-| :--- | :---: | :--- | :--- | :--- | :--- |
-| **Module 1: Foundation (Types, Constants, Theme & Pure Logic)** | **1** | None | Module 2 | `src/types/`, `src/constants/`, `src/utils/` | Start first |
-| **Module 2: Core Infrastructure (Storage, Services, Middlewares & Stores)** | **2** | Priority 1 | Module 3 | `src/services/`, `src/middlewares/`, `src/store/` | Sequential after P1 |
-| **Module 3: Shared UI Kit & Expo Router Navigation Shell** | **3** | Priority 1, 2 | All Priority 4+ | `src/components/`, `src/app/_layout.tsx`, `src/app/index.tsx`, `src/app/(auth\|driver\|homeowner\|commercial)/_layout.tsx` | Sequential after P2 |
-| **Module 4A: Auth & Onboarding** | **4** | Priority 1–3 | None (routes into tabs) | `src/modules/auth/`, `src/app/(auth)/*` | Yes (with all P4) |
-| **Module 4B: Driver Vehicles** | **4** | Priority 1–3 | Optional enhance for 4C/5A | `src/modules/vehicles/`, `src/app/(driver)/vehicles*` | Yes (with all P4) |
-| **Module 4C: Driver Explore & Spot Discovery** | **4** | Priority 1–3 | 5A (entry point) | `src/modules/explore/`, `src/app/(driver)/explore*`, `spot/[id]` | Yes (with all P4) |
-| **Module 4D: Homeowner Operations** | **4** | Priority 1–3 | 5A/5B (host session/chat) | `src/modules/homeowner/`, `src/app/(homeowner)/*` | Yes (with all P4) |
-| **Module 4E: Commercial Lot Operations** | **4** | Priority 1–3 | None | `src/modules/commercial/`, `src/app/(commercial)/*` | Yes (with all P4) |
-| **Module 4F: Profile & Gov ID Verification** | **4** | Priority 1–3 | None | `src/modules/profile/`, `src/app/*/profile*`, `verify` | Yes (with all P4) |
-| **Module 5A: Booking Lifecycle, Check-In, Receipt & Rating** | **5** | Priority 1–3 (integrates with 4B/4C/4D routes) | 5B, 5C | `src/modules/booking/`, `src/app/(driver)/bookings*`, `booking/*` | Yes (with 5B/5C) |
-| **Module 5B: Home Parking Chat** | **5** | Priority 1–3, 5A/4D route links | 5C (chat proof) | `src/modules/chat/`, `src/app/*/chat*` | Yes (with 5A/5C) |
-| **Module 5C: 24h Disputes & Report Issue Modal** | **5** | Priority 1–3, 5A (Receipt) | None | `src/modules/disputes/`, `src/app/modals/report-issue.tsx` | Yes (with 5A/5B) |
+| Module | Kanban Priority | Status | Depends On | Blocks | Owned Folder(s) | Parallelizable? |
+| :--- | :---: | :---: | :--- | :--- | :--- | :--- |
+| **Module 1: Foundation (Types, Constants, Theme & Pure Logic)** | **1** | **Complete** | None | Module 2 | `src/types/`, `src/constants/`, `src/utils/` | Start first |
+| **Module 2: Core Infrastructure (Storage, Services, Middlewares & Stores)** | **2** | **Complete** *(deferred `app.store.ts` cleanup)* | Priority 1 | Module 3 | `src/services/`, `src/middlewares/`, `src/store/` | Sequential after P1 |
+| **Module 3: Shared UI Kit & Expo Router Navigation Shell** | **3** | **Complete** | Priority 1, 2 | All Priority 4+ | `src/components/`, `src/app/_layout.tsx`, `src/app/index.tsx`, `src/app/(driver\|homeowner\|commercial)/_layout.tsx`, `onboarding/_layout.tsx` | Sequential after P2 |
+| **Module 4A: Auth & Onboarding** | **4** | **In Progress** *(wired to `authService`; OAuth pending)* | Priority 1–3 | None (routes into tabs) | `src/modules/auth/`, `src/app/onboarding/*` | Yes (with all P4) |
+| **Module 4B: Driver Vehicles** | **4** | **Complete** | Priority 1–3 | Optional enhance for 4C/5A | `src/modules/vehicles/`, `src/app/(driver)/vehicles.tsx`, `src/app/vehicle/form.tsx` | Yes (with all P4) |
+| **Module 4C: Driver Explore & Spot Discovery** | **4** | **In Progress** *(mock-store UI; Query/Map/Filter sheet/PublicProfile pending)* | Priority 1–3 | 5A (entry point) | `src/modules/explore/`, `src/app/(driver)/explore.tsx`, `src/app/spot/[id].tsx` | Yes (with all P4) |
+| **Module 4D: Homeowner Operations** | **4** | **Pending** | Priority 1–3 | 5A/5B (host session/chat) | `src/modules/homeowner/`, `src/app/(homeowner)/*` | Yes (with all P4) |
+| **Module 4E: Commercial Lot Operations** | **4** | **Pending** | Priority 1–3 | None | `src/modules/commercial/`, `src/app/(commercial)/*` | Yes (with all P4) |
+| **Module 4F: Profile & Gov ID Verification** | **4** | **In Progress** *(Profile hub complete; `useAppStore` → Query & VerifyId pending)* | Priority 1–3 | None | `src/modules/profile/`, `src/app/profile/*`, `src/app/*/profile*` | Yes (with all P4) |
+| **Module 5A: Booking Lifecycle, Check-In, Receipt & Rating** | **5** | **In Progress** *(Bookings/Details timer built; Summary/Pending/Receipt/Rating & Query pending)* | Priority 1–3 (integrates with 4B/4C/4D routes) | 5B, 5C | `src/modules/booking/`, `src/app/(driver)/bookings.tsx`, `src/app/booking/[id].tsx` | Yes (with 5B/5C) |
+| **Module 5B: Home Parking Chat** | **5** | **Pending** | Priority 1–3, 5A/4D route links | 5C (chat proof) | `src/modules/chat/`, `src/app/*/chat*` | Yes (with 5A/5C) |
+| **Module 5C: 24h Disputes & Report Issue Modal** | **5** | **Pending** | Priority 1–3, 5A (Receipt) | None | `src/modules/disputes/`, `src/app/modals/report-issue.tsx` | Yes (with 5A/5B) |
 
 ---
 
@@ -175,8 +177,9 @@ To let every team member pick up a module and code with **minimum interdependenc
      - `src/constants/ConstantsStorageKeys.ts` — `STORAGE_KEYS` (MMKV) and `SECURE_KEYS` (Expo SecureStore).
      - `src/constants/ConstantsApi.ts` — `API_CONFIG` and `API_PATH_SEGMENTS` for API client & endpoints.
      - `src/constants/ConstantsTheme.ts` — Convert `frontend/src/styles.css` `oklch` tokens (`cobalt`, `marine`, `alabaster`, `canvas`, `sage`, `terra`, `line`, `softBlue`, `mapGround`, `mapRoad`) to Hex/RGBA light & dark palettes, plus `tabular-nums` typography helpers and card radii (`20`).
-     - `src/constants/ConstantsAppConfig.ts` — `SWITCHABLE_ROLES`, `ROLE_TABS`, `ROLE_NAMES`, `SETTLEMENT_METHODS`, `AMENITY_CHOICES`, `AMENITY_KEYS`, `ISSUE_REASONS`, `ISSUE_WINDOW_SECONDS`, `ONBOARDING_TERMS`, `COMMERCIAL_PRO_PLAN` *(never store `CHECK_IN_PIN` here; keep mock PINs strictly inside `services/__mocks__/mockData.ts`)*.
-     - `src/constants/ConstantsMessages.ts` — Centralized `CONST_WELCOME_MSG` and `MESSAGES` dictionary (`onboarding`, `vehicleFit`, `vehicles`, `explore`, `bookings`, `notFound`, `notExist`, `validation`, `auth`, `booking`, `network`) plus `resolveApiErrorMessage()`.
+     - `src/constants/ConstantsAppConfig.ts` — `SWITCHABLE_ROLES`, `ROLE_TABS`, `ROLE_NAMES`, `ROLE_LANDING_ROUTES`, `SETTLEMENT_METHODS`, `AMENITY_CHOICES`, `AMENITY_KEYS`, `ISSUE_REASONS`, `ISSUE_WINDOW_SECONDS`, `ONBOARDING_TERMS`, `COMMERCIAL_PRO_PLAN`, `HELP_FAQ_ITEMS` *(never store `CHECK_IN_PIN` here; keep mock PINs strictly inside `services/__mocks__/mockData.ts`)*.
+     - `src/constants/ConstantsMessages.ts` — Centralized `CONST_WELCOME_MSG` and `MESSAGES` dictionary (`onboarding`, `vehicleFit`, `vehicles`, `explore`, `bookings`, `notFound`, `notExist`, `validation`, `auth`, `booking`, `network`, `uiKit`, `navigation`, `profile`) plus `resolveApiErrorMessage()`.
+     - `src/constants/ConstantsValidation.ts` — Centralized regexes (`VALIDATION_RULES`, `stripNonDigits`) and reusable Zod schemas (`vehicleFormSchema`, `phoneFormSchema`, `otpFormSchema`).
   3. **Pure Business Logic (`src/utils/`):**
      - `src/utils/formatters.ts` — `formatMoney`, `formatClock`, `formatShortTime`, `formatDuration`.
      - `src/utils/vehicleFit.ts` — `checkVehicleFit()`.
@@ -200,10 +203,10 @@ To let every team member pick up a module and code with **minimum interdependenc
   - `src/services/api/client.ts` & `endpoints.ts` — Base HTTP client with `__DEV__`-only mock adapter; attaches `X-Request-ID` (UUID), `X-App-Version`, `X-Platform`, and `Idempotency-Key` on mutations.
   - `src/middlewares/auth.interceptor.ts`, `error.interceptor.ts` — Token injection with 401 refresh mutex, structured `ApiError` parsing (branching on `error.code` + reporting `requestId` to Sentry).
   - `src/middlewares/appState.middleware.ts` — `AppState` & `NetInfo` reconnect listener: computes `serverClockOffset`, re-syncs timers, and triggers `queryClient.invalidateQueries()` to recover missed WebSocket events.
-  - `src/services/__mocks__/mockData.ts` — `__DEV__` & Jest-only mock fixtures (`INITIAL_SPOTS`, `INITIAL_VEHICLES`, `INITIAL_DRIVER_RECORDS`, `INITIAL_HOME_RECORDS`, `INITIAL_LOT_RECORDS`, `REVIEW_ROWS`)—never bundled in production.
+  - `src/services/__mocks__/mockData.ts` & `devMockHandler.ts` — `__DEV__` & Jest-only mock fixtures and local API responder (`mockData.ts` is still imported by `app.store.ts` for unmigrated prototype screens in `4C`/`4F`/`5A`; production exclusion cleanup remains until those screens migrate).
   - Domain services: `auth.service.ts`, `vehicles.service.ts`, `spots.service.ts` (public discovery & reviews), `host.service.ts` (homeowner space & dashboard), `lots.service.ts` (commercial lot setup, quota & gate), `logs.service.ts` (parking logs & CSV export), `bookings.service.ts`, `chat.service.ts`, `disputes.service.ts`.
   - Zustand stores (`src/store/`): `auth.store.ts`, `role.store.ts`, `exploreFilter.store.ts`, `ui.store.ts` (client/UI state only; server entities live in TanStack Query).
-* **Done Check:** Store unit tests verify role switching and filter updates; production bundle excludes `__mocks__/`.
+* **Done Check:** Store unit tests verify role switching and filter updates; production bundle excludes `__mocks__/` once unmigrated `4C`/`4F`/`5A` screens migrate off `app.store.ts`.
 
 ---
 
@@ -444,7 +447,7 @@ The `frontend/` app is an MVP prototype running on hardcoded local state. Taking
 
 ## 7. Standards, Best Practices & Feature Folder Rules
 
-To keep the codebase clean as multiple developers work in parallel, every PR must follow these rules:
+To keep the codebase clean as multiple developers work in parallel, every PR must follow these rules—**and AI coding agents must activate the [`frontend-design-kb`](../.agents/skills/frontend-design-kb/SKILL.md) workspace skill** and follow [`docs/FRONTEND_DESIGN_KB.md`](./FRONTEND_DESIGN_KB.md) alongside [`AGENTS.md`](../AGENTS.md) and [`mobile/AGENTS.md`](../mobile/AGENTS.md):
 
 ### A. Common-First & No Unnecessary Files
 1. **One Common Place for Constants & Messages (Zero Hardcoded Literals):** All domain string constants (`ROLES`, `VEHICLE_TYPES`, `PARKING_TYPES`, `PRICING_DURATIONS`, `BOOKING_STATUS`, `FILTER_DEFAULTS`, `API_ERROR_CODES`), storage keys (`STORAGE_KEYS`, `SECURE_KEYS`), API config/segments (`API_CONFIG`, `API_PATH_SEGMENTS`), theme colors, and user/error messages live **only** in `src/constants/` (imported directly from `@/constants/ConstantsDomain`, `@/constants/ConstantsStorageKeys`, `@/constants/ConstantsApi`, `@/constants/ConstantsTheme`, `@/constants/ConstantsAppConfig`, `@/constants/ConstantsMessages`). Never create a local `constants.ts` or `messages.ts` inside a feature module, and never hardcode role/type/status literals or repeated UI/error strings in stores, utils, services, or screens.

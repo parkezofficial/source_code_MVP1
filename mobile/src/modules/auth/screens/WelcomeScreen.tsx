@@ -9,9 +9,11 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { MESSAGES } from '@/constants/ConstantsMessages';
 import { Colors, Fonts } from '@/constants/ConstantsTheme';
 import { useTheme } from '@/hooks/use-theme';
 
+/** Onboarding landing welcome screen introducing PullOver's cash-only parking marketplace. */
 export function WelcomeScreen() {
   const router = useRouter();
   const theme = useTheme();
@@ -25,20 +27,26 @@ export function WelcomeScreen() {
       <View style={styles.heroSection}>
         <View style={styles.brandRow}>
           <View style={[styles.brandIcon, { backgroundColor: theme.primary }]}>
-            <Text style={styles.brandIconText}>P</Text>
+            <Text style={styles.brandIconText}>{MESSAGES.onboarding.BRAND_MARK}</Text>
           </View>
-          <Text style={[styles.brandName, { color: theme.text }]}>PullOver</Text>
+          <Text style={[styles.brandName, { color: theme.text }]}>
+            {MESSAGES.onboarding.BRAND_NAME}
+          </Text>
         </View>
 
         <View style={styles.illustrationStage}>
           <View style={[styles.floatingPillTop, { backgroundColor: theme.surface }]}>
             <MaterialCommunityIcons name="shield-check" size={20} color={theme.text} />
-            <Text style={[styles.floatingPillText, { color: theme.text }]}>Verified</Text>
+            <Text style={[styles.floatingPillText, { color: theme.text }]}>
+              {MESSAGES.onboarding.BADGE_VERIFIED}
+            </Text>
           </View>
 
           <View style={[styles.floatingPillRight, { backgroundColor: theme.surface }]}>
             <MaterialCommunityIcons name="currency-inr" size={18} color={theme.text} />
-            <Text style={[styles.floatingPillText, { color: theme.text }]}>Cash only</Text>
+            <Text style={[styles.floatingPillText, { color: theme.text }]}>
+              {MESSAGES.onboarding.BADGE_CASH_ONLY}
+            </Text>
           </View>
 
           <View style={[styles.heroCircle, { backgroundColor: theme.background }]}>
@@ -54,19 +62,29 @@ export function WelcomeScreen() {
 
       <View style={[styles.bottomCard, { backgroundColor: theme.surface }]}>
         <Text style={styles.headline}>
-          <Text style={{ color: theme.textSecondary }}>Best </Text>
-          <Text style={{ color: theme.text }}>for </Text>
-          <Text style={{ color: theme.textSecondary }}>your{'\n'}</Text>
-          <Text style={{ color: theme.text }}>daily parking</Text>
+          <Text style={{ color: theme.textSecondary }}>
+            {MESSAGES.onboarding.HERO_HEADLINE_BEST}
+          </Text>
+          <Text style={{ color: theme.text }}>
+            {MESSAGES.onboarding.HERO_HEADLINE_FOR}
+          </Text>
+          <Text style={{ color: theme.textSecondary }}>
+            {MESSAGES.onboarding.HERO_HEADLINE_YOUR}
+            {'\n'}
+          </Text>
+          <Text style={{ color: theme.text }}>
+            {MESSAGES.onboarding.HERO_HEADLINE_TAIL}
+          </Text>
         </Text>
 
         <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
-          Find verified neighborhood driveways and lots with transparent cash pricing.
+          {MESSAGES.onboarding.HERO_SUBTITLE}
         </Text>
 
         <View style={styles.actionsRow}>
           <Pressable
-            accessibilityLabel="Continue with Google"
+            accessibilityRole="button"
+            accessibilityLabel={MESSAGES.onboarding.GOOGLE_A11Y}
             style={({ pressed }) => [
               styles.iconButton,
               { backgroundColor: theme.buttonSecondary },
@@ -78,7 +96,8 @@ export function WelcomeScreen() {
           </Pressable>
 
           <Pressable
-            accessibilityLabel="Continue with Apple"
+            accessibilityRole="button"
+            accessibilityLabel={MESSAGES.onboarding.APPLE_A11Y}
             style={({ pressed }) => [
               styles.iconButton,
               { backgroundColor: theme.buttonSecondary },
@@ -90,6 +109,8 @@ export function WelcomeScreen() {
           </Pressable>
 
           <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={MESSAGES.onboarding.SIGN_IN_CTA}
             style={({ pressed }) => [
               styles.primaryButton,
               { backgroundColor: theme.primary },
@@ -97,7 +118,7 @@ export function WelcomeScreen() {
             ]}
             onPress={handleContinue}
           >
-            <Text style={styles.primaryButtonText}>Sign in</Text>
+            <Text style={styles.primaryButtonText}>{MESSAGES.onboarding.SIGN_IN_CTA}</Text>
           </Pressable>
         </View>
       </View>

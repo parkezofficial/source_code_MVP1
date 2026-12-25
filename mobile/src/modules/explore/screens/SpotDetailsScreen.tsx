@@ -53,7 +53,7 @@ export function SpotDetailsScreen() {
     return (
       <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.background }]}>
         <View style={styles.container}>
-          <ScreenHeader title="Spot Details" showBack />
+          <ScreenHeader title={MESSAGES.explore.DETAILS_TITLE} showBack />
           <Card>
             <Text style={[styles.sectionTitle, { color: theme.text }]}>
               {MESSAGES.notFound.SPOT_NOT_FOUND}
@@ -90,10 +90,13 @@ export function SpotDetailsScreen() {
           showsVerticalScrollIndicator={false}
         >
           <ScreenHeader
-            title="Spot Details"
+            title={MESSAGES.explore.DETAILS_TITLE}
             showBack
             right={
               <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={MESSAGES.explore.SAVE_SPOT_A11Y}
+                accessibilityState={{ selected: isSaved }}
                 onPress={() => toggleSavedSpot(spot.id)}
                 style={[styles.iconBtn, { backgroundColor: theme.surface }]}
               >

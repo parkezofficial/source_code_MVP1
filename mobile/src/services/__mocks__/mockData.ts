@@ -15,7 +15,6 @@ import { AMENITY_KEYS } from '@/constants/ConstantsAppConfig';
 import type {
   Booking,
   ChatMessage,
-  HelpFaqItem,
   ParkingRecord,
   ParkingSpot,
   PaymentMethod,
@@ -396,44 +395,5 @@ export const INITIAL_REFERRALS: ReferralRecord[] = [
     status: REFERRAL_STATUS.PENDING,
     rewardAmount: 50,
     date: 'Dec 21, 2026',
-  },
-];
-
-/** Frequently Asked Questions for the Help & Support screen. */
-export const HELP_FAQ_ITEMS: HelpFaqItem[] = [
-  {
-    id: 'faq-1',
-    category: 'Payments',
-    question: 'How does Cash at Spot settlement work?',
-    answer:
-      'PullOver locks your agreed hourly/daily rate when you book. At check-out, you pay the exact total directly to the homeowner or lot attendant in cash — zero hidden platform fees.',
-  },
-  {
-    id: 'faq-2',
-    category: 'Check-In',
-    question: 'What if I have no mobile signal in a basement garage?',
-    answer:
-      'Your active booking QR code is cached offline on your device so you can always present it at the gate. Timers automatically resync once your signal returns.',
-  },
-  {
-    id: 'faq-3',
-    category: 'Cancellations',
-    question: 'Is there any fee for cancelling a booking?',
-    answer:
-      'Cancelling while a homeowner request is still pending or within your free arrival grace window carries ₹0 penalty.',
-  },
-  {
-    id: 'faq-4',
-    category: 'Commercial Lots',
-    question: 'Why is in-app chat unavailable for Commercial Lots?',
-    answer:
-      'Commercial lots operate with Instant Booking, gate QR scanning, and direct phone support. In-app chat is reserved exclusively for Home Parking hosts and drivers.',
-  },
-  {
-    id: 'faq-5',
-    category: 'Disputes',
-    question: 'How do I report an issue after a session ends?',
-    answer:
-      'Open the completed booking from My Bookings within 24 hours of check-out to file a dispute with photos or notes. Our support team reviews every report promptly.',
   },
 ];

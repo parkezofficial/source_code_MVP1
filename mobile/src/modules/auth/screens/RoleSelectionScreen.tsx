@@ -7,13 +7,16 @@ import { Building2, CarFront, Check, Home } from 'lucide-react-native';
 import { AppButton } from '@/components/AppButton';
 import { Pill } from '@/components/Pill';
 import { ScreenHeader } from '@/components/ScreenHeader';
-import { DEFAULT_ROLE, ROLES } from '@/constants/ConstantsDomain';
-import { MESSAGES } from '@/constants/ConstantsMessages';
 import { ROLE_LANDING_ROUTES, ROLE_NAMES } from '@/constants/ConstantsAppConfig';
+import { DEFAULT_ROLE, NOTICE_TONES, ROLES } from '@/constants/ConstantsDomain';
+import { MESSAGES } from '@/constants/ConstantsMessages';
 import { Fonts } from '@/constants/ConstantsTheme';
+import { useScreenOwnership } from '@/hooks/use-screen-ownership';
 import { useTheme } from '@/hooks/use-theme';
-import { useAuthStore } from '@/store/auth.store';
+import { AppApiError } from '@/middlewares/error.interceptor';
+import { authService } from '@/services/auth.service';
 import { useRoleStore } from '@/store/role.store';
+import { useUiStore } from '@/store/ui.store';
 import type { Role } from '@/types/TypesDomain';
 
 type SelectableRole = Exclude<Role, typeof ROLES.ADMIN>;
@@ -28,25 +31,22 @@ const ROLE_OPTIONS: {
   {
     role: ROLES.DRIVER,
     title: ROLE_NAMES[ROLES.DRIVER],
-    description:
-      'Find & reserve empty driveways, parking spaces, and commercial garage bays across the city.',
-    note: 'Free to Join · Pay Cash at Spot',
+    description: MESSAGES.onboarding.ROLE_DRIVER_DESC,
+    note: MESSAGES.onboarding.ROLE_DRIVER_NOTE,
     icon: CarFront,
   },
   {
     role: ROLES.HOMEOWNER,
     title: ROLE_NAMES[ROLES.HOMEOWNER],
-    description:
-      'Turn your empty private driveway or carport into extra income when you are away. 100% direct cash.',
-    note: '100% Free Listing · Zero Commission',
+    description: MESSAGES.onboarding.ROLE_HOMEOWNER_DESC,
+    note: MESSAGES.onboarding.ROLE_HOMEOWNER_NOTE,
     icon: Home,
   },
   {
     role: ROLES.COMMERCIAL,
-    title: 'Commercial Parking Lot Owner',
-    description:
-      'List commercial multi-bay facilities, monitor quotas, and accept instant parkers via QR.',
-    note: 'Subscription Tier Required',
+    title: ROLE_NAMES[ROLES.COMMERCIAL],
+    description: MESSAGES.onboarding.ROLE_COMMERCIAL_DESC,
+    note: MESSAGES.onboarding.ROLE_COMMERCIAL_NOTE,
     icon: Building2,
   },
 ];
@@ -54,23 +54,38 @@ const ROLE_OPTIONS: {
 export function RoleSelectionScreen() {
   const router = useRouter();
   const theme = useTheme();
+  const showNotice = useUiStore((s) => s.showNotice);
   const currentRole = useRoleStore((s) => s.activeRole);
-  const setRole = useRoleStore((s) => s.setRole);
   const [selectedRole, setSelectedRole] = useState<SelectableRole>(
     currentRole === ROLES.ADMIN ? DEFAULT_ROLE : currentRole,
   );
+  const [submitting, setSubmitting] = useState(false);
+  const { beginOperation, isCurrentOperation } = useScreenOwnership(() => {
+    setSubmitting(false);
+  });
 
-  const handleContinue = () => {
-    setRole(selectedRole);
-    const currentUser = useAuthStore.getState().user;
-    if (currentUser) {
-      useAuthStore.getState().setUser({ ...currentUser, role: selectedRole });
+  const handleContinue = async () => {
+    if (submitting) return;
+    const opId = beginOperation();
+    setSubmitting(true);
+    try {
+      await authService.updateRole(selectedRole);
+      if (!isCurrentOperation(opId)) return;
+      if (selectedRole === ROLES.COMMERCIAL) {
+        router.push('/onboarding/subscription' as Href);
+        return;
+      }
+      router.replace(ROLE_LANDING_ROUTES[selectedRole] as Href);
+    } catch (error) {
+      if (!isCurrentOperation(opId)) return;
+      const message =
+        error instanceof AppApiError ? error.userMessage : MESSAGES.network.GENERIC_ERROR;
+      showNotice(message, NOTICE_TONES.ERROR);
+    } finally {
+      if (isCurrentOperation(opId)) {
+        setSubmitting(false);
+      }
     }
-    if (selectedRole === ROLES.COMMERCIAL) {
-      router.push('/onboarding/subscription' as Href);
-      return;
-    }
-    router.replace(ROLE_LANDING_ROUTES[selectedRole] as Href);
   };
 
   return (
@@ -86,7 +101,7 @@ export function RoleSelectionScreen() {
         />
 
         <View style={styles.pillRow}>
-          <Pill label="STEP 4 OF 4" tone="primary" />
+          <Pill label={MESSAGES.onboarding.STEP_4_OF_4} tone="primary" />
         </View>
 
         <View style={styles.optionsList}>
@@ -164,7 +179,9 @@ export function RoleSelectionScreen() {
         <AppButton
           label={`Continue as ${ROLE_NAMES[selectedRole]}`}
           tone="primary"
-          onPress={handleContinue}
+          disabled={submitting}
+          loading={submitting}
+          onPress={() => void handleContinue()}
           style={styles.cta}
         />
       </ScrollView>

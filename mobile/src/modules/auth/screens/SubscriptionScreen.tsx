@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useRouter, type Href } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -7,18 +8,34 @@ import { AppButton } from '@/components/AppButton';
 import { Card } from '@/components/Card';
 import { Pill } from '@/components/Pill';
 import { ScreenHeader } from '@/components/ScreenHeader';
-import { MESSAGES } from '@/constants/ConstantsMessages';
 import { COMMERCIAL_PRO_PLAN, ROLE_LANDING_ROUTES } from '@/constants/ConstantsAppConfig';
-import { ROLES } from '@/constants/ConstantsDomain';
+import { NOTICE_TONES, ROLES } from '@/constants/ConstantsDomain';
+import { MESSAGES } from '@/constants/ConstantsMessages';
 import { Colors, Fonts } from '@/constants/ConstantsTheme';
 import { useTheme } from '@/hooks/use-theme';
+import { AppApiError } from '@/middlewares/error.interceptor';
+import { authService } from '@/services/auth.service';
+import { useUiStore } from '@/store/ui.store';
 
 export function SubscriptionScreen() {
   const router = useRouter();
   const theme = useTheme();
+  const showNotice = useUiStore((s) => s.showNotice);
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleContinue = () => {
-    router.replace(ROLE_LANDING_ROUTES[ROLES.COMMERCIAL] as Href);
+  const handleContinue = async () => {
+    if (submitting) return;
+    setSubmitting(true);
+    try {
+      await authService.activateSubscription(COMMERCIAL_PRO_PLAN.ID);
+      router.replace(ROLE_LANDING_ROUTES[ROLES.COMMERCIAL] as Href);
+    } catch (error) {
+      const message =
+        error instanceof AppApiError ? error.userMessage : MESSAGES.network.GENERIC_ERROR;
+      showNotice(message, NOTICE_TONES.ERROR);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -39,7 +56,7 @@ export function SubscriptionScreen() {
               <Text style={styles.planName}>{COMMERCIAL_PRO_PLAN.NAME}</Text>
               <Text style={styles.planSub}>{COMMERCIAL_PRO_PLAN.BAY_CAP_TEXT}</Text>
             </View>
-            <Pill label="Selected" tone="primary" />
+            <Pill label={MESSAGES.onboarding.SUBSCRIPTION_SELECTED_BADGE} tone="primary" />
           </View>
 
           <View style={styles.priceRow}>
@@ -65,9 +82,11 @@ export function SubscriptionScreen() {
         </Card>
 
         <AppButton
-          label={`Continue with ${COMMERCIAL_PRO_PLAN.NAME}`}
+          label={MESSAGES.onboarding.SUBSCRIPTION_CONTINUE_CTA(COMMERCIAL_PRO_PLAN.NAME)}
           tone="primary"
-          onPress={handleContinue}
+          disabled={submitting}
+          loading={submitting}
+          onPress={() => void handleContinue()}
           style={styles.cta}
         />
       </ScrollView>

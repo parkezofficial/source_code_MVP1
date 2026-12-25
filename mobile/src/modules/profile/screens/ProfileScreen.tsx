@@ -23,7 +23,7 @@ import {
   ROLE_NAMES,
   SWITCHABLE_ROLES,
 } from '@/constants/ConstantsAppConfig';
-import { PROFILE_DEFAULTS } from '@/constants/ConstantsDomain';
+import { PROFILE_DEFAULTS, ROLES } from '@/constants/ConstantsDomain';
 import { MESSAGES } from '@/constants/ConstantsMessages';
 import { Fonts, Radii, TabularNums } from '@/constants/ConstantsTheme';
 import { useTheme } from '@/hooks/use-theme';
@@ -139,11 +139,13 @@ export function ProfileScreen() {
 
         {/* Primary Menu List */}
         <Card padded={false} style={styles.menuCard}>
-          <ProfileMenuRow
-            icon={<CalendarClock size={20} color={theme.textSecondary} />}
-            title={MESSAGES.profile.MENU_BOOKINGS}
-            onPress={() => router.push('/(driver)/bookings' as Href)}
-          />
+          {role === ROLES.DRIVER ? (
+            <ProfileMenuRow
+              icon={<CalendarClock size={20} color={theme.textSecondary} />}
+              title={MESSAGES.profile.MENU_BOOKINGS}
+              onPress={() => router.push('/(driver)/bookings' as Href)}
+            />
+          ) : null}
           <ProfileMenuRow
             icon={<Heart size={20} color={theme.textSecondary} />}
             title={MESSAGES.profile.MENU_FAVOURITES}

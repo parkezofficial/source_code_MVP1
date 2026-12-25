@@ -1,7 +1,9 @@
 import {
   API_ERROR_CODES,
+  DEFAULT_ROLE,
   HTTP_METHODS,
   HTTP_STATUS,
+  PROFILE_DEFAULTS,
 } from '@/constants/ConstantsDomain';
 import { MESSAGES } from '@/constants/ConstantsMessages';
 import { normalizeApiError } from '@/middlewares/error.interceptor';
@@ -13,14 +15,39 @@ import {
   type DevMockHandler,
 } from '@/services/api/client';
 import { ENDPOINTS } from '@/services/api/endpoints';
-import type { CreateVehicleInput, UpdateVehicleInput } from '@/types/TypesApi';
-import type { Vehicle } from '@/types/TypesDomain';
+import { useAuthStore } from '@/store/auth.store';
+import { useRoleStore } from '@/store/role.store';
+import type {
+  AuthUserDTO,
+  CreateVehicleInput,
+  UpdateVehicleInput,
+} from '@/types/TypesApi';
+import type { Role, Vehicle } from '@/types/TypesDomain';
+
+const DEV_DEMO_OTP = '123456';
+const DEV_DEMO_USER_NAME = 'PullOver Member';
 
 let mockVehicles: Vehicle[] = INITIAL_VEHICLES.map((vehicle) => ({ ...vehicle }));
+let mockUser: AuthUserDTO = {
+  id: 'demo-user-1',
+  name: DEV_DEMO_USER_NAME,
+  phone: PROFILE_DEFAULTS.SUPPORT_PHONE,
+  verified: true,
+  role: DEFAULT_ROLE,
+  termsAccepted: false,
+};
 
 /** Resets in-memory mock collections back to initial seed fixtures (used in tests). */
 export function resetDevMockState(): void {
   mockVehicles = INITIAL_VEHICLES.map((vehicle) => ({ ...vehicle }));
+  mockUser = {
+    id: 'demo-user-1',
+    name: DEV_DEMO_USER_NAME,
+    phone: PROFILE_DEFAULTS.SUPPORT_PHONE,
+    verified: true,
+    role: DEFAULT_ROLE,
+    termsAccepted: false,
+  };
 }
 
 function extractVehicleId(path: string): string | null {
@@ -108,11 +135,99 @@ function handleVehicleRequests(
   return { matched: false };
 }
 
+function handleAuthAndConfigRequests(
+  path: string,
+  options: ApiRequestOptions,
+): { matched: boolean; data?: unknown } {
+  const method = options.method ?? HTTP_METHODS.GET;
+
+  if (path === ENDPOINTS.APP_CONFIG && method === HTTP_METHODS.GET) {
+    return {
+      matched: true,
+      data: { serverTime: new Date().toISOString() },
+    };
+  }
+
+  if (path === ENDPOINTS.AUTH.OTP_SEND && method === HTTP_METHODS.POST) {
+    return {
+      matched: true,
+      data: {
+        otpRequestId: `otp-${Date.now()}`,
+        resendAvailableAt: new Date(Date.now() + 30_000).toISOString(),
+      },
+    };
+  }
+
+  if (path === ENDPOINTS.AUTH.OTP_VERIFY && method === HTTP_METHODS.POST) {
+    const body = (options.body ?? {}) as { phone?: string; otp?: string };
+    if (body.otp !== DEV_DEMO_OTP) {
+      throw normalizeApiError({
+        status: HTTP_STATUS.BAD_REQUEST,
+        payload: {
+          code: API_ERROR_CODES.UNKNOWN_ERROR,
+          message: MESSAGES.onboarding.INVALID_OTP_BODY,
+          requestId: createUuid(),
+        },
+      });
+    }
+
+    const activeRole = useRoleStore.getState().activeRole;
+    const termsAccepted = useAuthStore.getState().termsAccepted;
+    const phone = body.phone ? `+91 ${body.phone}` : PROFILE_DEFAULTS.SUPPORT_PHONE;
+    mockUser = {
+      ...mockUser,
+      phone,
+      role: activeRole,
+      termsAccepted,
+    };
+
+    return {
+      matched: true,
+      data: {
+        user: { ...mockUser },
+        accessToken: 'dev-access-token',
+        refreshToken: 'dev-refresh-token',
+      },
+    };
+  }
+
+  if (path === ENDPOINTS.USERS.TERMS && method === HTTP_METHODS.POST) {
+    mockUser = { ...mockUser, termsAccepted: true };
+    return { matched: true, data: { termsAccepted: true } };
+  }
+
+  if (path === ENDPOINTS.USERS.ROLE && method === HTTP_METHODS.PATCH) {
+    const body = (options.body ?? {}) as { role?: Role };
+    const role = body.role ?? DEFAULT_ROLE;
+    mockUser = { ...mockUser, role };
+    return { matched: true, data: { role } };
+  }
+
+  if (path === ENDPOINTS.USERS.SUBSCRIPTIONS && method === HTTP_METHODS.POST) {
+    const body = (options.body ?? {}) as { planId?: string };
+    return {
+      matched: true,
+      data: {
+        planId: body.planId ?? 'pro-lot',
+        status: 'active' as const,
+        renewsAt: new Date(Date.now() + 30 * 86_400_000).toISOString(),
+      },
+    };
+  }
+
+  return { matched: false };
+}
+
 /**
  * `__DEV__`-only API mock handler backed by `mockData.ts` so screens using
  * `apiClient` services work locally without a running backend server.
  */
 export const devMockHandler: DevMockHandler = async (path, options) => {
+  const authResult = handleAuthAndConfigRequests(path, options);
+  if (authResult.matched) {
+    return authResult;
+  }
+
   const vehicleResult = handleVehicleRequests(path, options);
   if (vehicleResult.matched) {
     return vehicleResult;

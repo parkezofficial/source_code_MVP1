@@ -22,11 +22,12 @@ import { AppButton } from '@/components/AppButton';
 import { Card } from '@/components/Card';
 import { Pill } from '@/components/Pill';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { HELP_FAQ_ITEMS } from '@/constants/ConstantsAppConfig';
 import { PROFILE_DEFAULTS } from '@/constants/ConstantsDomain';
 import { MESSAGES } from '@/constants/ConstantsMessages';
 import { Fonts, Radii } from '@/constants/ConstantsTheme';
+import { VALIDATION_RULES } from '@/constants/ConstantsValidation';
 import { useTheme } from '@/hooks/use-theme';
-import { HELP_FAQ_ITEMS } from '@/services/__mocks__/mockData';
 
 /**
  * Help & Support screen with direct call/email support triggers, 24-hour dispute
@@ -49,7 +50,9 @@ export function HelpScreen() {
   }, [query]);
 
   const handleCallSupport = () => {
-    Linking.openURL(`tel:${PROFILE_DEFAULTS.SUPPORT_PHONE.replace(/\s+/g, '')}`);
+    Linking.openURL(
+      `tel:${PROFILE_DEFAULTS.SUPPORT_PHONE.replace(VALIDATION_RULES.WHITESPACE_REGEX, '')}`,
+    );
   };
 
   const handleEmailSupport = () => {
@@ -155,6 +158,8 @@ export function HelpScreen() {
                     ]}
                   >
                     <Pressable
+                      accessibilityRole="button"
+                      accessibilityState={{ expanded: isOpen }}
                       onPress={() => setExpandedId(isOpen ? null : item.id)}
                       style={styles.faqHeader}
                     >

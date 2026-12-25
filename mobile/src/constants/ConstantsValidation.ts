@@ -10,9 +10,23 @@ import { MESSAGES } from '@/constants/ConstantsMessages';
 export const VALIDATION_RULES = {
   PLATE_REGEX: /^[A-Za-z0-9][A-Za-z0-9\-\s]{4,14}$/,
   DECIMAL_REGEX: /^\d+(\.\d+)?$/,
+  PHONE_REGEX: /^[0-9]{10}$/,
+  OTP_REGEX: /^[0-9]{6}$/,
+  DIGITS_ONLY_REGEX: /\D/g,
+  WHITESPACE_REGEX: /\s+/g,
+  CARD_GROUP_REGEX: /(\d{4})(?=\d)/g,
+  MASTERCARD_BIN_REGEX: /^(5[1-5]|2[2-7])/,
+  CARD_EXPIRY_REGEX: /^(\d{2})\/(\d{2})$/,
+  UPI_ID_REGEX: /^[a-zA-Z0-9._-]{2,}@[a-zA-Z]{2,}$/,
   MIN_VEHICLE_NAME_LENGTH: 2,
   MAX_DIMENSION_METERS: 15,
 } as const;
+
+/** Strips non-numeric characters and optionally caps the resulting digit string length. */
+export function stripNonDigits(raw: string, maxLength?: number): string {
+  const digits = raw.replace(VALIDATION_RULES.DIGITS_ONLY_REGEX, '');
+  return typeof maxLength === 'number' ? digits.slice(0, maxLength) : digits;
+}
 
 /** Default Car and Bike dimensions (in meters) used to pre-populate new vehicle forms. */
 export const VEHICLE_DEFAULT_DIMENSIONS = {
@@ -59,3 +73,23 @@ export const vehicleFormSchema = z.object({
 });
 
 export type VehicleFormValues = z.infer<typeof vehicleFormSchema>;
+
+/** Zod schema for 10-digit Indian mobile phone onboarding input. */
+export const phoneFormSchema = z.object({
+  phone: z
+    .string()
+    .trim()
+    .regex(VALIDATION_RULES.PHONE_REGEX, MESSAGES.validation.INVALID_PHONE),
+});
+
+export type PhoneFormValues = z.infer<typeof phoneFormSchema>;
+
+/** Zod schema for 6-digit OTP verification input. */
+export const otpFormSchema = z.object({
+  otp: z
+    .string()
+    .trim()
+    .regex(VALIDATION_RULES.OTP_REGEX, MESSAGES.validation.INVALID_OTP),
+});
+
+export type OtpFormValues = z.infer<typeof otpFormSchema>;

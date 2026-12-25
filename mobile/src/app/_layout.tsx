@@ -23,11 +23,16 @@ import {
   DMSans_700Bold,
 } from '@expo-google-fonts/dm-sans';
 
+import { AppErrorBoundary } from '@/components/AppErrorBoundary';
 import { NoticeBanner } from '@/components/NoticeBanner';
 import { Colors, Spacing } from '@/constants/ConstantsTheme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { subscribeAppLifecycle } from '@/middlewares/appState.middleware';
+import { apiClient } from '@/services/api/client';
+import { ENDPOINTS } from '@/services/api/endpoints';
 import { useAuthStore } from '@/store/auth.store';
+
+export { AppErrorBoundary as ErrorBoundary };
 
 SplashScreen.preventAutoHideAsync();
 
@@ -91,7 +96,15 @@ export default function RootLayout() {
   }, []);
 
   useEffect(() => {
-    return subscribeAppLifecycle({ queryClient });
+    return subscribeAppLifecycle({
+      queryClient,
+      onSyncServerTime: async () => {
+        const config = await apiClient.get<{ serverTime?: string }>(ENDPOINTS.APP_CONFIG, {
+          requiresAuth: false,
+        });
+        return config?.serverTime ?? null;
+      },
+    });
   }, []);
 
   const isReady = (fontsLoaded || Boolean(fontError)) && isHydrated;

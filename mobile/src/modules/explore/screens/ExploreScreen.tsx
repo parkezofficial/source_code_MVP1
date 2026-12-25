@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useRouter, type Href } from 'expo-router';
 import {
+  FlatList,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -47,10 +47,10 @@ import { filterSpots } from '@/utils/spotFilters';
 
 type SortOption = 'recommended' | 'nearest' | 'price' | 'rating';
 const SORT_LABELS: Record<SortOption, string> = {
-  recommended: 'Recommended',
-  nearest: 'Nearest first',
-  price: 'Lowest price',
-  rating: 'Highest rated',
+  recommended: MESSAGES.explore.SORT_RECOMMENDED,
+  nearest: MESSAGES.explore.SORT_NEAREST,
+  price: MESSAGES.explore.SORT_PRICE,
+  rating: MESSAGES.explore.SORT_RATING,
 };
 
 const SORT_ORDER: SortOption[] = ['recommended', 'nearest', 'price', 'rating'];
@@ -155,343 +155,382 @@ export function ExploreScreen() {
     setDurationHours(options[(idx + 1) % options.length]);
   };
 
+  const listHeader = (
+    <>
+      {/* Top App Bar */}
+      <View style={styles.topBar}>
+        <View style={styles.brandRow}>
+          <View style={[styles.brandIcon, { backgroundColor: theme.primary }]}>
+            <Text style={styles.brandIconText}>{MESSAGES.onboarding.BRAND_MARK}</Text>
+          </View>
+          <Text style={[styles.brandName, { color: theme.text }]}>
+            {MESSAGES.onboarding.BRAND_NAME}
+          </Text>
+        </View>
+
+        <View style={styles.topActions}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={MESSAGES.navigation.ROLE_SWITCHER_TITLE}
+            onPress={() => router.push('/modals/role-switcher' as Href)}
+            style={[styles.modePill, { backgroundColor: theme.surface }]}
+          >
+            <ArrowLeftRight size={14} color={theme.text} />
+            <Text style={[styles.modeText, { color: theme.text }]}>
+              {role === ROLES.DRIVER ? MESSAGES.explore.DRIVER_MODE_LABEL : ROLE_NAMES[role]}
+            </Text>
+          </Pressable>
+
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={MESSAGES.explore.OPEN_PROFILE_A11Y}
+            onPress={() => router.push('/(driver)/profile' as Href)}
+            style={[styles.avatarBtn, { backgroundColor: theme.surface }]}
+          >
+            <User size={18} color={theme.text} />
+          </Pressable>
+        </View>
+      </View>
+
+      {/* Heading */}
+      <Text style={[styles.eyebrow, { color: theme.textSecondary }]}>
+        {MESSAGES.explore.WORKSPACE_EYEBROW}
+      </Text>
+      <Text style={[styles.heading, { color: theme.text }]}>
+        {MESSAGES.explore.HEADING}
+      </Text>
+      <Text style={[styles.subheading, { color: theme.textSecondary }]}>
+        {MESSAGES.explore.SUBHEADING}
+      </Text>
+
+      {/* Search Card */}
+      <Card style={styles.searchCard}>
+        <View style={styles.locationRow}>
+          <MapPin size={18} color={theme.textSecondary} />
+          <View style={styles.locationInputWrap}>
+            <Text style={[styles.fieldLabel, { color: theme.textSecondary }]}>
+              {MESSAGES.explore.LOCATION_LABEL}
+            </Text>
+            <TextInput
+              accessibilityLabel={MESSAGES.explore.LOCATION_LABEL}
+              value={query}
+              onChangeText={setQuery}
+              placeholder={MESSAGES.explore.LOCATION_PLACEHOLDER}
+              placeholderTextColor={theme.textSecondary}
+              style={[styles.locationInput, { color: theme.text }]}
+            />
+          </View>
+        </View>
+
+        <View style={[styles.divider, { backgroundColor: theme.backgroundElement }]} />
+
+        <View style={styles.twoColRow}>
+          <View style={styles.colItem}>
+            <Text style={[styles.fieldLabel, { color: theme.textSecondary }]}>
+              {MESSAGES.explore.DATE_LABEL}
+            </Text>
+            <View style={styles.valueRow}>
+              <Text style={[styles.fieldValue, { color: theme.text }]}>
+                {MESSAGES.explore.DATE_TODAY}
+              </Text>
+              <Calendar size={16} color={theme.textSecondary} />
+            </View>
+          </View>
+
+          <View style={styles.colItem}>
+            <Text style={[styles.fieldLabel, { color: theme.textSecondary }]}>
+              {MESSAGES.explore.START_TIME_LABEL}
+            </Text>
+            <View style={styles.valueRow}>
+              <Text style={[styles.fieldValue, { color: theme.text }]}>
+                {MESSAGES.explore.START_TIME_NOW}
+              </Text>
+              <Clock size={16} color={theme.textSecondary} />
+            </View>
+          </View>
+        </View>
+
+        <View style={[styles.divider, { backgroundColor: theme.backgroundElement }]} />
+
+        <View style={styles.twoColRow}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={cycleDuration}
+            style={styles.colItem}
+          >
+            <Text style={[styles.fieldLabel, { color: theme.textSecondary }]}>
+              {MESSAGES.explore.DURATION_LABEL}
+            </Text>
+            <Text style={[styles.fieldValue, { color: theme.text }]}>
+              {durationHours} {MESSAGES.explore.HOUR_UNIT(durationHours)}
+            </Text>
+          </Pressable>
+
+          <Pressable
+            accessibilityRole="button"
+            onPress={() =>
+              setVehicleType(
+                filters.vehicleType === VEHICLE_TYPES.CAR
+                  ? VEHICLE_TYPES.BIKE
+                  : VEHICLE_TYPES.CAR,
+              )
+            }
+            style={styles.colItem}
+          >
+            <Text style={[styles.fieldLabel, { color: theme.textSecondary }]}>
+              {MESSAGES.explore.VEHICLE_LABEL}
+            </Text>
+            <View style={styles.valueRow}>
+              <Text style={[styles.fieldValue, { color: theme.text }]}>
+                {filters.vehicleType === VEHICLE_TYPES.CAR
+                  ? MESSAGES.vehicles.TYPE_CAR_LABEL
+                  : MESSAGES.vehicles.TYPE_BIKE_LABEL}
+              </Text>
+              <Car size={16} color={theme.textSecondary} />
+            </View>
+          </Pressable>
+        </View>
+
+        <AppButton
+          label={MESSAGES.explore.SEARCH_CTA}
+          tone="primary"
+          icon={<Search size={18} color={theme.onPrimary} />}
+          onPress={() => setViewMode('list')}
+          style={styles.searchBtn}
+        />
+      </Card>
+
+      {/* Filter Chips */}
+      <View style={styles.chipsWrap}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ selected: isAllActive }}
+          onPress={() => resetFilters()}
+          style={[
+            styles.chip,
+            {
+              backgroundColor: isAllActive ? theme.chipActiveBg : theme.surface,
+              borderColor: isAllActive ? theme.chipActiveBg : theme.backgroundElement,
+            },
+          ]}
+        >
+          <Text
+            style={[
+              styles.chipText,
+              { color: isAllActive ? theme.chipActiveText : theme.text },
+            ]}
+          >
+            {MESSAGES.explore.ALL_SPACES_LABEL}
+          </Text>
+        </Pressable>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ selected: isCoveredActive }}
+          onPress={() => toggleAmenity(AMENITY_KEYS.COVERED_ROOF)}
+          style={[
+            styles.chip,
+            {
+              backgroundColor: isCoveredActive ? theme.chipActiveBg : theme.surface,
+              borderColor: isCoveredActive ? theme.chipActiveBg : theme.backgroundElement,
+            },
+          ]}
+        >
+          <ShieldCheck
+            size={14}
+            color={isCoveredActive ? theme.chipActiveText : theme.text}
+          />
+          <Text
+            style={[
+              styles.chipText,
+              { color: isCoveredActive ? theme.chipActiveText : theme.text },
+            ]}
+          >
+            {MESSAGES.explore.COVERED_FILTER_LABEL}
+          </Text>
+        </Pressable>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ selected: isEvActive }}
+          onPress={() => toggleAmenity(AMENITY_KEYS.EV_FAST_CHARGING)}
+          style={[
+            styles.chip,
+            {
+              backgroundColor: isEvActive ? theme.chipActiveBg : theme.surface,
+              borderColor: isEvActive ? theme.chipActiveBg : theme.backgroundElement,
+            },
+          ]}
+        >
+          <Zap size={14} color={isEvActive ? theme.chipActiveText : theme.text} />
+          <Text
+            style={[
+              styles.chipText,
+              { color: isEvActive ? theme.chipActiveText : theme.text },
+            ]}
+          >
+            {MESSAGES.explore.EV_FILTER_LABEL}
+          </Text>
+        </Pressable>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ selected: filters.emptyNow }}
+          onPress={() => setEmptyNow(!filters.emptyNow)}
+          style={[
+            styles.chip,
+            {
+              backgroundColor: filters.emptyNow ? theme.chipActiveBg : theme.surface,
+              borderColor: filters.emptyNow ? theme.chipActiveBg : theme.backgroundElement,
+            },
+          ]}
+        >
+          <Check size={14} color={filters.emptyNow ? theme.chipActiveText : theme.text} />
+          <Text
+            style={[
+              styles.chipText,
+              { color: filters.emptyNow ? theme.chipActiveText : theme.text },
+            ]}
+          >
+            {MESSAGES.explore.AVAILABLE_ONLY_LABEL}
+          </Text>
+        </Pressable>
+      </View>
+
+      {/* Results Header + Sort + View Toggle */}
+      <Text style={[styles.resultsTitle, { color: theme.text }]}>
+        {MESSAGES.explore.RESULTS_TITLE}
+      </Text>
+      <Text style={[styles.resultsMeta, { color: theme.textSecondary }]}>
+        {MESSAGES.explore.RESULTS_META(filteredSpots.length, totalSpacesAvailable)}
+      </Text>
+
+      <View style={styles.controlsRow}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={cycleSort}
+          style={[
+            styles.sortSelect,
+            {
+              backgroundColor: theme.surface,
+              borderColor: theme.backgroundElement,
+            },
+          ]}
+        >
+          <Text style={[styles.sortText, { color: theme.text }]}>
+            {SORT_LABELS[sortBy]}
+          </Text>
+        </Pressable>
+
+        <View
+          style={[
+            styles.segmented,
+            {
+              backgroundColor: theme.surface,
+              borderColor: theme.backgroundElement,
+            },
+          ]}
+        >
+          <Pressable
+            accessibilityRole="tab"
+            accessibilityState={{ selected: viewMode === 'list' }}
+            onPress={() => setViewMode('list')}
+            style={[
+              styles.segmentBtn,
+              viewMode === 'list' && { backgroundColor: theme.buttonSecondary },
+            ]}
+          >
+            <List size={15} color={theme.text} />
+            <Text style={[styles.segmentText, { color: theme.text }]}>
+              {MESSAGES.explore.VIEW_LIST}
+            </Text>
+          </Pressable>
+
+          <Pressable
+            accessibilityRole="tab"
+            accessibilityState={{ selected: viewMode === 'map' }}
+            onPress={() => setViewMode('map')}
+            style={[
+              styles.segmentBtn,
+              viewMode === 'map' && { backgroundColor: theme.buttonSecondary },
+            ]}
+          >
+            <MapIcon size={15} color={theme.text} />
+            <Text style={[styles.segmentText, { color: theme.text }]}>
+              {MESSAGES.explore.VIEW_MAP}
+            </Text>
+          </Pressable>
+        </View>
+      </View>
+    </>
+  );
+
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.background }]}>
-      <ScrollView
+      <FlatList
+        data={viewMode === 'list' ? filteredSpots : []}
+        keyExtractor={(item) => item.id}
         contentContainerStyle={[
           styles.container,
           { paddingBottom: BottomTabInset + 36 },
         ]}
+        ItemSeparatorComponent={() => <View style={styles.separator} />}
         showsVerticalScrollIndicator={false}
-      >
-        {/* Top App Bar */}
-        <View style={styles.topBar}>
-          <View style={styles.brandRow}>
-            <View style={[styles.brandIcon, { backgroundColor: theme.primary }]}>
-              <Text style={styles.brandIconText}>P</Text>
-            </View>
-            <Text style={[styles.brandName, { color: theme.text }]}>PullOver</Text>
-          </View>
-
-          <View style={styles.topActions}>
-            <Pressable
-              onPress={() => router.push('/modals/role-switcher' as Href)}
-              style={[styles.modePill, { backgroundColor: theme.surface }]}
-            >
-              <ArrowLeftRight size={14} color={theme.text} />
-              <Text style={[styles.modeText, { color: theme.text }]}>
-                {role === ROLES.DRIVER ? MESSAGES.explore.DRIVER_MODE_LABEL : ROLE_NAMES[role]}
+        keyboardShouldPersistTaps="handled"
+        removeClippedSubviews
+        ListHeaderComponent={listHeader}
+        ListEmptyComponent={
+          viewMode === 'list' ? (
+            <Card>
+              <Text style={[styles.emptyTitle, { color: theme.text }]}>
+                {MESSAGES.explore.EMPTY_TITLE}
               </Text>
-            </Pressable>
-
-            <Pressable
-              accessibilityLabel="Open Profile"
-              onPress={() => router.push('/(driver)/profile' as Href)}
-              style={[styles.avatarBtn, { backgroundColor: theme.surface }]}
-            >
-              <User size={18} color={theme.text} />
-            </Pressable>
-          </View>
-        </View>
-
-        {/* Heading */}
-        <Text style={[styles.eyebrow, { color: theme.textSecondary }]}>
-          Driver workspace
-        </Text>
-        <Text style={[styles.heading, { color: theme.text }]}>Explore parking</Text>
-        <Text style={[styles.subheading, { color: theme.textSecondary }]}>
-          Find a space for an hour or a few days.
-        </Text>
-
-        {/* Search Card */}
-        <Card style={styles.searchCard}>
-          <View style={styles.locationRow}>
-            <MapPin size={18} color={theme.textSecondary} />
-            <View style={styles.locationInputWrap}>
-              <Text style={[styles.fieldLabel, { color: theme.textSecondary }]}>
-                Location
+              <Text style={[styles.emptySub, { color: theme.textSecondary }]}>
+                {MESSAGES.explore.EMPTY_SUBTITLE}
               </Text>
-              <TextInput
-                value={query}
-                onChangeText={setQuery}
-                placeholder="Koramangala, HSR, Indiranagar..."
-                placeholderTextColor={theme.textSecondary}
-                style={[styles.locationInput, { color: theme.text }]}
-              />
-            </View>
-          </View>
-
-          <View style={[styles.divider, { backgroundColor: theme.backgroundElement }]} />
-
-          <View style={styles.twoColRow}>
-            <View style={styles.colItem}>
-              <Text style={[styles.fieldLabel, { color: theme.textSecondary }]}>
-                Date
+            </Card>
+          ) : (
+            <Card style={styles.mapCard}>
+              <Text style={[styles.mapTitle, { color: theme.text }]}>
+                {MESSAGES.explore.MAP_PINS_TITLE}
               </Text>
-              <View style={styles.valueRow}>
-                <Text style={[styles.fieldValue, { color: theme.text }]}>Today</Text>
-                <Calendar size={16} color={theme.textSecondary} />
+              <Text style={[styles.mapSub, { color: theme.textSecondary }]}>
+                {MESSAGES.explore.MAP_PINS_SUBTITLE}
+              </Text>
+              <View style={styles.pinsGrid}>
+                {filteredSpots.map((spot) => {
+                  const rate = getSpotRate(spot, filters.vehicleType, PRICING_DURATIONS.HOUR);
+                  return (
+                    <Pressable
+                      key={spot.id}
+                      accessibilityRole="button"
+                      onPress={() => router.push(`/spot/${spot.id}` as Href)}
+                      style={[
+                        styles.mapPin,
+                        { backgroundColor: theme.primary },
+                      ]}
+                    >
+                      <MapPin size={14} color={theme.onPrimary} />
+                      <Text style={styles.mapPinText}>
+                        {spot.area} · {formatMoney(rate)}/hr
+                      </Text>
+                    </Pressable>
+                  );
+                })}
               </View>
-            </View>
-
-            <View style={styles.colItem}>
-              <Text style={[styles.fieldLabel, { color: theme.textSecondary }]}>
-                Start time
-              </Text>
-              <View style={styles.valueRow}>
-                <Text style={[styles.fieldValue, { color: theme.text }]}>Now</Text>
-                <Clock size={16} color={theme.textSecondary} />
-              </View>
-            </View>
-          </View>
-
-          <View style={[styles.divider, { backgroundColor: theme.backgroundElement }]} />
-
-          <View style={styles.twoColRow}>
-            <Pressable onPress={cycleDuration} style={styles.colItem}>
-              <Text style={[styles.fieldLabel, { color: theme.textSecondary }]}>
-                Duration (tap to change)
-              </Text>
-              <Text style={[styles.fieldValue, { color: theme.text }]}>
-                {durationHours} {durationHours === 1 ? 'hour' : 'hours'}
-              </Text>
-            </Pressable>
-
-            <Pressable
-              onPress={() =>
-                setVehicleType(
-                  filters.vehicleType === VEHICLE_TYPES.CAR
-                    ? VEHICLE_TYPES.BIKE
-                    : VEHICLE_TYPES.CAR,
-                )
-              }
-              style={styles.colItem}
-            >
-              <Text style={[styles.fieldLabel, { color: theme.textSecondary }]}>
-                Vehicle (tap to switch)
-              </Text>
-              <View style={styles.valueRow}>
-                <Text style={[styles.fieldValue, { color: theme.text }]}>
-                  {filters.vehicleType === VEHICLE_TYPES.CAR
-                    ? MESSAGES.vehicles.TYPE_CAR_LABEL
-                    : MESSAGES.vehicles.TYPE_BIKE_LABEL}
-                </Text>
-                <Car size={16} color={theme.textSecondary} />
-              </View>
-            </Pressable>
-          </View>
-
-          <AppButton
-            label="Search parking"
-            tone="primary"
-            icon={<Search size={18} color={theme.onPrimary} />}
-            onPress={() => setViewMode('list')}
-            style={styles.searchBtn}
+            </Card>
+          )
+        }
+        renderItem={({ item: spot }) => (
+          <SpotCard
+            spot={spot}
+            vehicle={activeVehicle}
+            isSaved={savedSpotIds.includes(spot.id)}
+            onToggleSave={() => toggleSavedSpot(spot.id)}
+            onPress={() => router.push(`/spot/${spot.id}` as Href)}
           />
-        </Card>
-
-        {/* Filter Chips */}
-        <View style={styles.chipsWrap}>
-          <Pressable
-            onPress={() => resetFilters()}
-            style={[
-              styles.chip,
-              {
-                backgroundColor: isAllActive ? theme.chipActiveBg : theme.surface,
-                borderColor: isAllActive ? theme.chipActiveBg : theme.backgroundElement,
-              },
-            ]}
-          >
-            <Text
-              style={[
-                styles.chipText,
-                { color: isAllActive ? theme.chipActiveText : theme.text },
-              ]}
-            >
-              {MESSAGES.explore.ALL_SPACES_LABEL}
-            </Text>
-          </Pressable>
-
-          <Pressable
-            onPress={() => toggleAmenity(AMENITY_KEYS.COVERED_ROOF)}
-            style={[
-              styles.chip,
-              {
-                backgroundColor: isCoveredActive ? theme.chipActiveBg : theme.surface,
-                borderColor: isCoveredActive ? theme.chipActiveBg : theme.backgroundElement,
-              },
-            ]}
-          >
-            <ShieldCheck
-              size={14}
-              color={isCoveredActive ? theme.chipActiveText : theme.text}
-            />
-            <Text
-              style={[
-                styles.chipText,
-                { color: isCoveredActive ? theme.chipActiveText : theme.text },
-              ]}
-            >
-              Covered
-            </Text>
-          </Pressable>
-
-          <Pressable
-            onPress={() => toggleAmenity(AMENITY_KEYS.EV_FAST_CHARGING)}
-            style={[
-              styles.chip,
-              {
-                backgroundColor: isEvActive ? theme.chipActiveBg : theme.surface,
-                borderColor: isEvActive ? theme.chipActiveBg : theme.backgroundElement,
-              },
-            ]}
-          >
-            <Zap size={14} color={isEvActive ? theme.chipActiveText : theme.text} />
-            <Text
-              style={[
-                styles.chipText,
-                { color: isEvActive ? theme.chipActiveText : theme.text },
-              ]}
-            >
-              EV charging
-            </Text>
-          </Pressable>
-
-          <Pressable
-            onPress={() => setEmptyNow(!filters.emptyNow)}
-            style={[
-              styles.chip,
-              {
-                backgroundColor: filters.emptyNow ? theme.chipActiveBg : theme.surface,
-                borderColor: filters.emptyNow ? theme.chipActiveBg : theme.backgroundElement,
-              },
-            ]}
-          >
-            <Check size={14} color={filters.emptyNow ? theme.chipActiveText : theme.text} />
-            <Text
-              style={[
-                styles.chipText,
-                { color: filters.emptyNow ? theme.chipActiveText : theme.text },
-              ]}
-            >
-              Available only
-            </Text>
-          </Pressable>
-        </View>
-
-        {/* Results Header + Sort + View Toggle */}
-        <Text style={[styles.resultsTitle, { color: theme.text }]}>
-          Parking results
-        </Text>
-        <Text style={[styles.resultsMeta, { color: theme.textSecondary }]}>
-          {filteredSpots.length} locations · {totalSpacesAvailable} spaces available
-        </Text>
-
-        <View style={styles.controlsRow}>
-          <Pressable
-            onPress={cycleSort}
-            style={[
-              styles.sortSelect,
-              {
-                backgroundColor: theme.surface,
-                borderColor: theme.backgroundElement,
-              },
-            ]}
-          >
-            <Text style={[styles.sortText, { color: theme.text }]}>
-              {SORT_LABELS[sortBy]}
-            </Text>
-          </Pressable>
-
-          <View
-            style={[
-              styles.segmented,
-              {
-                backgroundColor: theme.surface,
-                borderColor: theme.backgroundElement,
-              },
-            ]}
-          >
-            <Pressable
-              onPress={() => setViewMode('list')}
-              style={[
-                styles.segmentBtn,
-                viewMode === 'list' && { backgroundColor: theme.buttonSecondary },
-              ]}
-            >
-              <List size={15} color={theme.text} />
-              <Text style={[styles.segmentText, { color: theme.text }]}>List</Text>
-            </Pressable>
-
-            <Pressable
-              onPress={() => setViewMode('map')}
-              style={[
-                styles.segmentBtn,
-                viewMode === 'map' && { backgroundColor: theme.buttonSecondary },
-              ]}
-            >
-              <MapIcon size={15} color={theme.text} />
-              <Text style={[styles.segmentText, { color: theme.text }]}>Map</Text>
-            </Pressable>
-          </View>
-        </View>
-
-        {/* Results List or Map Preview */}
-        {viewMode === 'list' ? (
-          <View style={styles.resultsList}>
-            {filteredSpots.length === 0 ? (
-              <Card>
-                <Text style={[styles.emptyTitle, { color: theme.text }]}>
-                  No spots match your filters
-                </Text>
-                <Text style={[styles.emptySub, { color: theme.textSecondary }]}>
-                  Try clearing your search or switching vehicle type.
-                </Text>
-              </Card>
-            ) : (
-              filteredSpots.map((spot) => (
-                <SpotCard
-                  key={spot.id}
-                  spot={spot}
-                  vehicle={activeVehicle}
-                  isSaved={savedSpotIds.includes(spot.id)}
-                  onToggleSave={() => toggleSavedSpot(spot.id)}
-                  onPress={() => router.push(`/spot/${spot.id}` as Href)}
-                />
-              ))
-            )}
-          </View>
-        ) : (
-          <Card style={styles.mapCard}>
-            <Text style={[styles.mapTitle, { color: theme.text }]}>
-              Nearby Parking Pins
-            </Text>
-            <Text style={[styles.mapSub, { color: theme.textSecondary }]}>
-              Tap a pin to view spot details & cash pricing
-            </Text>
-            <View style={styles.pinsGrid}>
-              {filteredSpots.map((spot) => {
-                const rate = getSpotRate(spot, filters.vehicleType, PRICING_DURATIONS.HOUR);
-                return (
-                  <Pressable
-                    key={spot.id}
-                    onPress={() => router.push(`/spot/${spot.id}` as Href)}
-                    style={[
-                      styles.mapPin,
-                      { backgroundColor: theme.primary },
-                    ]}
-                  >
-                    <MapPin size={14} color={theme.onPrimary} />
-                    <Text style={styles.mapPinText}>
-                      {spot.area} · {formatMoney(rate)}/hr
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-          </Card>
         )}
-      </ScrollView>
+      />
     </SafeAreaView>
   );
 }
@@ -550,9 +589,9 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
   avatarBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -652,6 +691,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 10,
     marginTop: 12,
+    marginBottom: 14,
   },
   sortSelect: {
     flex: 1,
@@ -683,9 +723,8 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.bodySemiBold,
     fontSize: 13,
   },
-  resultsList: {
-    gap: 12,
-    marginTop: 14,
+  separator: {
+    height: 12,
   },
   emptyTitle: {
     fontFamily: Fonts.bodyBold,
@@ -697,7 +736,6 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   mapCard: {
-    marginTop: 14,
     gap: 10,
   },
   mapTitle: {

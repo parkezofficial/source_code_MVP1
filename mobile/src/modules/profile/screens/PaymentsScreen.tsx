@@ -20,6 +20,7 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import { PAYMENT_METHOD_TYPES } from '@/constants/ConstantsDomain';
 import { MESSAGES } from '@/constants/ConstantsMessages';
 import { Fonts, Radii, TabularNums } from '@/constants/ConstantsTheme';
+import { stripNonDigits } from '@/constants/ConstantsValidation';
 import { useTheme } from '@/hooks/use-theme';
 import {
   detectCardBrand,
@@ -55,7 +56,7 @@ export function PaymentsScreen() {
       return;
     }
 
-    const digits = cardNumber.replace(/\D/g, '');
+    const digits = stripNonDigits(cardNumber);
     const last4 = digits.slice(-4);
     const brand = detectCardBrand(digits);
 

@@ -1,12 +1,14 @@
-import { VEHICLE_TYPES } from '@/constants/ConstantsDomain';
+import { ROLES, VEHICLE_TYPES } from '@/constants/ConstantsDomain';
 import { AppApiError } from '@/middlewares/error.interceptor';
 import {
   installDevMockHandler,
   resetDevMockState,
 } from '@/services/__mocks__/devMockHandler';
 import { registerDevMockHandler } from '@/services/api/client';
+import { authService } from '@/services/auth.service';
 import { kvStorage } from '@/services/storage.service';
 import { vehiclesService } from '@/services/vehicles.service';
+import { useAuthStore } from '@/store/auth.store';
 import { useRoleStore } from '@/store/role.store';
 
 jest.mock('react-native', () => ({
@@ -94,5 +96,32 @@ describe('devMockHandler (vehicles)', () => {
     await expect(
       vehiclesService.updateVehicle('missing-id', { color: 'Black' }),
     ).rejects.toBeInstanceOf(AppApiError);
+  });
+
+  it('supports auth onboarding flow via authService in dev mock mode', async () => {
+    const sent = await authService.sendPhoneOtp('9845012345');
+    expect(sent.otpRequestId).toBeTruthy();
+
+    await expect(
+      authService.verifyPhoneOtp({
+        phone: '9845012345',
+        otp: '000000',
+        otpRequestId: sent.otpRequestId,
+      }),
+    ).rejects.toBeInstanceOf(AppApiError);
+
+    const session = await authService.verifyPhoneOtp({
+      phone: '9845012345',
+      otp: '123456',
+      otpRequestId: sent.otpRequestId,
+    });
+    expect(session.accessToken).toBe('dev-access-token');
+    expect(useAuthStore.getState().isAuthenticated).toBe(true);
+
+    const termsRes = await authService.acceptTerms();
+    expect(termsRes.termsAccepted).toBe(true);
+
+    const roleRes = await authService.updateRole(ROLES.COMMERCIAL);
+    expect(roleRes.role).toBe(ROLES.COMMERCIAL);
   });
 });

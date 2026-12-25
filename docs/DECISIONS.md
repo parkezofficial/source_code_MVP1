@@ -4,6 +4,16 @@ A shared log for all developers and AI coding agents. Add a new entry at the top
 
 ---
 
+## 2026-12-25 — Frontend Design Audit Fixes & Skill Sync (`MIGRATION_PLAN.md`, `AGENTS.md`, `mobile/`)
+- **Author / Teammate:** Aditya Pachupate
+- **Decision:**
+  - Removed the direct `__mocks__/mockData.ts` import from `HelpScreen.tsx` by moving `HELP_FAQ_ITEMS` into `mobile/src/constants/ConstantsAppConfig.ts` (note: `app.store.ts` still imports `mockData.ts` fixtures for unmigrated prototype screens in `4C`/`4F`/`5A`, so full production exclusion cleanup remains until those screens migrate).
+  - Moved `RoleSwitcherModal` UI out of `mobile/src/app/modals/role-switcher.tsx` into `mobile/src/modules/profile/screens/RoleSwitcherScreen.tsx` (leaving a 5-line route wrapper), added `AppErrorBoundary` + `onSyncServerTime` in `mobile/src/app/_layout.tsx`, removed unused template files (`themed-text.tsx`, `themed-view.tsx`, `ui/collapsible.tsx`), aligned `mobile/app.json` splash/adaptiveIcon colors to PullOver's `#AAF466`/`#040404` palette, and wired `ROLE_TABS` labels across `(driver|homeowner|commercial)/_layout.tsx`.
+  - Centralized phone/OTP/card/UPI regexes (`VALIDATION_RULES`, `stripNonDigits`, `phoneFormSchema`, `otpFormSchema`) in `mobile/src/constants/ConstantsValidation.ts`, wired `PhoneScreen`, `OtpScreen`, `TermsScreen`, `RoleSelectionScreen`, and `SubscriptionScreen` to `authService` (backed by `__DEV__`-only handlers in `devMockHandler.ts`), replaced hardcoded strings in onboarding & Explore/SpotDetails with `MESSAGES.*`, virtualized `ExploreScreen` & `BookingsScreen` with `FlatList`, and made `ProfileScreen`'s My Bookings row driver-scoped.
+  - Updated `AGENTS.md`, `mobile/AGENTS.md`, and `docs/MIGRATION_PLAN.md` (current status, real route paths, and `frontend-design-kb` skill activation directive).
+- **Why:** Resolves every structural, mock-bundling, validation, virtualization, and doc-drift issue found in the system design audit without creating unbuilt feature modules ahead of schedule.
+- **Take Care Of:** Keep `devMockHandler.ts` as the sole `__DEV__` mock responder for `authService` & `vehiclesService` while Modules 4C/4F/5A migrate off `useAppStore`, and activate `.agents/skills/frontend-design-kb/SKILL.md` before building any upcoming Priority 4–5 module.
+
 ## 2026-12-25 — Frontend & Mobile Design Knowledge Base (`docs/FRONTEND_DESIGN_KB.md` & `frontend-design-kb` Skill)
 - **Author / Teammate:** Aditya Pachupate
 - **Decision:**

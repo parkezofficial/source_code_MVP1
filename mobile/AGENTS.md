@@ -1,5 +1,10 @@
 This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
 
+## Workspace Skills & Frontend Design Knowledge Base
+
+- **Activate the [`frontend-design-kb`](../.agents/skills/frontend-design-kb/SKILL.md) skill** whenever designing, building, refactoring, or reviewing screens, UI components, Zustand/TanStack Query state, API hooks, navigation, or performance/security fixes.
+- Consult [`../docs/FRONTEND_DESIGN_KB.md`](../docs/FRONTEND_DESIGN_KB.md) for RADIO scoping, state layering, vertical-split module boundaries, JS/UI design patterns, and main-thread/security guardrails. Expo SDK rules in this file always take precedence over general web guidance.
+
 ## Expo has changed — do not trust your training data
 
 Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:

@@ -1,19 +1,20 @@
 import { CARD_BRANDS, REFERRAL_STATUS } from '@/constants/ConstantsDomain';
+import { stripNonDigits, VALIDATION_RULES } from '@/constants/ConstantsValidation';
 import type { CardBrand, ReferralRecord } from '@/types/TypesDomain';
 
 /**
  * Strips non-digits and groups a card number into 4-digit visual chunks (max 16 digits).
  */
 export function formatCardNumberInput(raw: string): string {
-  const digits = raw.replace(/\D/g, '').slice(0, 16);
-  return digits.replace(/(\d{4})(?=\d)/g, '$1 ');
+  const digits = stripNonDigits(raw, 16);
+  return digits.replace(VALIDATION_RULES.CARD_GROUP_REGEX, '$1 ');
 }
 
 /**
  * Formats an expiry string into `MM/YY` (max 4 digits).
  */
 export function formatExpiryInput(raw: string): string {
-  const digits = raw.replace(/\D/g, '').slice(0, 4);
+  const digits = stripNonDigits(raw, 4);
   if (digits.length <= 2) return digits;
   return `${digits.slice(0, 2)}/${digits.slice(2)}`;
 }
@@ -22,10 +23,10 @@ export function formatExpiryInput(raw: string): string {
  * Detects the display card network from the leading BIN digits.
  */
 export function detectCardBrand(cardNumber: string): CardBrand {
-  const digits = cardNumber.replace(/\D/g, '');
+  const digits = stripNonDigits(cardNumber);
   if (digits.startsWith('4')) return CARD_BRANDS.VISA;
   if (digits.startsWith('34') || digits.startsWith('37')) return CARD_BRANDS.AMEX;
-  if (/^(5[1-5]|2[2-7])/.test(digits)) return CARD_BRANDS.MASTERCARD;
+  if (VALIDATION_RULES.MASTERCARD_BIN_REGEX.test(digits)) return CARD_BRANDS.MASTERCARD;
   return CARD_BRANDS.RUPAY;
 }
 
@@ -37,11 +38,11 @@ export function isValidCardInput(params: {
   holderName: string;
   expiry: string;
 }): boolean {
-  const digits = params.cardNumber.replace(/\D/g, '');
+  const digits = stripNonDigits(params.cardNumber);
   if (digits.length !== 16) return false;
   if (params.holderName.trim().length < 2) return false;
 
-  const match = /^(\d{2})\/(\d{2})$/.exec(params.expiry.trim());
+  const match = VALIDATION_RULES.CARD_EXPIRY_REGEX.exec(params.expiry.trim());
   if (!match) return false;
   const month = Number(match[1]);
   return month >= 1 && month <= 12;
@@ -51,7 +52,7 @@ export function isValidCardInput(params: {
  * Validates standard Indian UPI virtual payment addresses (e.g. `name@okhdfcbank`).
  */
 export function isValidUpiId(raw: string): boolean {
-  return /^[a-zA-Z0-9._-]{2,}@[a-zA-Z]{2,}$/.test(raw.trim());
+  return VALIDATION_RULES.UPI_ID_REGEX.test(raw.trim());
 }
 
 /**

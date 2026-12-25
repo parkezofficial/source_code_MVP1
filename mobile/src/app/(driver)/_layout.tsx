@@ -14,9 +14,9 @@ export default function DriverTabsLayout() {
       screenOptions={{ headerShown: false }}
     >
       <Tabs.Screen name="explore" options={{ title: DRIVER_TABS[0].label }} />
-      <Tabs.Screen name="bookings" options={{ title: 'Bookings' }} />
-      <Tabs.Screen name="vehicles" options={{ title: 'Vehicles' }} />
-      <Tabs.Screen name="profile" options={{ title: 'Profile' }} />
+      <Tabs.Screen name="bookings" options={{ title: DRIVER_TABS[1].label }} />
+      <Tabs.Screen name="vehicles" options={{ title: DRIVER_TABS[2].label }} />
+      <Tabs.Screen name="profile" options={{ title: DRIVER_TABS[3].label }} />
     </Tabs>
   );
 }

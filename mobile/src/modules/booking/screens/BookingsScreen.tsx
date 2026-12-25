@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useRouter, type Href } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CalendarCheck, CheckCircle2, XCircle } from 'lucide-react-native';
 
@@ -91,79 +91,85 @@ export function BookingsScreen() {
 
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.background }]}>
-      <ScrollView
+      <FlatList
+        data={visibleBookings}
+        keyExtractor={(item) => item.id}
         contentContainerStyle={[
           styles.container,
           { paddingBottom: BottomTabInset + 36 },
         ]}
+        ItemSeparatorComponent={() => <View style={styles.separator} />}
         showsVerticalScrollIndicator={false}
-      >
-        <ScreenHeader
-          title={MESSAGES.bookings.MY_BOOKINGS_TITLE}
-          subtitle={MESSAGES.bookings.ACTIVE_OR_UPCOMING(activeCount)}
-        />
+        removeClippedSubviews
+        ListHeaderComponent={
+          <>
+            <ScreenHeader
+              title={MESSAGES.bookings.MY_BOOKINGS_TITLE}
+              subtitle={MESSAGES.bookings.ACTIVE_OR_UPCOMING(activeCount)}
+            />
 
-        <View
-          style={[
-            styles.tabBar,
-            {
-              backgroundColor: theme.surface,
-              borderColor: theme.backgroundElement,
-            },
-          ]}
-        >
-          {TAB_ORDER.map((tab) => {
-            const isSelected = selectedTab === tab;
-            const count = groupedBookings[tab].length;
-            return (
-              <Pressable
-                key={tab}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: isSelected }}
-                onPress={() => setSelectedTab(tab)}
-                style={[
-                  styles.tabButton,
-                  isSelected && { backgroundColor: theme.primary },
-                ]}
-              >
-                <Text
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                  minimumFontScale={0.85}
-                  style={[
-                    styles.tabLabel,
-                    { color: isSelected ? theme.onPrimary : theme.textSecondary },
-                  ]}
-                >
-                  {getTabLabel(tab)}
-                </Text>
-                <View
-                  style={[
-                    styles.countBadge,
-                    {
-                      backgroundColor: isSelected
-                        ? theme.darkCard
-                        : theme.buttonSecondary,
-                    },
-                  ]}
-                >
-                  <Text
+            <View
+              style={[
+                styles.tabBar,
+                {
+                  backgroundColor: theme.surface,
+                  borderColor: theme.backgroundElement,
+                },
+              ]}
+            >
+              {TAB_ORDER.map((tab) => {
+                const isSelected = selectedTab === tab;
+                const count = groupedBookings[tab].length;
+                return (
+                  <Pressable
+                    key={tab}
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected: isSelected }}
+                    onPress={() => setSelectedTab(tab)}
                     style={[
-                      styles.countText,
-                      {
-                        color: isSelected ? theme.primary : theme.textSecondary,
-                      },
+                      styles.tabButton,
+                      isSelected && { backgroundColor: theme.primary },
                     ]}
                   >
-                    {count}
-                  </Text>
-                </View>
-              </Pressable>
-            );
-          })}
-        </View>
-
-        {visibleBookings.length === 0 ? (
+                    <Text
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.85}
+                      style={[
+                        styles.tabLabel,
+                        { color: isSelected ? theme.onPrimary : theme.textSecondary },
+                      ]}
+                    >
+                      {getTabLabel(tab)}
+                    </Text>
+                    <View
+                      style={[
+                        styles.countBadge,
+                        {
+                          backgroundColor: isSelected
+                            ? theme.darkCard
+                            : theme.buttonSecondary,
+                        },
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.countText,
+                          {
+                            color: isSelected ? theme.primary : theme.textSecondary,
+                          },
+                        ]}
+                      >
+                        {count}
+                      </Text>
+                    </View>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </>
+        }
+        ListEmptyComponent={
           <Card style={styles.emptyCard}>
             <View
               style={[
@@ -188,26 +194,22 @@ export function BookingsScreen() {
               />
             ) : null}
           </Card>
-        ) : (
-          <View style={styles.list}>
-            {visibleBookings.map((booking) => {
-              const spot = spots.find((item) => item.id === booking.spotId);
-              const vehicle = vehicles.find((item) => item.id === booking.vehicleId);
-              if (!spot || !vehicle) return null;
+        }
+        renderItem={({ item: booking }) => {
+          const spot = spots.find((item) => item.id === booking.spotId);
+          const vehicle = vehicles.find((item) => item.id === booking.vehicleId);
+          if (!spot || !vehicle) return null;
 
-              return (
-                <BookingCard
-                  key={booking.id}
-                  booking={booking}
-                  spot={spot}
-                  vehicle={vehicle}
-                  onPress={() => router.push(`/booking/${booking.id}` as Href)}
-                />
-              );
-            })}
-          </View>
-        )}
-      </ScrollView>
+          return (
+            <BookingCard
+              booking={booking}
+              spot={spot}
+              vehicle={vehicle}
+              onPress={() => router.push(`/booking/${booking.id}` as Href)}
+            />
+          );
+        }}
+      />
     </SafeAreaView>
   );
 }
@@ -259,8 +261,8 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.bodyBold,
     fontSize: 10,
   },
-  list: {
-    gap: 12,
+  separator: {
+    height: 12,
   },
   emptyCard: {
     alignItems: 'center',

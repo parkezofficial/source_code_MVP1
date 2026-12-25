@@ -1,6 +1,6 @@
 # PullOver — Shared AI Agent Instructions
 
-Read this file, [`docs/DECISIONS.md`](./docs/DECISIONS.md), and [`docs/MIGRATION_PLAN.md`](./docs/MIGRATION_PLAN.md) **at the start of every task (especially right after `git pull`)** before making any changes. For frontend/mobile architecture, design patterns, performance, and security guidance, consult [`docs/FRONTEND_DESIGN_KB.md`](./docs/FRONTEND_DESIGN_KB.md) (or activate the `frontend-design-kb` workspace skill). For mobile-specific Expo/React Native rules, also follow [`mobile/AGENTS.md`](./mobile/AGENTS.md).
+Read this file, [`docs/DECISIONS.md`](./docs/DECISIONS.md), and [`docs/MIGRATION_PLAN.md`](./docs/MIGRATION_PLAN.md) **at the start of every task (especially right after `git pull`)** before making any changes. Whenever designing, building, refactoring, or reviewing any UI screen, component, state store, data hook, navigation flow, or performance/security fix in `mobile/` or `frontend/`, **activate the [`frontend-design-kb`](./.agents/skills/frontend-design-kb/SKILL.md) workspace skill** and follow [`docs/FRONTEND_DESIGN_KB.md`](./docs/FRONTEND_DESIGN_KB.md). For mobile-specific Expo/React Native rules, also follow [`mobile/AGENTS.md`](./mobile/AGENTS.md).
 
 ## 1. Repository Structure
 - `frontend/` — Web MVP prototype (product reference only; do not break).
@@ -13,7 +13,7 @@ Read this file, [`docs/DECISIONS.md`](./docs/DECISIONS.md), and [`docs/MIGRATION
 ## 2. Non-Negotiable Rules for All Agents
 1. **Single Source of Truth:**
    - Domain & API types live only in `mobile/src/types/` (`TypesDomain.ts`, `TypesApi.ts`).
-   - Non-UI constants & messages live only in `mobile/src/constants/` (`ConstantsDomain.ts`, `ConstantsStorageKeys.ts`, `ConstantsApi.ts`, `ConstantsAppConfig.ts`, `ConstantsMessages.ts`). Never duplicate constants or hardcode role/type/status string literals, storage keys, or user/error strings inside stores, services, utils, or feature modules.
+   - Non-UI constants & messages live only in `mobile/src/constants/` (`ConstantsDomain.ts`, `ConstantsStorageKeys.ts`, `ConstantsApi.ts`, `ConstantsAppConfig.ts`, `ConstantsMessages.ts`, `ConstantsValidation.ts`). Never duplicate constants or hardcode role/type/status string literals, storage keys, validation regexes, or user/error strings inside stores, services, utils, or feature modules.
    - Colors, fonts, spacing, and radii live only in `mobile/src/constants/ConstantsTheme.ts` (plus `mobile/app.json` for native splash/icon backgrounds). Always use `useTheme()` or `Colors`—never hardcode hex colors in screens.
 2. **Backend vs. Client Boundaries:**
    - `calculateCashTotal()` and `getSpotRate()` are for **pre-booking estimates and live UI previews only**; the backend owns the final settlement ledger.

@@ -8,23 +8,46 @@ import { AppButton } from '@/components/AppButton';
 import { Card } from '@/components/Card';
 import { Pill } from '@/components/Pill';
 import { ScreenHeader } from '@/components/ScreenHeader';
-import { MESSAGES } from '@/constants/ConstantsMessages';
 import { ONBOARDING_TERMS } from '@/constants/ConstantsAppConfig';
+import { NOTICE_TONES } from '@/constants/ConstantsDomain';
+import { MESSAGES } from '@/constants/ConstantsMessages';
 import { Fonts } from '@/constants/ConstantsTheme';
+import { useScreenOwnership } from '@/hooks/use-screen-ownership';
 import { useTheme } from '@/hooks/use-theme';
+import { AppApiError } from '@/middlewares/error.interceptor';
+import { authService } from '@/services/auth.service';
 import { useAuthStore } from '@/store/auth.store';
+import { useUiStore } from '@/store/ui.store';
 
 export function TermsScreen() {
   const router = useRouter();
   const theme = useTheme();
+  const showNotice = useUiStore((s) => s.showNotice);
   const storedAccepted = useAuthStore((s) => s.termsAccepted);
-  const setTermsAccepted = useAuthStore((s) => s.setTermsAccepted);
   const [agreed, setAgreed] = useState(storedAccepted);
+  const [submitting, setSubmitting] = useState(false);
+  const { beginOperation, isCurrentOperation } = useScreenOwnership(() => {
+    setSubmitting(false);
+  });
 
-  const handleContinue = () => {
-    if (!agreed) return;
-    setTermsAccepted(true);
-    router.push('/onboarding/roles' as Href);
+  const handleContinue = async () => {
+    if (!agreed || submitting) return;
+    const opId = beginOperation();
+    setSubmitting(true);
+    try {
+      await authService.acceptTerms();
+      if (!isCurrentOperation(opId)) return;
+      router.push('/onboarding/roles' as Href);
+    } catch (error) {
+      if (!isCurrentOperation(opId)) return;
+      const message =
+        error instanceof AppApiError ? error.userMessage : MESSAGES.network.GENERIC_ERROR;
+      showNotice(message, NOTICE_TONES.ERROR);
+    } finally {
+      if (isCurrentOperation(opId)) {
+        setSubmitting(false);
+      }
+    }
   };
 
   return (
@@ -40,7 +63,7 @@ export function TermsScreen() {
         />
 
         <View style={styles.pillRow}>
-          <Pill label="STEP 3 OF 4" tone="primary" />
+          <Pill label={MESSAGES.onboarding.STEP_3_OF_4} tone="primary" />
         </View>
 
         <View style={styles.termsList}>
@@ -88,15 +111,16 @@ export function TermsScreen() {
             {agreed ? <Check size={14} color={theme.onPrimary} strokeWidth={3} /> : null}
           </View>
           <Text style={[styles.agreeText, { color: theme.text }]}>
-            I agree to the Cash Terms & Community Rules
+            {MESSAGES.onboarding.TERMS_AGREE_CHECKBOX}
           </Text>
         </Pressable>
 
         <AppButton
-          label="Accept & Continue"
+          label={MESSAGES.onboarding.TERMS_ACCEPT_CTA}
           tone="primary"
-          disabled={!agreed}
-          onPress={handleContinue}
+          disabled={!agreed || submitting}
+          loading={submitting}
+          onPress={() => void handleContinue()}
           style={styles.cta}
         />
       </ScrollView>
