@@ -1,0 +1,61 @@
+import { z } from 'zod';
+
+import { VEHICLE_TYPES } from '@/constants/ConstantsDomain';
+import { MESSAGES } from '@/constants/ConstantsMessages';
+
+/**
+ * Shared validation regexes and numeric bounds used across Zod form schemas
+ * (Vehicles, Auth, Homeowner Space, Commercial Lot, and Disputes).
+ */
+export const VALIDATION_RULES = {
+  PLATE_REGEX: /^[A-Za-z0-9][A-Za-z0-9\-\s]{4,14}$/,
+  DECIMAL_REGEX: /^\d+(\.\d+)?$/,
+  MIN_VEHICLE_NAME_LENGTH: 2,
+  MAX_DIMENSION_METERS: 15,
+} as const;
+
+/** Default Car and Bike dimensions (in meters) used to pre-populate new vehicle forms. */
+export const VEHICLE_DEFAULT_DIMENSIONS = {
+  [VEHICLE_TYPES.CAR]: { lengthM: '4.2', widthM: '1.8', heightM: '1.5' },
+  [VEHICLE_TYPES.BIKE]: { lengthM: '2.1', widthM: '0.8', heightM: '1.15' },
+} as const;
+
+/** Checks that a string represents a positive decimal dimension within `MAX_DIMENSION_METERS`. */
+export function isPositiveDimension(value: string): boolean {
+  const trimmed = value.trim();
+  if (!VALIDATION_RULES.DECIMAL_REGEX.test(trimmed)) {
+    return false;
+  }
+  const parsed = Number(trimmed);
+  return (
+    Number.isFinite(parsed) &&
+    parsed > 0 &&
+    parsed <= VALIDATION_RULES.MAX_DIMENSION_METERS
+  );
+}
+
+/** Reusable Zod string field for positive meter-based dimensions (`lengthM`, `widthM`, `heightM`). */
+export const positiveDimensionField = z
+  .string()
+  .trim()
+  .refine(isPositiveDimension, MESSAGES.validation.INVALID_DIMENSIONS);
+
+/**
+ * Zod validation schema for Add/Edit Vehicle forms.
+ * Keeps dimensions as strings for `TextInput` binding and validates strict decimal bounds.
+ */
+export const vehicleFormSchema = z.object({
+  type: z.enum([VEHICLE_TYPES.CAR, VEHICLE_TYPES.BIKE]),
+  name: z.string().trim().min(VALIDATION_RULES.MIN_VEHICLE_NAME_LENGTH, MESSAGES.validation.REQUIRED_FIELD),
+  plate: z
+    .string()
+    .trim()
+    .regex(VALIDATION_RULES.PLATE_REGEX, MESSAGES.validation.INVALID_PLATE),
+  category: z.string().trim(),
+  color: z.string().trim(),
+  lengthM: positiveDimensionField,
+  widthM: positiveDimensionField,
+  heightM: positiveDimensionField,
+});
+
+export type VehicleFormValues = z.infer<typeof vehicleFormSchema>;

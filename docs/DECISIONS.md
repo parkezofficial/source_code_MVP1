@@ -4,6 +4,15 @@ A shared log for all developers and AI coding agents. Add a new entry at the top
 
 ---
 
+## 2026-12-25 — Module 4B: Driver Vehicles (TanStack Query + Zod Validation)
+- **Author / Teammate:** Aditya Pachupate
+- **Decision:**
+  - Created `mobile/src/constants/ConstantsValidation.ts` (`VALIDATION_RULES`, `VEHICLE_DEFAULT_DIMENSIONS`, `isPositiveDimension`, `positiveDimensionField`, `vehicleFormSchema`, `VehicleFormValues`) as the centralized home for Zod validation rules and reusable schemas.
+  - Created `mobile/src/modules/vehicles/hooks/useVehicles.ts` (`VEHICLES_QUERY_KEY`, `buildVehicleFormDefaults`, `toVehiclePayload`, `useVehiclesQuery`, `useCreateVehicleMutation`, `useUpdateVehicleMutation`, `useDeleteVehicleMutation`) wired to `vehiclesService` + `useUiStore` notices.
+  - Upgraded `VehiclesListScreen.tsx` (loading, error/retry, pull-to-refresh, empty states, deleted-active fallback sync, and Edit action) and `VehicleFormScreen.tsx` (`react-hook-form` + `zodResolver`, Add/Edit via `?id=`, and Delete confirmation), plus unit tests in `mobile/src/modules/vehicles/__tests__/vehicles.test.ts` and centralized copy in `ConstantsMessages.ts` (`MESSAGES.vehicles`).
+- **Why:** Completes Module 4B using production server-state caching and schema validation while keeping `vehicles` decoupled from temporary `useAppStore.vehicles` (which remains only for unmigrated Explore/SpotDetails screens until Module 4C migrates).
+- **Take Care Of:** Add new feature Zod schemas and regex/numeric rules to `ConstantsValidation.ts` (never inline regexes inside screens/hooks), and remove `vehicles` from `app.store.ts` once Module 4C (`ExploreScreen`, `SpotDetailsScreen`) switches to `useVehiclesQuery()`.
+
 ## 2026-12-25 — Module 4B Dev Mock Handler, Auth/Role Routing & Audit Fixes
 - **Author / Teammate:** Aditya Pachupate
 - **Decision:**
