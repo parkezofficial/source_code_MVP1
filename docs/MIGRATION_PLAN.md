@@ -11,22 +11,27 @@
 Before writing any code, here is what is currently in `mobile/` after inspecting `mobile/package.json`, `mobile/assets/`, and `mobile/src/`:
 
 1. **Dependencies Already Installed (`mobile/package.json`):**
-   - **Core & Navigation:** `expo` (`~58.1.3`), `react-native` (`0.88.2`), `expo-router` (`~58.1.0`), `react-native-screens`, `react-native-safe-area-context`, `react-native-gesture-handler`, `react-native-reanimated`.
-   - **State & Data:** `zustand` (`^5.1.0`), `@tanstack/react-query` (`^5.108.7`), `react-hook-form` (`^7.93.0`), `@hookform/resolvers`, `zod` (`^4.6.7`), `date-fns` (`^4.4.0`).
-   - **Storage:** `react-native-mmkv` (`^4.3.2`), `expo-secure-store` (`~58.0.4`).
-   - **Native Capabilities:** `react-native-maps` (`1.29.11`), `expo-location`, `expo-camera`, `expo-image-picker`, `expo-notifications`, `expo-linking`, `react-native-qrcode-svg`, `expo-glass-effect`, `expo-image`.
-   - **UI & Icons:** `lucide-react-native`, `react-native-svg`, `@gorhom/bottom-sheet`.
+   - **Core & Navigation:** `expo` (`~58.1.4`), `react-native` (`0.88.2`), `expo-router` (`~58.1.1`), `react-native-screens`, `react-native-safe-area-context`, `react-native-gesture-handler`, `react-native-reanimated`, `react-native-worklets`.
+   - **State, Forms & Data:** `zustand` (`^5.1.0`), `@tanstack/react-query` (`^5.108.7`), `react-hook-form` (`^7.93.0`), `@hookform/resolvers`, `zod` (`^4.6.7`), `date-fns` (`^4.4.0`).
+   - **Storage:** `react-native-mmkv` (`^4.3.2`) + `react-native-nitro-modules` (lazy-required for Expo Go safety), `expo-secure-store` (`~58.0.4`).
+   - **Native Capabilities:** `react-native-maps` (`1.29.11`), `expo-location`, `expo-camera`, `expo-image-picker`, `expo-notifications`, `expo-linking`, `react-native-qrcode-svg`, `expo-glass-effect`, `expo-image`, `expo-constants`.
+   - **UI, Typography & Icons:** `@expo-google-fonts/manrope`, `@expo-google-fonts/dm-sans`, `@expo-google-fonts/inter`, `@expo/ui`, `lucide-react-native`, `@expo/vector-icons`, `react-native-svg`, `@gorhom/bottom-sheet`.
    - **Testing:** `jest`, `jest-expo`, `@testing-library/react-native`.
-2. **Assets Already Staged (`mobile/assets/images/spots/`):**
-   - `covered-carport.png`, `greenwood-driveway.png`, `metro-commercial-deck.png`, `welcome-sedan.png`.
+   - **Not Yet Installed (Install with `npx expo install` when implementing):** `@shopify/flash-list` (`FlashList`), `@sentry/react-native`, `@react-native-community/netinfo`, `expo-haptics`, `expo-updates`, and Google Sign-In OAuth SDK.
+2. **Assets Already Staged (`mobile/assets/`):**
+   - `images/img.png`, `images/welcome-sedan.png`, and `images/spots/` (`covered-carport.png`, `greenwood-driveway.png`, `metro-commercial-deck.png`, `welcome-sedan.png`).
 3. **Current `mobile/src/` Architecture Status:**
    - **Completed Foundations (Modules 1, 2, 3, and 4B):**
      - `src/types/` (`TypesDomain.ts`, `TypesApi.ts`) and `src/constants/` (`ConstantsDomain.ts`, `ConstantsStorageKeys.ts`, `ConstantsApi.ts`, `ConstantsAppConfig.ts`, `ConstantsMessages.ts`, `ConstantsTheme.ts`, `ConstantsValidation.ts`).
-     - `src/utils/` (pure fit, pricing, filters, and formatters + Jest suite) and `src/services/` + `src/middlewares/` + `src/store/` (plus `__DEV__`-only `services/__mocks__/devMockHandler.ts`).
+     - `src/utils/` (pure fit, pricing, filters, and formatters + Jest suite) and `src/services/` + `src/middlewares/` + `src/store/` (plus `__DEV__`-only `services/__mocks__/devMockHandler.ts` handling vehicles, `APP_CONFIG`, and onboarding/logout auth endpoints).
      - `src/components/` shared UI kit (`AppButton`, `AppErrorBoundary`, `AppSwitch`, `Card`, `FloatingTabBar`, `GlassContainer`, `NoticeBanner`, `Pill`, `QRCodeDisplay`, `ScreenHeader`, `SectionTitle`, `WorkspaceTabPlaceholder`) and 3-role Expo Router shell (`src/app/_layout.tsx`, `src/app/index.tsx`, `(driver)/`, `(homeowner)/`, `(commercial)/`, `onboarding/`, `modals/role-switcher.tsx`).
      - `src/modules/vehicles/` (Module 4B) migrated onto TanStack Query + `react-hook-form` + `zod`.
-   - **In Progress (Modules 4A, 4C, 4F, 5A):** Auth (`onboarding/`), Explore, Profile, and Bookings screens exist; Explore, Booking, and Profile sub-screens are next to migrate off temporary `useAppStore` arrays onto TanStack Query + Module 2 services.
-   - **Pending (Modules 4D, 4E, 5B, 5C):** Homeowner, Commercial, Home Chat, and 24h Disputes screens (currently backed by `WorkspaceTabPlaceholder`).
+   - **In Progress (Modules 4A, 4C, 4F, 5A):**
+     - **4A (`modules/auth/`):** 6 onboarding screens wired to `authService`; Google/Apple OAuth buttons still stub to phone OTP, and optional `ProfileSetupScreen` (`A7`) is pending.
+     - **4C (`modules/explore/`):** `ExploreScreen` (inline filter chips + `FlatList` + static map preview) and `SpotDetailsScreen` exist on `useAppStore`; live `MapView`, opaque `FilterBottomSheet` (`B2`), `"Reserve with Cash"` -> `/booking/summary` navigation, Quick-Add Vehicle prompt, `PublicProfileScreen` (`B11`/`C6`/`D5`), and Query migration are pending.
+     - **4F (`modules/profile/`):** 10 Profile/Settings/RoleSwitcher screens exist on `useAppStore`; TanStack Query migration, Bio + Cancellation Reliability badge, sortable Taken/Given reviews (`E4`), `VerifyIdScreen` (`E1`), multi-role switching edge cases, and aligning `PaymentsScreen` strictly to Cash-at-Spot + Commercial subscription billing (`D6`) are pending.
+     - **5A (`modules/booking/`):** `BookingsScreen` (upgraded 3-tab `Active`/`Completed`/`Cancelled` layout) and `BookingDetailsScreen` (`useBookingTimer`) exist on `useAppStore`; `BookingSummaryScreen` (`B6`), `PendingRequestScreen` (`B7`), `ActiveSessionScreen` (`B8`/`C4`), `ReceiptScreen` (`B10`), `RatingScreen` (`E5`), `BookingCancellationModal` (`E6`), and Query migration are pending.
+   - **Pending (Modules 4D, 4E, 5B, 5C):** Homeowner, Commercial, Home Chat, and 24h Disputes/Support Tickets screens (tabs currently use `WorkspaceTabPlaceholder`).
 
 ---
 
@@ -57,10 +62,17 @@ PullOver is a **3-role neighborhood parking marketplace** with **cash-only settl
 └─────────────────────────────────────────────────────────────────────────┘
 ```
 
-### Key Architectural Rules from `frontend/`
+### Key Architectural & Design Rules from `frontend/` & PullOver Specs
 - **Source of truth for business logic:** `frontend/src/lib/pullover-model.ts` (vehicle fit check, cash total + overstay calculation, spot filtering, 4-tab-per-role rules).
-- **Commercial Lots have NO chat:** Only Home Parking supports in-app chat (`chat` / `chat-thread`). Commercial lots use Instant Book + QR/PIN + phone call only.
-- **28 screens + 3 modals** are implemented in `frontend/src/features/pullover/PullOverApp.tsx` (1,997 lines). We will migrate those 28 screens + 3 modals first for 1:1 parity, then add the remaining 12 planned screens from `USER_FLOWS_AND_SCREENS.md`.
+- **100% Cash-Only Spot Settlement (No Card/UPI Spot Checkout):** Drivers never enter card or UPI payment details to book or settle spots (`frontend/README.md`, `BRAINSTORMING.md`). Every booking uses **Locked Agreed Cash Price** + automatic post-buffer overstay calculation; client `PaymentsScreen` forms for adding personal cards/UPI must be aligned to Cash-at-Spot + Commercial subscription billing (`D6`) before production.
+- **Commercial Lots have NO chat:** Only Home Parking supports in-app chat (`chat` / `chat-thread`) with the persistent anti-dispute safety banner. Commercial lots use Instant Book + Gate QR/PIN + upfront phone call only.
+- **Upfront Owner/Lot Phone & Call CTA:** Both Homeowner and Commercial Lot phone numbers and `tel:` Call actions must be visible **before booking** on Explore `SpotCard`, `SpotDetails`, `BookingSummary`, and `PublicProfile`.
+- **Two-Way vs. One-Way Ratings Rule:** Home Parking supports two-way ratings (**Owner (`host`) = star rating + tags only; `spot`, `driver`, `lot` = star rating + written review**). Commercial Lots receive **one-way user facility reviews only** (`driver` never rated by lot operators). Profiles display **Ratings Taken vs. Ratings Given** sortable by newest/highest/lowest.
+- **Visual Direction & Surface Rules (`frontend/styles.css` → `ConstantsTheme.ts`):**
+  - `mobile/` evolved the web MVP's *Metro Cobalt* tokens (`cobalt`, `marine`, `alabaster`, `sage`, `terra`) into the **Lime (`#AAF466`) + Deep Ink (`#040404`) + `Manrope`/`DMSans`** visual identity while retaining semantic status/map tokens in `ConstantsTheme.ts`.
+  - **Opaque Filter Sheet Rule:** `FilterBottomSheet` (`B2`) must use a **solid opaque surface** (`theme.background`/`theme.surface` — never translucent blur), while floating tab bars (`FloatingTabBar`), bottom docks, and overlay modals use `GlassContainer` (`expo-glass-effect` / fallback).
+  - Use `TabularNums` for all prices, countdowns, and quotas, `>= 44×44pt` touch targets, and respect system reduced-motion settings.
+- **Screen Parity & Scope:** `frontend/src/features/pullover/PullOverApp.tsx` (1,997 lines) implements **27 interactive `Screen` views** (across 3 roles) **+ 3 overlays** (`FilterSheet`, `RoleMenu`, `ReportModal`). `USER_FLOWS_AND_SCREENS.md` defines **40 planned screens** (`A1–A7`, `B1–B11`, `C1–C7`, `D1–D6`, `E1–E9`), and `mobile/` has also introduced 9 Profile hub sub-screens (`EditProfile`, `MyRating`, `Favourites`, `Payments` [to cash/subscription-align], `Referrals`, `Help`, `Settings`, `TermsReference`, `RoleSwitcher`). Keep `frontend/` untouched as product reference while completing production modules inside `mobile/`.
 
 ### Data Sources: Where Every Piece of Data Comes From
 
@@ -148,13 +160,13 @@ To let every team member pick up a module and code with **minimum interdependenc
 | **Module 1: Foundation (Types, Constants, Theme & Pure Logic)** | **1** | **Complete** | None | Module 2 | `src/types/`, `src/constants/`, `src/utils/` | Start first |
 | **Module 2: Core Infrastructure (Storage, Services, Middlewares & Stores)** | **2** | **Complete** *(deferred `app.store.ts` cleanup)* | Priority 1 | Module 3 | `src/services/`, `src/middlewares/`, `src/store/` | Sequential after P1 |
 | **Module 3: Shared UI Kit & Expo Router Navigation Shell** | **3** | **Complete** | Priority 1, 2 | All Priority 4+ | `src/components/`, `src/app/_layout.tsx`, `src/app/index.tsx`, `src/app/(driver\|homeowner\|commercial)/_layout.tsx`, `onboarding/_layout.tsx` | Sequential after P2 |
-| **Module 4A: Auth & Onboarding** | **4** | **In Progress** *(wired to `authService`; OAuth pending)* | Priority 1–3 | None (routes into tabs) | `src/modules/auth/`, `src/app/onboarding/*` | Yes (with all P4) |
-| **Module 4B: Driver Vehicles** | **4** | **Complete** | Priority 1–3 | Optional enhance for 4C/5A | `src/modules/vehicles/`, `src/app/(driver)/vehicles.tsx`, `src/app/vehicle/form.tsx` | Yes (with all P4) |
-| **Module 4C: Driver Explore & Spot Discovery** | **4** | **In Progress** *(mock-store UI; Query/Map/Filter sheet/PublicProfile pending)* | Priority 1–3 | 5A (entry point) | `src/modules/explore/`, `src/app/(driver)/explore.tsx`, `src/app/spot/[id].tsx` | Yes (with all P4) |
+| **Module 4A: Auth & Onboarding** | **4** | **In Progress** *(6 screens on `authService`; OAuth + `A7` Bio/Photo pending)* | Priority 1–3 | None (routes into tabs) | `src/modules/auth/`, `src/app/onboarding/*` | Yes (with all P4) |
+| **Module 4B: Driver Vehicles** | **4** | **Complete** *(add `?returnTo` quick-add redirect when wiring 4C/5A)* | Priority 1–3 | Optional enhance for 4C/5A | `src/modules/vehicles/`, `src/app/(driver)/vehicles.tsx`, `src/app/vehicle/form.tsx` | Yes (with all P4) |
+| **Module 4C: Driver Explore & Spot Discovery** | **4** | **In Progress** *(list UI on `useAppStore`; Query/Map/`B2` opaque Filter sheet/`SpotDetails` booking route/`PublicProfile` pending)* | Priority 1–3 | 5A (entry point) | `src/modules/explore/`, `src/app/(driver)/explore.tsx`, `src/app/spot/[id].tsx` | Yes (with all P4) |
 | **Module 4D: Homeowner Operations** | **4** | **Pending** | Priority 1–3 | 5A/5B (host session/chat) | `src/modules/homeowner/`, `src/app/(homeowner)/*` | Yes (with all P4) |
 | **Module 4E: Commercial Lot Operations** | **4** | **Pending** | Priority 1–3 | None | `src/modules/commercial/`, `src/app/(commercial)/*` | Yes (with all P4) |
-| **Module 4F: Profile & Gov ID Verification** | **4** | **In Progress** *(Profile hub complete; `useAppStore` → Query & VerifyId pending)* | Priority 1–3 | None | `src/modules/profile/`, `src/app/profile/*`, `src/app/*/profile*` | Yes (with all P4) |
-| **Module 5A: Booking Lifecycle, Check-In, Receipt & Rating** | **5** | **In Progress** *(Bookings/Details timer built; Summary/Pending/Receipt/Rating & Query pending)* | Priority 1–3 (integrates with 4B/4C/4D routes) | 5B, 5C | `src/modules/booking/`, `src/app/(driver)/bookings.tsx`, `src/app/booking/[id].tsx` | Yes (with 5B/5C) |
+| **Module 4F: Profile & Gov ID Verification** | **4** | **In Progress** *(10 Profile sub-screens built; Query, Bio/Reliability, `Payments` cash-policy cleanup, `VerifyId` & multi-role gates pending)* | Priority 1–3 | None | `src/modules/profile/`, `src/app/profile/*`, `src/app/*/profile*`, `src/app/modals/role-switcher.tsx` | Yes (with all P4) |
+| **Module 5A: Booking Lifecycle, Check-In, Receipt & Rating** | **5** | **In Progress** *(Bookings 3-tab + `useBookingTimer` built; Summary/Pending/Host+Driver Active Session/Receipt/Rating/Cancel modal & Query pending)* | Priority 1–3 (integrates with 4B/4C/4D routes) | 5B, 5C | `src/modules/booking/`, `src/app/(driver)/bookings.tsx`, `src/app/booking/[id].tsx` | Yes (with 5B/5C) |
 | **Module 5B: Home Parking Chat** | **5** | **Pending** | Priority 1–3, 5A/4D route links | 5C (chat proof) | `src/modules/chat/`, `src/app/*/chat*` | Yes (with 5A/5C) |
 | **Module 5C: 24h Disputes & Report Issue Modal** | **5** | **Pending** | Priority 1–3, 5A (Receipt) | None | `src/modules/disputes/`, `src/app/modals/report-issue.tsx` | Yes (with 5A/5B) |
 
@@ -176,7 +188,7 @@ To let every team member pick up a module and code with **minimum interdependenc
      - `src/constants/ConstantsDomain.ts` — All canonical domain string constants (`CONST_ROLE_*`, `ROLES`, `DEFAULT_ROLE`, `VEHICLE_TYPES`, `PARKING_TYPES`, `SPOT_AVAILABILITY`, `PRICING_DURATIONS`, `CONST_SETTLEMENT_CASH`, `BOOKING_STATUS`, `RECORD_STATES`, `CHAT_SENDERS`, `RATING_DIRECTIONS`, `NOTICE_TONES`, `FILTER_DEFAULTS`, `API_ERROR_CODES`, `HTTP_STATUS`, `HTTP_METHODS`, `API_HEADERS`) with zero runtime imports so `src/types/TypesDomain.ts` derives union types directly from them.
      - `src/constants/ConstantsStorageKeys.ts` — `STORAGE_KEYS` (MMKV) and `SECURE_KEYS` (Expo SecureStore).
      - `src/constants/ConstantsApi.ts` — `API_CONFIG` and `API_PATH_SEGMENTS` for API client & endpoints.
-     - `src/constants/ConstantsTheme.ts` — Convert `frontend/src/styles.css` `oklch` tokens (`cobalt`, `marine`, `alabaster`, `canvas`, `sage`, `terra`, `line`, `softBlue`, `mapGround`, `mapRoad`) to Hex/RGBA light & dark palettes, plus `tabular-nums` typography helpers and card radii (`20`).
+     - `src/constants/ConstantsTheme.ts` — Lime (`#AAF466`) + Deep Ink (`#040404`) mobile palette + semantic tokens adapted from `frontend/src/styles.css` (`cobalt`, `marine`, `alabaster`, `canvas`, `sage`, `terra`, `line`, `softBlue`, `mapGround`, `mapRoad`, `switch*`), `Manrope`/`DMSans` typography helpers, `TabularNums`, and `Radii.card` (`20`).
      - `src/constants/ConstantsAppConfig.ts` — `SWITCHABLE_ROLES`, `ROLE_TABS`, `ROLE_NAMES`, `ROLE_LANDING_ROUTES`, `SETTLEMENT_METHODS`, `AMENITY_CHOICES`, `AMENITY_KEYS`, `ISSUE_REASONS`, `ISSUE_WINDOW_SECONDS`, `ONBOARDING_TERMS`, `COMMERCIAL_PRO_PLAN`, `HELP_FAQ_ITEMS` *(never store `CHECK_IN_PIN` here; keep mock PINs strictly inside `services/__mocks__/mockData.ts`)*.
      - `src/constants/ConstantsMessages.ts` — Centralized `CONST_WELCOME_MSG` and `MESSAGES` dictionary (`onboarding`, `vehicleFit`, `vehicles`, `explore`, `bookings`, `notFound`, `notExist`, `validation`, `auth`, `booking`, `network`, `uiKit`, `navigation`, `profile`) plus `resolveApiErrorMessage()`.
      - `src/constants/ConstantsValidation.ts` — Centralized regexes (`VALIDATION_RULES`, `stripNonDigits`) and reusable Zod schemas (`vehicleFormSchema`, `phoneFormSchema`, `otpFormSchema`).
@@ -234,61 +246,63 @@ To let every team member pick up a module and code with **minimum interdependenc
 * **Depends On:** Priority 1–3
 * **Blocks:** None (ends by updating `auth.store` + `role.store` and routing via `expo-router`)
 * **Owned Folders:** `src/modules/auth/`, `src/app/onboarding/*`
-* **What it does:** Implements the 6 onboarding screens (`welcome`, `phone`, `otp`, `terms`, `roles`, `subscription`).
+* **What it does:** Implements the 6 existing onboarding screens (`welcome`, `phone`, `otp`, `terms`, `roles`, `subscription`) plus optional `ProfileSetupScreen` (`A7`).
 * **Why it's isolated:** Onboarding is a self-contained linear flow that ends by setting `auth.store` + `role.store` and routing into the chosen role's tab group.
-* **Where it fits:** Entry point for new or signed-out users (Module A in `USER_FLOWS_AND_SCREENS.md`).
+* **Where it fits:** Entry point for new or signed-out users (Module A in `USER_FLOWS_AND_SCREENS.md`, without requiring vehicle or Gov ID during signup).
 * **Screens & Components:**
-  - `WelcomeScreen` (welcome-sedan hero, trust cards, Continue with Google button + `GoogleMark` SVG).
-  - `PhoneScreen` (+91 country prefix, `react-hook-form` + `zod` phone validation).
-  - `OtpScreen` (6-digit numeric input + server-driven `resendAvailableAt` / `Retry-After` countdown).
-  - `TermsScreen` (4 cash-only & liability rules + mandatory agreement toggle).
-  - `RoleSelectionScreen` (Driver / Homeowner / Commercial Lot cards).
-  - `SubscriptionScreen` (Commercial Lot `Pro Lot ₹1,999/mo` tier).
+  - `WelcomeScreen`: Brand hero, trust cards, Continue with Google / Apple / Sign In CTAs *(remaining: wire real Google/Apple OAuth SDK instead of routing directly to `/onboarding/phone`)*.
+  - `PhoneScreen`: +91 country prefix, `react-hook-form` + `zod` (`phoneFormSchema`) validation, Google connected status badge.
+  - `OtpScreen`: 6-digit numeric input, `devMockHandler` / `authService` verification, `isMockApiEnabled()`-gated resend preview, `useScreenOwnership` guard *(remaining: drive countdown from server `resendAvailableAt` / `Retry-After`)*.
+  - `TermsScreen`: 4 cash-only & anti-extortion/liability rules + mandatory agreement checkbox.
+  - `RoleSelectionScreen`: Driver / Homeowner / Commercial Lot cards updating both `useRoleStore` and `useAuthStore.user.role`.
+  - `SubscriptionScreen`: Commercial Lot `Pro Lot ₹1,999/mo` tier activation with `useScreenOwnership` guard.
+  - `ProfileSetupScreen` *(planned `A7`)*: Optional skippable profile photo + small bio before entering Driver/Homeowner tabs.
   - Thin routes in `src/app/onboarding/`.
 * **Data Sources:**
   - **Welcome / Google Auth:** Google OAuth SDK → `POST /api/v1/auth/google` (Backend) → tokens saved in `expo-secure-store`.
   - **Phone & OTP:** `POST /api/v1/auth/otp/send` & `/otp/verify` (Backend + external SMS Gateway) returning `resendAvailableAt` & user profile.
-  - **Terms, Role & Subscription:** `POST /api/v1/users/me/terms`, `/role`, `/subscriptions` (Backend) + `MMKV` (`activeRole`). *(Mocked via `auth.service.ts` when `USE_MOCK_API=true`.)*
-* **Done Check:** Complete onboarding flow for all 3 roles lands on the correct role dashboard/explore tab.
+  - **Terms, Role & Subscription:** `POST /api/v1/users/me/terms`, `/role`, `/subscriptions` (Backend) + `MMKV` (`activeRole`). *(Mocked via `devMockHandler.ts` when `USE_MOCK_API=true`.)*
+* **Done Check:** Complete onboarding flow for all 3 roles (Google/Phone -> OTP -> Terms -> Role -> optional Bio/Pro Lot) persists state cleanly and lands on `ROLE_LANDING_ROUTES[role]`.
 
 ---
 
 ### Module 4B: Driver Vehicles (`modules/vehicles/`)
 * **Kanban Priority:** `4` *(Parallelizable with 4A, 4C–4F)*
+* **Status:** **Complete** *(uses `vehiclesService`, `useVehicles` TanStack Query hooks, `react-hook-form` + `zod`, and Jest tests)*
 * **Depends On:** Priority 1–3
-* **Blocks:** None (reads/writes `vehicles.service.ts` and `selectedVehicleId` in store; `Explore` & `Booking` consume that shared state)
+* **Blocks:** None (reads/writes `vehicles.service.ts` and `selectedVehicleId` in `useRoleStore`; `Explore` & `Booking` consume that shared state)
 * **Owned Folders:** `src/modules/vehicles/`, `src/app/(driver)/vehicles.tsx`, `src/app/vehicle/form.tsx`
-* **What it does:** Lets drivers view, filter, add, edit, and select their default car/bike for Smart Vehicle Fit checks.
+* **What it does:** Lets drivers view, filter, add, edit, delete, and select their default car/bike for Smart Vehicle Fit checks.
 * **Why split from Explore:** Vehicles has its own CRUD screens and form validation (`react-hook-form` + `zod`). Splitting it lets one teammate build Vehicles while another builds Explore in parallel without touching the same files.
 * **Where it fits:** Driver Tab 3 (`Vehicles`) + Add/Edit Vehicle form.
 * **Screens & Components:**
   - `VehiclesListScreen`: Filter All/Car/Bike, set default vehicle (`selectedVehicleId` in `MMKV`/store) for fit checks.
-  - `VehicleFormScreen`: Add/edit car or bike with plate, model, and dimensions (`length`, `width`, `height`).
+  - `VehicleFormScreen`: Add/edit/delete car or bike with plate, model, color, and dimensions (`length`, `width`, `height`) — add `?returnTo=booking` / `router.back()` support so quick-adding a vehicle during booking returns cleanly to `BookingSummaryScreen`.
   - Thin routes in `src/app/(driver)/vehicles.tsx` and `src/app/vehicle/form.tsx`.
 * **Data Sources:**
-  - **Vehicles:** `GET/POST/PUT /api/v1/vehicles` (Backend) + `MMKV` for `selectedVehicleId`. *(Mocked via `vehicles.service.ts` when `USE_MOCK_API=true`.)*
-* **Done Check:** Adding a vehicle and setting it as default persists in `MMKV`/store and updates `selectedVehicleId`.
+  - **Vehicles:** `GET/POST/PUT/DELETE /api/v1/vehicles` (Backend) + `MMKV` for `selectedVehicleId`. *(Mocked via `devMockHandler.ts` when `USE_MOCK_API=true`.)*
+* **Done Check:** Adding a vehicle and setting it as default persists in `MMKV`/store, updates `selectedVehicleId`, and works both standalone and via quick-add from booking.
 
 ---
 
 ### Module 4C: Driver Explore & Spot Discovery (`modules/explore/`)
 * **Kanban Priority:** `4` *(Parallelizable with 4A, 4B, 4D–4F)*
 * **Depends On:** Priority 1–3
-* **Blocks:** Module 5A (Booking Summary entry point via `router.push`)
-* **Owned Folders:** `src/modules/explore/`, `src/app/(driver)/explore.tsx`, `src/app/spot/[id].tsx`
-* **What it does:** Lets drivers discover spots on a real map or list, filter by vehicle/radius/amenities, and inspect spot details & public profiles.
-* **Why it's isolated:** Reads `selectedVehicleId` from the shared store and uses `checkVehicleFit()` from `utils/`—no direct imports from `modules/vehicles/` or `modules/booking/`.
-* **Where it fits:** Core discovery experience for Drivers (Tab 1 + Spot Details + Host Public Profile).
+* **Blocks:** Module 5A (Booking Summary entry point via `router.push('/booking/summary?spotId=...')`)
+* **Owned Folders:** `src/modules/explore/`, `src/app/(driver)/explore.tsx`, `src/app/spot/[id].tsx`, `src/app/host/[id].tsx` *(planned for `PublicProfileScreen`)*
+* **What it does:** Lets drivers discover spots on a real map or list, filter by vehicle/radius/amenities, inspect spot details & upfront host contact, and inspect host/lot public profiles.
+* **Why it's isolated:** Reads `selectedVehicleId` from `useRoleStore` and uses `useVehiclesQuery()` / `checkVehicleFit()` from `utils/`—no direct imports from `modules/vehicles/` or `modules/booking/`.
+* **Where it fits:** Core discovery experience for Drivers (Tab 1 + Spot Details + Host/Lot Public Profile).
 * **Screens & Components:**
-  - `ExploreScreen`: `react-native-maps` `MapView` *(planned)* with custom price-pill `Marker`s + virtualized list (`FlatList` currently; `@shopify/flash-list` + `useInfiniteQuery` cursor pagination planned) toggle, search bar, time-windowed geo-queries (`lat`, `lng`, `bbox`, `radiusMeters`, `startsAt`, `endsAt`), Car/Bike quick switch, `expo-location` current-location button.
-  - `FilterBottomSheet` (`@gorhom/bottom-sheet`): Vehicle type, area picker, radius slider (`0.5–5 km`), parking type, Empty Now switch, amenities chips, duration pricing (`Hour`/`Day`/`Month`).
-  - `SpotDetailsScreen`: Spot photo (`expo-image`), availability pill, Smart Vehicle Fit banner, Host/Lot card with `Linking.openURL('tel:...')`, amenities, cash pricing table, rules, and sticky bottom booking dock (routes to `/booking/summary?spotId=...`).
-  - `PublicProfileScreen`: Host/Lot bio, reliability badges, sortable ratings & reviews (Owner = rating only; Parking Spot, Driver & Commercial Lot = rating + written review).
+  - `ExploreScreen`: Upgrade map placeholder to `react-native-maps` `MapView` *(requires dev build / safe Expo Go fallback)* with custom price-pill `Marker`s + virtualized list (`FlatList` currently; `@shopify/flash-list` + `useInfiniteQuery` cursor pagination planned), search bar, time-windowed geo-queries (`lat`, `lng`, `bbox`, `radiusMeters`, `startsAt`, `endsAt`), Car/Bike quick switch (showing active default vehicle), `expo-location` current-location button, and upfront `Call Owner`/`Call Lot` CTA directly on `SpotCard` (`frontend/` parity).
+  - `FilterBottomSheet` (`@gorhom/bottom-sheet`, **strictly solid opaque surface — never translucent blur** per `frontend/README.md`): Vehicle type, area picker, radius slider (`0.5–5 km`), parking type (`All`/`Home`/`Commercial`), Covered/Open filter, Empty Now switch, amenities chips, duration pricing (`Hour`/`Day`/`Month`).
+  - `SpotDetailsScreen`: Spot photo (`expo-image`), availability pill, Smart Vehicle Fit banner (plus **Quick Add Vehicle CTA** if no vehicle saved yet), Host/Lot card with upfront `Linking.openURL('tel:...')` and **Profile button -> `PublicProfileScreen`**, amenities, cash pricing table (`Hourly`/`Daily`/`Monthly`), rules, and sticky bottom `"Reserve with Cash"` dock (replace current preview `Alert` with `router.push('/booking/summary?spotId=...')`).
+  - `PublicProfileScreen` *(planned `B11`/`C6`/`D5`)*: Host/Lot bio, phone + Call CTA upfront, response speed & cancellation reliability badges, and sortable ratings & reviews (`Ratings Taken` vs `Ratings Given` for homeowners; **Owner = star rating + tags only; Spot & Commercial Lot = one-way rating + written review**).
 * **Data Sources:**
   - **Map & Coordinates:** Device GPS (`expo-location`) + Google Maps / Apple Maps tile service (`react-native-maps`).
-  - **Spots, Pricing & Availability:** `GET /api/v1/spots` & `GET /api/v1/spots/:id` (Backend PostGIS geo-query) cached in TanStack Query; phone calls open native dialer via `Linking.openURL('tel:...')`.
-  - **Public Profile & Reviews:** `GET /api/v1/hosts/:id/public` & `GET /api/v1/reviews` (Backend).
-* **Done Check:** Filtering by radius/EV/vehicle type updates map pins and list; selecting a spot shows accurate `checkVehicleFit` status.
+  - **Spots, Pricing & Availability:** `GET /api/v1/spots` & `GET /api/v1/spots/:id` (Backend PostGIS geo-query) via TanStack Query (`spotsService`); phone calls open native dialer via `Linking.openURL('tel:...')`.
+  - **Public Profile & Reviews:** `GET /api/v1/hosts/:id/public` (`hostService.getHostPublicProfile`) & `GET /api/v1/reviews` (`spotsService.getSpotReviews`).
+* **Done Check:** Filtering by radius/EV/vehicle type updates map pins and list off `spotsService`; selecting a spot shows accurate `checkVehicleFit`, opens `PublicProfileScreen`, and routes cleanly into `BookingSummaryScreen`.
 
 ---
 
@@ -297,19 +311,19 @@ To let every team member pick up a module and code with **minimum interdependenc
 * **Depends On:** Priority 1–3
 * **Blocks:** Module 5A/5B (links to Host Active Session / Chat)
 * **Owned Folders:** `src/modules/homeowner/`, `src/app/(homeowner)/*`
-* **What it does:** Implements the Homeowner dashboard, space & pricing configuration, incoming request approval, and parking logs.
-* **Why it's isolated:** Homeowner (1-bay driveway, manual accept/decline, arrival grace) has completely separate routes, services, and UI from Commercial Lots and Driver Explore.
-* **Where it fits:** Complete workflow for the `homeowner` role (Tabs 1–3 + Incoming Requests).
+* **What it does:** Implements the Homeowner dashboard (`C1`), space & pricing setup (`C2`), incoming request approval (`C3`), and parking logs & monthly cash summary (`C5`, `C7`).
+* **Why it's isolated:** Homeowner (1-bay driveway, manual accept/decline, arrival grace) has completely separate routes, services (`hostService`, `logsService`), and UI from Commercial Lots and Driver Explore.
+* **Where it fits:** Complete workflow for the `homeowner` role (`home-dashboard`, `space`, `home-log`, plus incoming request queue).
 * **Screens & Components:**
-  - `HomeDashboardScreen`: Empty/Occupied availability toggle, incoming request alert card, listing preview, trust stats.
-  - `IncomingRequestsScreen`: 15-min response countdown, driver verified badge + vehicle fit check, Accept/Decline actions.
-  - `HomeSpaceScreen`: Pin preview, supported vehicles, bay dimensions, amenity switches, `expo-image-picker` photo slots, hourly Car/Bike cash rates, rules.
-  - `ParkingLogScreen` (parameterized for Homeowner): Monthly cash total, All/Car/Bike filter, CSV export trigger.
+  - `HomeDashboardScreen` (`C1`): `Empty`/`Occupied` availability toggle (auto-pauses on check-in or consecutive ignored requests), incoming request alert card with live countdown, listing preview ("Live on Explore"), response-speed & reliability trust stats (`Acceptance %`, `Cancellations`, `Rating`).
+  - `IncomingRequestsScreen` (`C3`): Urgent (`10–15m`) / advance (`2–6h`) server-timestamp countdown, driver **Verified Badge**, **bio**, **cancellation reliability badge**, vehicle dimensions + `checkVehicleFit` status, Accept (unlocks Home Chat + opens Host Active Session) / Decline actions.
+  - `HomeSpaceScreen` (`C2`): Map pin + Edit Pin, **Supported Vehicles (`Car Only`, `Bike Only`, `Both Car & Bike`)**, parking type, bay dimensions & height clearance, amenity switches, up to 8 `expo-image-picker` photo slots uploaded via pre-signed URLs, **Car & Bike rates across durations (`Hourly`, `Daily`, `Monthly`, `Yearly`, `Custom`)**, rules.
+  - `ParkingLogScreen` (`C5` & `C7`): Monthly/today offline cash total (`Vehicles Parked · Total Cash Collected`), All/Car/Bike filter, cursor-paginated logs, CSV export trigger (`logsService.exportLogsCsv`).
 * **Data Sources:**
   - **Homeowner Dashboard & Requests:** `GET /api/v1/host/dashboard`, `PATCH /api/v1/host/space/availability`, `POST /api/v1/bookings/:id/accept|decline` (Backend) + WebSocket/Push (`expo-notifications`) for incoming requests.
   - **Homeowner Space Photos:** `expo-image-picker` → pre-signed URL (`POST /api/v1/uploads/presign`) → direct `PUT` to S3/GCS Object Storage → `PUT /api/v1/host/space` (Backend).
-  - **Parking Logs & CSV Export:** `GET /api/v1/logs` (Backend cursor-paginated) + `GET /api/v1/logs/export` (Backend CSV stream).
-* **Done Check:** Availability toggle, space setup, and accepting/declining a home request work cleanly with mock/API services.
+  - **Parking Logs & CSV Export:** `GET /api/v1/logs` (`logsService.getLogs`) + `GET /api/v1/logs/export`.
+* **Done Check:** Availability toggle, space setup (including Car/Bike support & height clearance), and accepting/declining a home request work cleanly with `hostService` + TanStack Query.
 
 ---
 
@@ -318,36 +332,41 @@ To let every team member pick up a module and code with **minimum interdependenc
 * **Depends On:** Priority 1–3
 * **Blocks:** None
 * **Owned Folders:** `src/modules/commercial/`, `src/app/(commercial)/*`
-* **What it does:** Implements the Commercial Lot operator dashboard, Car/Bike quota setup, gate QR terminal, and lot parking logs.
-* **Why it's isolated:** Commercial Lot (multi-bay Car/Bike quotas, Instant Book, Gate QR terminal, no in-app chat) is completely independent of Homeowner and Driver modules.
-* **Where it fits:** Complete workflow for the `commercial` role (Tabs 1–3 + Gate QR).
+* **What it does:** Implements the Commercial Lot operator dashboard (`D1`), Car/Bike quota & pricing setup (`D2`), gate QR terminal (`D3`), lot parking logs (`D4`), and plan management (`D6`).
+* **Why it's isolated:** Commercial Lot (multi-bay Car/Bike Dedicated PullOver Quota, Instant Book, Gate QR terminal, no in-app chat) is completely independent of Homeowner and Driver modules (`lotsService`, `logsService`).
+* **Where it fits:** Complete workflow for the `commercial` role (`lot-dashboard`, `setup`, `lot-log`, plus gate QR terminal & subscription management).
 * **Screens & Components:**
-  - `LotDashboardScreen`: Car & Bike quota progress bars (`occupied / total` & `free`), Scan QR / Manual Plate buttons, Instant Booking Feed.
-  - `LotSetupScreen`: Quota +/- steppers (`carTotal`, `bikeTotal`), max height clearance warning, Instant Booking toggle, amenities, pricing tiers.
-  - `LotGateScreen`: Printable/shareable `QRCodeDisplay` terminal code, Entry/Exit toggle, plate search, manual entry/exit confirmation.
-  - `LotParkingLogScreen`: Monthly cash total, All/Car/Bike filter, CSV export trigger.
+  - `LotDashboardScreen` (`D1`): Verified Lot + `Instant Booking Live` badge, Car & Bike Dedicated Quota progress bars (`occupied / total` & `bays free for instant book`), Scan QR / Manual Plate buttons, Instant Booking Feed. *(Walk-in lot traffic stays untouched outside the app quota.)*
+  - `LotSetupScreen` (`D2`): Supported Vehicles (`Car Only` / `Bike Only` / `Both`), Garage type + max height clearance warning, bay L × W dimensions, Quota +/- steppers (`carTotalBays`, `bikeTotalBays`), Instant Booking toggle, amenities, Car & Bike pricing tiers (`Hourly`, `Daily`, `Monthly`, `Yearly`).
+  - `LotGateScreen` (`D3`): Official printable/shareable Entry/Exit Terminal `QRCodeDisplay`, Entry/Exit mode toggle, plate/driver search, Confirm Manual Entry / Confirm Manual Exit & Collect Cash.
+  - `LotParkingLogScreen` (`D4`): Today/Monthly cash total, All/Car/Bike filter, plate/driver search input, quick **Confirm Exit** action on active `parked` rows, CSV ledger export.
+  - `SubscriptionManagementScreen` (`D6`, accessed from Settings/Lot Dashboard): Current `Pro Lot` plan status, renewal date, and billing history/upgrade controls.
 * **Data Sources:**
-  - **Commercial Lot & Gate:** `GET/PUT /api/v1/lots/:id/setup`, `GET /api/v1/lots/:id/quota`, `POST /api/v1/lots/:id/gate/entry|exit` (Backend).
-  - **Parking Logs & CSV Export:** `GET /api/v1/logs` & `GET /api/v1/logs/export` (Backend).
-* **Done Check:** Lot setup updates Car/Bike quotas; gate entry/exit decrements/frees quota accurately.
+  - **Commercial Lot & Gate:** `GET/PUT /api/v1/lots/:id/setup`, `PATCH /api/v1/lots/:id/quota`, `POST /api/v1/lots/:id/gate-entry|exit` (`lotsService`).
+  - **Parking Logs & CSV Export:** `GET /api/v1/logs` & `GET /api/v1/logs/export` (`logsService`).
+* **Done Check:** Lot setup updates Car/Bike quotas; gate entry/exit decrements/frees quota accurately without touching walk-in bays.
 
 ---
 
-### Module 4F: Profile & Gov ID Verification (`modules/profile/`)
+### Module 4F: Profile, Trust, Settings & Gov ID Verification (`modules/profile/`)
 * **Kanban Priority:** `4` *(Parallelizable with 4A–4E)*
 * **Depends On:** Priority 1–3
 * **Blocks:** None
 * **Owned Folders:** `src/modules/profile/`, `src/app/profile/*`, `src/app/(driver|homeowner|commercial)/*profile*.tsx`, `src/app/modals/role-switcher.tsx`
-* **What it does:** Implements the shared Profile screen, Role Switcher trigger, and Gov ID Verification flow.
-* **Why it's isolated:** Only reads `auth.store`, `role.store`, and `users/verifications` endpoints—does not depend on Booking, Explore, or Chat.
-* **Where it fits:** Tab 4 (`Profile`) across Driver, Homeowner, and Commercial roles + `VerifyIdScreen`.
-* **Screens & Components:**
-  - `ProfileScreen`: User/Host/Lot card, Verified Badge status, registered vehicles summary, sortable Ratings Taken/Given, Switch Role section (opens `/modals/role-switcher`).
-  - `VerifyIdScreen`: Document type selector (`Aadhaar`, `Driving License`, `Passport`), `expo-image-picker` / `expo-camera` front/back upload via pre-signed URLs (never cached in `expo-image` disk cache or `MMKV`) + selfie liveness check.
+* **What it does:** Implements the shared Profile hub, Settings/Help/Favourites sub-pages, Role Switcher, Trust & Sortable Ratings (`E4`), and Gov ID Verification (`E1`).
+* **Why it's isolated:** Reads `auth.store`, `role.store`, `ui.store`, and `users/verifications/reviews` endpoints—does not depend on Booking, Explore, or Chat.
+* **Where it fits:** Tab 4 (`profile`, `home-profile`, `lot-profile`) across Driver, Homeowner, and Commercial roles + shared `/profile/*` and `/modals/role-switcher` routes.
+* **Already Built in `mobile/src/modules/profile/` (`10` screens):** `ProfileScreen`, `EditProfileScreen`, `MyRatingScreen`, `FavouritesScreen`, `PaymentsScreen`, `ReferralsScreen`, `HelpScreen`, `SettingsScreen`, `TermsReferenceScreen`, `RoleSwitcherScreen`.
+* **Remaining Project Alignment & Features to Complete:**
+  - **Migrate off `useAppStore`:** Move `profile`, `savedSpotIds`, `userRatings`, `paymentMethods`, and `referrals` to TanStack Query + `/api/v1/users/me`, `/reviews`, and `/favourites`.
+  - **Cash-Only `PaymentsScreen` Alignment:** PullOver enforces **100% cash-at-spot settlement** for parking (`frontend/README.md`, `BRAINSTORMING.md`). Align `PaymentsScreen` to display Cash-at-Spot rules + Commercial Lot `Pro Lot` subscription receipts (`D6`) and remove or gate personal Card/UPI payment-method forms before production release.
+  - **BlaBlaCar-Style Trust & Ratings (`B11`/`C6`/`E4`):** Add **Small Bio**, **Cancellation Reliability Badge** (*Rarely / Sometimes / Frequently cancels*), and upgrade `MyRatingScreen` (`E4`) with **Ratings Taken vs. Ratings Given** tabs + sorting (`Newest`, `Highest`, `Lowest`; Commercial role shows one-way Facility Reviews only).
+  - **Enforce Multi-Role Edge Cases (`DECISIONS.md` 2026-12-23):** Persist `activeRole` + `roles[]` on backend profile, prompt Commercial `Pro Lot` subscription gate (`D6`) when switching to Commercial for the first time, handle cross-role push deep-linking without clearing active sessions, and prevent self-booking on own spots.
+  - **`VerifyIdScreen` (`E1`, `/profile/verify`):** Document type selector (`Aadhaar`, `Driving License`, `Passport`), `expo-image-picker` / `expo-camera` front/back upload via pre-signed URLs (**never cached in `expo-image` disk cache or `MMKV`**) + selfie liveness check (`Unverified` / `Pending` / `Verified`), surfaced via CTA on Profile & Settings.
 * **Data Sources:**
-  - **Profile & Reviews:** `GET /api/v1/users/me` & `GET /api/v1/reviews` (Backend).
+  - **Profile, Bio & Reviews:** `GET /api/v1/users/me` & `GET /api/v1/reviews` (Backend).
   - **Gov ID Verification:** Device Camera/Library (`expo-camera` / `expo-image-picker`) → pre-signed URL (`POST /api/v1/uploads/presign`) → direct `PUT` to S3/GCS Object Storage → `POST /api/v1/verifications` (Backend).
-* **Done Check:** Gov ID verification updates `Verified` badge across Profile; role switching works from Profile.
+* **Done Check:** Gov ID verification toggles `Verified` badge across Profile; Role Switcher enforces Commercial plan gate; zero personal card/UPI booking forms remain; Profile & sub-pages use TanStack Query.
 
 ---
 
@@ -355,55 +374,58 @@ To let every team member pick up a module and code with **minimum interdependenc
 * **Kanban Priority:** `5` *(Parallelizable with 5B, 5C)*
 * **Depends On:** Priority 1–3 (integrates navigation from `Explore` 4C, `Vehicles` 4B, and `Homeowner` 4D via route params)
 * **Blocks:** Module 5B (active session chat link), Module 5C (24h dispute link on Receipt)
-* **Owned Folders:** `src/modules/booking/`, `src/app/(driver)/bookings.tsx`, `src/app/booking/[id].tsx` *(plus planned `src/app/booking/*` sub-routes)*
-* **What it does:** Handles the full reservation lifecycle from Booking Summary → Pending Request / Instant Book → Active Session (QR/PIN) → Receipt → Rating.
+* **Owned Folders:** `src/modules/booking/`, `src/app/(driver)/bookings.tsx`, `src/app/booking/[id].tsx` *(plus planned `src/app/booking/*` routes & `modals/cancel-booking.tsx`)*
+* **What it does:** Handles the full reservation lifecycle from Booking Summary → Pending Request / Instant Book → Active Session (Driver & Host Check-In/QR/PIN) → Receipt → Rating & Cancellation.
 * **Why Priority 5:** It contains the most complex state machine (`pending` → `confirmed` → `active` → `completed` / `cancelled` / `expired` / `no-show`), real-time countdown/elapsed timers, and receives navigation params from Explore/Homeowner.
-* **Where it fits:** Shared transaction engine used by Drivers (Tab 2 + booking flow) and Homeowners (Host Active Session).
+* **Where it fits:** Shared transaction engine used by Drivers (Tab 2 + booking flow) and Homeowners (Host Active Session `C4`).
 * **Screens & Components:**
-  - `BookingSummaryScreen`: Vehicle selector, arrival/departure duration picker, Locked Agreed Cash Price card (estimate), free cancellation notice, and `409 Conflict` (`QUOTA_EXHAUSTED` / `SPOT_OCCUPIED`) recovery handling.
-  - `PendingRequestScreen`: 15-minute live countdown (`useAppStateTimer` using `serverClockOffset`), Cancel Request (zero penalty), and cache invalidation when multi-requests auto-cancel.
-  - `ActiveSessionScreen`: Elapsed clock, 15-min pre-expiry warning + Request Extension, Overstay cash preview, `expo-camera` QR scanner + server-verified 4-digit PIN (handles `429` lockout), Call & Chat (Home Parking only) actions, Complete Check-Out dock.
-  - `MyBookingsScreen`: Active Parks vs. Previous Parks segmented tabs (`useInfiniteQuery` cursor pagination).
-  - `ReceiptScreen`: Server-returned immutable settlement ledger (`baseAmount`, `overstayAmount`, `totalAmount`), 24-hour dispute window banner, Leave Rating CTA.
-  - `RatingScreen`: 1–5 star selector, quick-tag chips, and comment box (`host` owner = star rating + tags only; `spot`, `driver`, and `lot` = star rating + written review).
+  - `MyBookingsScreen` (`BookingsScreen.tsx` + `BookingCard.tsx`, already built): Segmented **3-tab layout (`Active`, `Completed`, `Cancelled`)** — upgrade from `useAppStore` to `bookingsService.getBookings` (`useInfiniteQuery` cursor pagination).
+  - `BookingSummaryScreen` (`B6`, `/booking/summary?spotId=...`): Vehicle selector (or Quick-Add Vehicle redirect `?returnTo=booking`), arrival/departure duration picker (Hour/Day/Month/Custom), Smart Fit check guard, upfront Host phone + Call CTA, **Locked Agreed Cash Price** card (`Base + ₹0 Platform Fee`), free cancellation notice, and `409 Conflict` (`QUOTA_EXHAUSTED` / `SPOT_OCCUPIED`) recovery handling.
+  - `PendingRequestScreen` (`B7`, `/booking/pending`): Urgent (`10–15m`) or advance (`2–6h`) live countdown (`serverClockOffset`), View Listing, **Cancel Request** (`₹0 penalty`), multi-request auto-cancel status, and auto-expiry -> `EXPIRED`.
+  - `ActiveSessionScreen` (`BookingDetailsScreen.tsx` upgraded for `B8` + **`C4` Host Active Session**): Live elapsed timer, `useBookingTimer` pre-expiry warning (`15m`), Request Extension (`+30m`/`+60m`), Overstay cash preview past grace buffer, `expo-camera` QR scanner + server-verified 4-digit PIN (handles `429` lockout + **offline active ticket QR/PIN cached in `MMKV`** for basement garages), Host **20m Arrival Grace + `Release Spot / Mark No-Show`** (`C4`), upfront `Call Owner/Lot`, **Chat with Host (Home Parking only — hidden for Commercial)**, and Complete Check-Out dock.
+  - `BookingCancellationModal` (`E6`, planned): Informs user whether cancellation is **within free grace** or will impact the **cancellation reliability badge** before submitting `cancelBooking` reason.
+  - `ReceiptScreen` (`B10`, `/booking/receipt`): Server-returned immutable settlement ledger (`baseAmount`, `overstayAmount`, `totalAmount`), check-in/out & vehicle record, 24-hour dispute window countdown banner, Leave Rating CTA, and Report Issue (24h) CTA.
+  - `RatingScreen` (`E5`, `/booking/rating`): 1–5 star selector, quick-tag chips, and optional review text (**strictly enforces `SubmitRatingInput`: `host` owner = star rating + tags only with comment box hidden; `spot`, `driver`, and `lot` = star rating + written review**).
 * **Data Sources:**
-  - **Bookings & Ledger:** `POST /api/v1/bookings`, `GET /api/v1/bookings`, `POST /api/v1/bookings/:id/check-in`, `/extend`, `/check-out` (Backend).
-  - **Real-Time Updates & Timers:** Backend WebSocket (`booking.accepted`, `booking.auto_cancelled`, `booking.expired`) + `expo-notifications` (FCM/APNs push) + `serverClockOffset` (from Backend `/app-config`).
-  - **QR Scanning & Offline Ticket:** `expo-camera` reads signed QR payload → Backend verifies; active ticket QR/PIN cached in `MMKV` for underground garages.
-  - **Ratings:** `POST /api/v1/ratings` (Backend).
-* **Done Check:** End-to-end Home Request and Commercial Instant Book flows work with accurate background-resilient timers.
+  - **Bookings & Ledger:** `POST /api/v1/bookings`, `GET /api/v1/bookings`, `POST /api/v1/bookings/:id/check-in`, `/extend`, `/cancel`, `/check-out` (`bookingsService`).
+  - **Real-Time Updates & Timers:** Backend WebSocket (`booking.accepted`, `booking.auto_cancelled`, `booking.expired`) + `expo-notifications` (FCM/APNs push) + `serverClockOffset` (synced from `ENDPOINTS.APP_CONFIG`).
+  - **QR Scanning & Offline Ticket:** `expo-camera` reads signed QR payload → Backend verifies; active ticket QR/PIN metadata cached in `MMKV` (`appStorage.setOfflineTicket`) for underground garages (`PIN` remains in `SecureStore` only).
+  - **Ratings:** `POST /api/v1/ratings` (`bookingsService.submitRating`).
+* **Done Check:** End-to-end Home Request (including Host Active Session + No-Show) and Commercial Instant Book flows work off `bookingsService` with accurate background-resilient timers.
 
 ---
 
 ### Module 5B: Home Parking Chat (`modules/chat/`)
 * **Kanban Priority:** `5` *(Parallelizable with 5A, 5C)*
 * **Depends On:** Priority 1–3, plus route links from active Home Parking sessions (4D / 5A)
-* **Blocks:** Module 5C (optional chat screenshot proof)
+* **Blocks:** Module 5C (optional chat proof attachment on disputes)
 * **Owned Folders:** `src/modules/chat/`, `src/app/*/chat*`
-* **What it does:** Implements `ChatInboxScreen` and `ChatThreadScreen` for Driver ↔ Homeowner coordination.
+* **What it does:** Implements `ChatInboxScreen` (`E2`) and `ChatThreadScreen` (`E3`) for Driver ↔ Homeowner coordination.
 * **Why Priority 5:** Attaches to active Home Parking bookings and enforces the Commercial Lot chat guard.
-* **Where it fits:** Driver/Homeowner Tab 4 (`Chat`) + `chat-thread` screen.
+* **Where it fits:** Accessible from Driver/Homeowner Tab 4 (`chat-profile` toggle/route) and Home Active Session (`BookingDetails`).
 * **Screens & Components:**
-  - `ChatInboxScreen` & `ChatThreadScreen` (**strictly guarded for Home Parking only** — hidden/blocked for Commercial role): Anti-dispute safety banner, Share Live ETA, platform-aware Maps directions, message list + composer.
+  - `ChatInboxScreen` (`E2`, **strictly guarded for Home Parking only** — hidden/blocked for `ROLES.COMMERCIAL`): Segmented filters (`All Chats`, `Active Bookings`, `Archived`), unread pill badges, verified homeowner badge.
+  - `ChatThreadScreen` (`E3`): Persistent anti-dispute banner (*"Keep all pricing and arrival messages in PullOver chat to protect yourself in disputes"*), locked agreed cash rate pill, **Share Live ETA**, **platform-aware Maps directions** (`Apple Maps` / `Google Maps` via `Linking`), message bubbles with delivery state + composer.
 * **Data Sources:**
-  - **Chat (Home Parking Only):** `GET /api/v1/chat/threads`, `GET/POST /api/v1/chat/threads/:id/messages` (Backend) + WebSocket (`chat.message`) + `expo-notifications` push; navigation link opens Apple Maps / Google Maps via `Linking`.
-* **Done Check:** Commercial users cannot access Chat; Home Parking Driver & Homeowner can exchange messages and share ETA.
+  - **Chat (Home Parking Only):** `GET /api/v1/chat/threads`, `GET/POST /api/v1/chat/threads/:id/messages` (`chatService`) + WebSocket (`chat.message`) + `expo-notifications` push; navigation link opens Apple Maps / Google Maps via `Linking`.
+* **Done Check:** Commercial users cannot access Chat; Home Parking Driver & Homeowner can exchange messages and share ETA cleanly.
 
 ---
 
-### Module 5C: 24h Disputes & Report Issue Modal (`modules/disputes/`)
+### Module 5C: 24h Disputes, Report Issue Modal & Support Tickets (`modules/disputes/`)
 * **Kanban Priority:** `5` *(Parallelizable with 5A, 5B)*
-* **Depends On:** Priority 1–3, plus `bookingId` route param from completed `ReceiptScreen` (5A)
+* **Depends On:** Priority 1–3, plus `bookingId` route param from completed `ReceiptScreen` / `MyBookingsScreen` (5A)
 * **Blocks:** None
-* **Owned Folders:** `src/modules/disputes/`, `src/app/modals/report-issue.tsx`
-* **What it does:** Implements post-session 24-hour dispute reporting and evidence upload.
+* **Owned Folders:** `src/modules/disputes/`, `src/app/modals/report-issue.tsx`, `src/app/profile/tickets.tsx` *(planned for `E8`)*
+* **What it does:** Implements post-session 24-hour dispute reporting (`E7`), evidence upload, and support ticket tracking (`E8`).
 * **Why Priority 5:** Triggered from completed bookings/receipts within the 24-hour dispute window.
-* **Where it fits:** Shared modal (`ReportIssueModal`) opened from `ReceiptScreen` or `MyBookingsScreen`.
+* **Where it fits:** Shared modal (`ReportIssueModal`) opened from `ReceiptScreen`/`BookingDetailsScreen` + `SupportTicketsScreen` opened from Profile/Settings.
 * **Screens & Components:**
-  - `ReportIssueModal`: 24-hour countdown badge, 5 dispute reasons, incident notes, photo/chat screenshot proof upload.
+  - `ReportIssueModal` (`E7`): 24-hour countdown badge, 5 dispute reasons (`ISSUE_REASONS`), incident notes (500-char limit), chat screenshot & photo proof upload via pre-signed URLs, automatic attachment notice for chat log & QR/PIN check-in timestamps.
+  - `SupportTicketsScreen` (`E8`, planned): Track submitted/received disputes (`open` / `under_review` / `resolved`), view support resolution decisions, and surface paused auto-rating penalty status while under review.
 * **Data Sources:**
-  - **24h Disputes:** Device Camera/Library (`expo-camera` / `expo-image-picker`) → pre-signed URL (`POST /api/v1/uploads/presign`) → direct `PUT` to S3/GCS Object Storage → `POST /api/v1/disputes` (Backend).
-* **Done Check:** 24h dispute modal enforces the 24-hour window, attaches proof, and submits via `disputes.service.ts`.
+  - **24h Disputes & Tickets:** Device Camera/Library (`expo-camera` / `expo-image-picker`) → pre-signed URL (`POST /api/v1/uploads/presign`) → direct `PUT` to S3/GCS Object Storage → `POST /api/v1/disputes` & ticket status endpoints (`disputesService`).
+* **Done Check:** 24h dispute modal enforces `ISSUE_WINDOW_SECONDS`, attaches proof via pre-signed upload, pauses rating penalty during review, and displays ticket status in `SupportTicketsScreen`.
 
 ---
 
@@ -413,7 +435,7 @@ The `frontend/` app is an MVP prototype running on hardcoded local state. Taking
 
 ### A. Production UX & Native Ergonomics (Not Web-in-a-Wrapper)
 1. **Viewport-Based Map Queries & Pin Clustering:** The MVP renders 3 static pins. In production, fetch spots by map bounding box (`onRegionChangeComplete`, debounced 300ms) and cluster dense markers so the map stays at 60fps with thousands of spots.
-2. **True Gesture-Driven Bottom Sheets:** Use `@gorhom/bottom-sheet` with snap points (e.g., `25%`, `55%`, `90%`) for Explore's spot list, Filters, Role Switcher, and Report Issue—instead of static overlaid views.
+2. **True Gesture-Driven Bottom Sheets & Opaque Filter Rule:** Use `@gorhom/bottom-sheet` with snap points (e.g., `25%`, `55%`, `90%`) for Explore's spot list, Role Switcher, and Report Issue, and keep `FilterBottomSheet` (`B2`) on a **strictly solid opaque background** (matching `frontend/styles.css` & `frontend/README.md`).
 3. **Loading, Empty, Error & Offline States on Every Screen:** Every data-driven screen (`Explore`, `Bookings`, `Parking Log`, `Chat`) must implement **Skeleton loaders**, **Pull-to-Refresh (`RefreshControl`)**, **Retry error cards**, and **clear Empty states**.
 4. **Haptics & Optimistic Updates:** Use `expo-haptics` on key confirmations (check-in, booking accepted, role switch). Apply optimistic UI on Homeowner's `Empty / Occupied` toggle and Chat message sending (with retry on failure).
 5. **Keyboard & Accessibility Hygiene:** Wrap forms in `KeyboardAvoidingView` (or `react-native-keyboard-controller`), enforce `44×44pt` minimum touch targets, add `accessibilityLabel`/`accessibilityRole`, and test with iOS/Android Large Text scaling.
@@ -475,8 +497,8 @@ To keep the codebase clean as multiple developers work in parallel, every PR mus
 ## 8. Verification & Team Workflow Checklist
 
 Before marking any module complete:
-1. **Typecheck:** `bunx tsc --noEmit` (or `npx tsc --noEmit`) passes with 0 errors.
-2. **Lint:** `bun run lint` passes.
-3. **Tests:** `jest` unit tests for `utils/` and `store/`, plus `@testing-library/react-native` component tests for key user flows.
-4. **Cross-Platform Check:** Verify Safe Areas, keyboard avoidance (`KeyboardAvoidingView`), offline/error states, `tel:` / Maps deep links, and Dark Mode on both iOS and Android.
-5. **PR Discipline:** Keep PRs scoped to one module (`feature/mobile-<module>` → `feature/mobile-app-setup`), with `app/` route files remaining thin wrappers.
+1. **Typecheck:** `npx tsc --noEmit` (or `bunx tsc --noEmit`) passes with 0 errors.
+2. **Lint:** `npx expo lint` (or `bun run lint`) passes.
+3. **Tests:** `npm test` (or `bun run test` — not bare `bun test`) passes Jest unit tests (`utils/`, `store/`, `services/`, `middlewares/`) and `@testing-library/react-native` component tests for key user flows.
+4. **Cross-Platform Check:** Verify Safe Areas, keyboard avoidance (`KeyboardAvoidingView`), offline/error states, `tel:` / Maps deep links, reduced-motion, and Dark Mode on both iOS and Android.
+5. **PR Discipline:** Keep PRs scoped to one module (`feature/mobile-<module>` → `main`), with `app/` route files remaining thin wrappers and `docs/DECISIONS.md` updated before pushing.
