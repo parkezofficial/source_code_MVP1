@@ -31,6 +31,15 @@ import { useAuthStore } from '@/store/auth.store';
 
 SplashScreen.preventAutoHideAsync();
 
+if (__DEV__) {
+  // Lazy-require keeps __mocks__ tree-shaken from production release bundles.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { installDevMockHandler } = require('@/services/__mocks__/devMockHandler') as {
+    installDevMockHandler: () => void;
+  };
+  installDevMockHandler();
+}
+
 /** Shared TanStack Query client for caching server data across all feature modules. */
 const queryClient = new QueryClient({
   defaultOptions: {

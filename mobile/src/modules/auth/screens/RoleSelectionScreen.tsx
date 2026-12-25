@@ -12,6 +12,7 @@ import { MESSAGES } from '@/constants/ConstantsMessages';
 import { ROLE_LANDING_ROUTES, ROLE_NAMES } from '@/constants/ConstantsAppConfig';
 import { Fonts } from '@/constants/ConstantsTheme';
 import { useTheme } from '@/hooks/use-theme';
+import { useAuthStore } from '@/store/auth.store';
 import { useRoleStore } from '@/store/role.store';
 import type { Role } from '@/types/TypesDomain';
 
@@ -61,6 +62,10 @@ export function RoleSelectionScreen() {
 
   const handleContinue = () => {
     setRole(selectedRole);
+    const currentUser = useAuthStore.getState().user;
+    if (currentUser) {
+      useAuthStore.getState().setUser({ ...currentUser, role: selectedRole });
+    }
     if (selectedRole === ROLES.COMMERCIAL) {
       router.push('/onboarding/subscription' as Href);
       return;

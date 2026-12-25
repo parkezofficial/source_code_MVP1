@@ -17,7 +17,7 @@ export interface SectionTitleProps {
 }
 
 /**
- * Reusable section header for grouping cards, lists, and forms across all ParkEZ modules.
+ * Reusable section header for grouping cards, lists, and forms across all PullOver modules.
  * Keeps heading hierarchy, spacing, and optional right-side action links uniform.
  */
 export function SectionTitle({

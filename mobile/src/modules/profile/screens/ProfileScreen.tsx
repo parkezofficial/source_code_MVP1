@@ -18,7 +18,11 @@ import {
 import { AppButton } from '@/components/AppButton';
 import { Card } from '@/components/Card';
 import { Pill } from '@/components/Pill';
-import { ROLE_NAMES, SWITCHABLE_ROLES } from '@/constants/ConstantsAppConfig';
+import {
+  ROLE_LANDING_ROUTES,
+  ROLE_NAMES,
+  SWITCHABLE_ROLES,
+} from '@/constants/ConstantsAppConfig';
 import { PROFILE_DEFAULTS } from '@/constants/ConstantsDomain';
 import { MESSAGES } from '@/constants/ConstantsMessages';
 import { Fonts, Radii, TabularNums } from '@/constants/ConstantsTheme';
@@ -44,6 +48,12 @@ export function ProfileScreen() {
 
   const referralRewardText = formatMoney(PROFILE_DEFAULTS.REFERRAL_REWARD_INR);
   const navigateTo = (path: string) => router.push(path as Href);
+
+  const handleSwitchRole = (nextRole: (typeof SWITCHABLE_ROLES)[number]) => {
+    if (nextRole === role) return;
+    setRole(nextRole);
+    router.replace(ROLE_LANDING_ROUTES[nextRole] as Href);
+  };
 
   return (
     <SafeAreaView style={[styles.safe, { backgroundColor: theme.background }]}>
@@ -182,7 +192,7 @@ export function ProfileScreen() {
                 key={item}
                 label={ROLE_NAMES[item]}
                 tone={role === item ? 'dark' : 'secondary'}
-                onPress={() => setRole(item)}
+                onPress={() => handleSwitchRole(item)}
               />
             ))}
           </View>

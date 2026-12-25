@@ -4,6 +4,16 @@ A shared log for all developers and AI coding agents. Add a new entry at the top
 
 ---
 
+## 2026-12-25 — Module 4B Dev Mock Handler, Auth/Role Routing & Audit Fixes
+- **Author / Teammate:** Aditya Pachupate
+- **Decision:**
+  - Added `__DEV__`-only `mobile/src/services/__mocks__/devMockHandler.ts` (`installDevMockHandler`, `resetDevMockState`) supporting `GET`/`POST`/`PUT`/`DELETE` on `/api/v1/vehicles` backed by `INITIAL_VEHICLES`, lazy-registered inside `if (__DEV__)` in `mobile/src/app/_layout.tsx` (with unit tests in `mobile/src/services/__tests__/devMockHandler.test.ts`).
+  - Updated `OtpScreen.tsx` to call `useAuthStore.getState().signIn(...)` on demo OTP verification, updated `mobile/src/app/index.tsx` to route unaccepted-terms sessions to `/onboarding/terms`, and kept `user.role` synced in `RoleSelectionScreen.tsx`.
+  - Updated the inline Role Switcher in `ProfileScreen.tsx` to navigate via `router.replace(ROLE_LANDING_ROUTES[nextRole])` so switching roles swaps workspace tab groups immediately.
+  - Restored readable dark-mode semantic tokens (`dangerButton`, `dangerText`, `dangerDark`, `dangerBg`, `successDark`, `successMuted`, `successBg`, `successBorder`) in `ConstantsTheme.ts` and `AppButton.tsx` (`tone="danger"`), removed unused `mobile/assets/images/qwqw.png`, and replaced remaining `ParkEZ` references in `SectionTitle.tsx` and `uiKit.test.tsx`.
+- **Why:** Ensures Module 4B (`vehiclesService` + TanStack Query) works out-of-the-box in `__DEV__` without a running backend while staying tree-shakable in release builds, prevents auth/role state mismatches across onboarding and Profile role switching, and fixes invisible white-on-white destructive buttons in Dark Mode.
+- **Take Care Of:** Keep `devMockHandler.ts` strictly required inside `if (__DEV__)` in `mobile/src/app/_layout.tsx` (Metro automatically strips it from production builds, so no manual removal is needed), and extend `devMockHandler.ts` as additional Module 4–5 screens migrate from `app.store.ts` to Module 2 services. **Before production (Module 4A):** replace the temporary `DEMO_OTP_CODE` (`'123456'`) + demo `signIn(...)` in `OtpScreen.tsx` with `authService.verifyPhoneOtp(...)`, and remove `app.store.ts`'s top-level `mockData.ts` import once all Module 4–5 screens migrate off `useAppStore`.
+
 ## 2026-12-23 — Module 3: Shared UI Kit, Root Providers & 3-Role Navigation Shell
 - **Author / Teammate:** Suraj
 - **Decision:**

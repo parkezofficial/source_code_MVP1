@@ -10,8 +10,17 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { PROFILE_DEFAULTS } from '@/constants/ConstantsDomain';
 import { MESSAGES } from '@/constants/ConstantsMessages';
 import { useTheme } from '@/hooks/use-theme';
+import { useAuthStore } from '@/store/auth.store';
+import { useRoleStore } from '@/store/role.store';
+
+const DEMO_OTP_CODE = '123456';
+const DEMO_USER_ID = 'demo-user-1';
+const DEMO_USER_NAME = 'PullOver Member';
+const DEMO_ACCESS_TOKEN = 'dev-access-token';
+const DEMO_REFRESH_TOKEN = 'dev-refresh-token';
 
 export function OtpScreen() {
     const router = useRouter();
@@ -31,13 +40,30 @@ export function OtpScreen() {
         return () => clearInterval(timer);
     }, [countdown]);
 
-    const handleVerify = () => {
+    const handleVerify = async () => {
         if (otp.length !== 6) return;
 
-        if (otp !== '123456') {
+        if (otp !== DEMO_OTP_CODE) {
             Alert.alert(MESSAGES.onboarding.INVALID_OTP_TITLE, MESSAGES.onboarding.INVALID_OTP_BODY);
             return;
         }
+
+        const activeRole = useRoleStore.getState().activeRole;
+        const termsAccepted = useAuthStore.getState().termsAccepted;
+        const formattedPhone = phone ? `+91 ${phone}` : PROFILE_DEFAULTS.SUPPORT_PHONE;
+
+        await useAuthStore.getState().signIn({
+            user: {
+                id: DEMO_USER_ID,
+                name: DEMO_USER_NAME,
+                phone: formattedPhone,
+                verified: true,
+                role: activeRole,
+            },
+            accessToken: DEMO_ACCESS_TOKEN,
+            refreshToken: DEMO_REFRESH_TOKEN,
+            termsAccepted,
+        });
 
         router.push('/onboarding/terms' as Href);
     };

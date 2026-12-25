@@ -10,10 +10,15 @@ import { useRoleStore } from '@/store/role.store';
  */
 export default function Index() {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const termsAccepted = useAuthStore((s) => s.termsAccepted);
   const activeRole = useRoleStore((s) => s.activeRole);
 
   if (!isAuthenticated) {
     return <Redirect href="/onboarding" />;
+  }
+
+  if (!termsAccepted) {
+    return <Redirect href="/onboarding/terms" />;
   }
 
   return <Redirect href={ROLE_LANDING_ROUTES[activeRole] as Href} />;

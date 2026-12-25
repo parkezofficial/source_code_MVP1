@@ -145,12 +145,12 @@ describe('Module 3.1 Shared UI Kit components', () => {
   describe('QRCodeDisplay', () => {
     it('renders QR matrix with clamped size, label, and caption', () => {
       const { getByTestId, getByText } = render(
-        <QRCodeDisplay value="PARKEZ-BK-101" size={999} label="Gate Pass" />,
+        <QRCodeDisplay value="PULLOVER-BK-101" size={999} label="Gate Pass" />,
       );
 
       expect(getByText('Gate Pass')).toBeTruthy();
       expect(getByText(MESSAGES.uiKit.QR_SCAN_HINT)).toBeTruthy();
-      expect(getByTestId('mock-qr-svg').props.accessibilityHint).toBe('PARKEZ-BK-101|320');
+      expect(getByTestId('mock-qr-svg').props.accessibilityHint).toBe('PULLOVER-BK-101|320');
     });
 
     it('renders safe fallback instead of crashing when value is empty', () => {
