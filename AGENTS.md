@@ -1,6 +1,6 @@
 # PullOver — Shared AI Agent Instructions
 
-Read this file, [`docs/DECISIONS.md`](./docs/DECISIONS.md), and [`docs/MIGRATION_PLAN.md`](./docs/MIGRATION_PLAN.md) **at the start of every task (especially right after `git pull`)** before making any changes. Whenever designing, building, refactoring, or reviewing any UI screen, component, state store, data hook, navigation flow, or performance/security fix in `mobile/` or `frontend/`, **activate the [`frontend-design-kb`](./.agents/skills/frontend-design-kb/SKILL.md) workspace skill** and follow [`docs/FRONTEND_DESIGN_KB.md`](./docs/FRONTEND_DESIGN_KB.md). For mobile-specific Expo/React Native rules, also follow [`mobile/AGENTS.md`](./mobile/AGENTS.md).
+Read this file, [`docs/DECISIONS.md`](./docs/DECISIONS.md), and [`docs/MIGRATION_PLAN.md`](./docs/MIGRATION_PLAN.md) **at the start of every task (especially right after `git pull`)** before making any changes. Whenever designing, building, refactoring, or reviewing any UI screen, component, state store, data hook, navigation flow, or performance/security fix in `mobile/` or `frontend/`, **activate the [`frontend-design-kb`](./.agents/skills/frontend-design-kb/SKILL.md) workspace skill** and follow [`docs/FRONTEND_DESIGN_KB.md`](./docs/FRONTEND_DESIGN_KB.md). Also follow [`mobile/AGENTS.md`](./mobile/AGENTS.md) for Expo/React Native rules and [`frontend/AGENTS.md`](./frontend/AGENTS.md) for web prototype rules.
 
 ## 1. Repository Structure
 - `frontend/` — Web MVP prototype (product reference only; do not break).

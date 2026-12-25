@@ -22,8 +22,8 @@ import { PROFILE_DEFAULTS, THEME_PREFERENCES } from '@/constants/ConstantsDomain
 import { MESSAGES } from '@/constants/ConstantsMessages';
 import { Fonts, Radii } from '@/constants/ConstantsTheme';
 import { useTheme } from '@/hooks/use-theme';
+import { authService } from '@/services/auth.service';
 import { useAppStore } from '@/store/app.store';
-import { useAuthStore } from '@/store/auth.store';
 import { useUiStore } from '@/store/ui.store';
 import type { NotificationPreferences, ThemePreference } from '@/types/TypesDomain';
 
@@ -42,7 +42,6 @@ export function SettingsScreen() {
   const setThemePreference = useUiStore((s) => s.setThemePreference);
   const notificationPrefs = useUiStore((s) => s.notificationPrefs);
   const updateNotificationPref = useUiStore((s) => s.updateNotificationPref);
-  const signOut = useAuthStore((s) => s.signOut);
   const resetLocalProfileData = useAppStore((s) => s.resetLocalProfileData);
 
   const themeOptions: {
@@ -109,7 +108,7 @@ export function SettingsScreen() {
           text: MESSAGES.profile.SETTINGS_LOGOUT_CTA,
           style: 'destructive',
           onPress: async () => {
-            await signOut();
+            await authService.logout();
             router.replace('/onboarding');
           },
         },
@@ -128,7 +127,7 @@ export function SettingsScreen() {
           style: 'destructive',
           onPress: async () => {
             resetLocalProfileData();
-            await signOut();
+            await authService.logout();
             router.replace('/onboarding');
           },
         },

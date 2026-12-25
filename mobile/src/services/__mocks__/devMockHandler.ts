@@ -215,6 +215,13 @@ function handleAuthAndConfigRequests(
     };
   }
 
+  if (path === ENDPOINTS.AUTH.LOGOUT && method === HTTP_METHODS.POST) {
+    return {
+      matched: true,
+      data: undefined,
+    };
+  }
+
   return { matched: false };
 }
 

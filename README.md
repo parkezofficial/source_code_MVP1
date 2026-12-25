@@ -13,7 +13,7 @@ PullOver is a parking marketplace project connecting drivers with available priv
 
 We are migrating the existing PullOver web frontend to a React Native mobile application.
 
-**Development branch:** `feature/mobile-app-setup`
+**Active branch:** `main` *(module PRs integrate here; initial mobile setup migrated from `feature/mobile-app-setup`)*
 
 **Purpose:** All initial setup and development work related to the new mobile application will be carried out on this branch.
 

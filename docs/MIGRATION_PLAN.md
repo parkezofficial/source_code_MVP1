@@ -96,7 +96,7 @@ mobile/src/
 │   ├── profile/        # Self/Public Profile, Gov ID Verification, Role Switcher
 │   └── disputes/       # 24h Report Issue modal & evidence upload
 ├── components/         # Shared UI design-system primitives (AppButton, Card, Pill, etc.)
-├── constants/          # SINGLE Constants & Messages Library (ConstantsDomain.ts, ConstantsStorageKeys.ts, ConstantsApi.ts, ConstantsTheme.ts, ConstantsAppConfig.ts, ConstantsMessages.ts)
+├── constants/          # SINGLE Constants & Messages Library (ConstantsDomain.ts, ConstantsStorageKeys.ts, ConstantsApi.ts, ConstantsTheme.ts, ConstantsAppConfig.ts, ConstantsMessages.ts, ConstantsValidation.ts)
 ├── hooks/              # Reusable hooks (timers, app-state sync, location permissions)
 ├── middlewares/        # Request/response interceptors & app lifecycle sync
 ├── services/           # API client + domain services (mock-first, backend-ready)
@@ -222,8 +222,8 @@ To let every team member pick up a module and code with **minimum interdependenc
   - `src/components/AppButton.tsx` (tones: `primary`, `secondary`, `soft`, `danger`), `Card.tsx`, `Pill.tsx` (`soft`, `good`, `warning`, `blue`), `SectionTitle.tsx`, `GlassContainer.tsx` (using `expo-glass-effect` / translucent fallback), `ScreenHeader.tsx`, `NoticeBanner.tsx`, `QRCodeDisplay.tsx` (`react-native-qrcode-svg`).
   - `app.json`: Set `web.output` to `"single"` (SPA) instead of `"server"` (SSR) for mobile-first builds.
   - `src/app/_layout.tsx` — Wrap app in `GestureHandlerRootView`, `SafeAreaProvider`, `QueryClientProvider`, `BottomSheetModalProvider`, `ThemeProvider`, and `NoticeBanner`.
-  - `src/app/index.tsx` — Redirect to `/(auth)/welcome` if unauthenticated, or `/(driver)/explore`, `/(homeowner)/dashboard`, `/(commercial)/dashboard` based on `role.store`.
-  - Route groups: `src/app/(auth)/_layout.tsx`, `src/app/(driver)/_layout.tsx`, `src/app/(homeowner)/_layout.tsx`, `src/app/(commercial)/_layout.tsx` using Expo Router's standard `<Tabs>` (enforcing `ROLE_TABS` per role with built-in safe-area & accessibility support).
+  - `src/app/index.tsx` — Redirect to `/onboarding` if unauthenticated (`/onboarding/terms` if terms unaccepted), or `/(driver)/explore`, `/(homeowner)/home-dashboard`, `/(commercial)/lot-dashboard` based on `role.store`.
+  - Route groups: `src/app/onboarding/_layout.tsx`, `src/app/(driver)/_layout.tsx`, `src/app/(homeowner)/_layout.tsx`, `src/app/(commercial)/_layout.tsx` using Expo Router `<Tabs>` (enforcing `ROLE_TABS` per role with built-in safe-area & accessibility support).
   - `src/app/modals/role-switcher.tsx` — Shared Role Switcher modal.
 * **Done Check:** App boots cleanly on iOS/Android/Web with no missing imports; switching roles swaps the 4-tab bar accurately.
 
@@ -233,7 +233,7 @@ To let every team member pick up a module and code with **minimum interdependenc
 * **Kanban Priority:** `4` *(Parallelizable with 4B–4F)*
 * **Depends On:** Priority 1–3
 * **Blocks:** None (ends by updating `auth.store` + `role.store` and routing via `expo-router`)
-* **Owned Folders:** `src/modules/auth/`, `src/app/(auth)/*`
+* **Owned Folders:** `src/modules/auth/`, `src/app/onboarding/*`
 * **What it does:** Implements the 6 onboarding screens (`welcome`, `phone`, `otp`, `terms`, `roles`, `subscription`).
 * **Why it's isolated:** Onboarding is a self-contained linear flow that ends by setting `auth.store` + `role.store` and routing into the chosen role's tab group.
 * **Where it fits:** Entry point for new or signed-out users (Module A in `USER_FLOWS_AND_SCREENS.md`).
@@ -244,7 +244,7 @@ To let every team member pick up a module and code with **minimum interdependenc
   - `TermsScreen` (4 cash-only & liability rules + mandatory agreement toggle).
   - `RoleSelectionScreen` (Driver / Homeowner / Commercial Lot cards).
   - `SubscriptionScreen` (Commercial Lot `Pro Lot ₹1,999/mo` tier).
-  - Thin routes in `src/app/(auth)/`.
+  - Thin routes in `src/app/onboarding/`.
 * **Data Sources:**
   - **Welcome / Google Auth:** Google OAuth SDK → `POST /api/v1/auth/google` (Backend) → tokens saved in `expo-secure-store`.
   - **Phone & OTP:** `POST /api/v1/auth/otp/send` & `/otp/verify` (Backend + external SMS Gateway) returning `resendAvailableAt` & user profile.
@@ -257,14 +257,14 @@ To let every team member pick up a module and code with **minimum interdependenc
 * **Kanban Priority:** `4` *(Parallelizable with 4A, 4C–4F)*
 * **Depends On:** Priority 1–3
 * **Blocks:** None (reads/writes `vehicles.service.ts` and `selectedVehicleId` in store; `Explore` & `Booking` consume that shared state)
-* **Owned Folders:** `src/modules/vehicles/`, `src/app/(driver)/vehicles*`
+* **Owned Folders:** `src/modules/vehicles/`, `src/app/(driver)/vehicles.tsx`, `src/app/vehicle/form.tsx`
 * **What it does:** Lets drivers view, filter, add, edit, and select their default car/bike for Smart Vehicle Fit checks.
 * **Why split from Explore:** Vehicles has its own CRUD screens and form validation (`react-hook-form` + `zod`). Splitting it lets one teammate build Vehicles while another builds Explore in parallel without touching the same files.
 * **Where it fits:** Driver Tab 3 (`Vehicles`) + Add/Edit Vehicle form.
 * **Screens & Components:**
   - `VehiclesListScreen`: Filter All/Car/Bike, set default vehicle (`selectedVehicleId` in `MMKV`/store) for fit checks.
   - `VehicleFormScreen`: Add/edit car or bike with plate, model, and dimensions (`length`, `width`, `height`).
-  - Thin routes in `src/app/(driver)/`.
+  - Thin routes in `src/app/(driver)/vehicles.tsx` and `src/app/vehicle/form.tsx`.
 * **Data Sources:**
   - **Vehicles:** `GET/POST/PUT /api/v1/vehicles` (Backend) + `MMKV` for `selectedVehicleId`. *(Mocked via `vehicles.service.ts` when `USE_MOCK_API=true`.)*
 * **Done Check:** Adding a vehicle and setting it as default persists in `MMKV`/store and updates `selectedVehicleId`.
@@ -275,12 +275,12 @@ To let every team member pick up a module and code with **minimum interdependenc
 * **Kanban Priority:** `4` *(Parallelizable with 4A, 4B, 4D–4F)*
 * **Depends On:** Priority 1–3
 * **Blocks:** Module 5A (Booking Summary entry point via `router.push`)
-* **Owned Folders:** `src/modules/explore/`, `src/app/(driver)/explore*`, `src/app/(driver)/spot/[id].tsx`
+* **Owned Folders:** `src/modules/explore/`, `src/app/(driver)/explore.tsx`, `src/app/spot/[id].tsx`
 * **What it does:** Lets drivers discover spots on a real map or list, filter by vehicle/radius/amenities, and inspect spot details & public profiles.
 * **Why it's isolated:** Reads `selectedVehicleId` from the shared store and uses `checkVehicleFit()` from `utils/`—no direct imports from `modules/vehicles/` or `modules/booking/`.
 * **Where it fits:** Core discovery experience for Drivers (Tab 1 + Spot Details + Host Public Profile).
 * **Screens & Components:**
-  - `ExploreScreen`: `react-native-maps` `MapView` with custom price-pill `Marker`s + `FlashList` (`@shopify/flash-list` with `useInfiniteQuery` cursor pagination) toggle, search bar, time-windowed geo-queries (`lat`, `lng`, `bbox`, `radiusMeters`, `startsAt`, `endsAt`), Car/Bike quick switch, `expo-location` current-location button.
+  - `ExploreScreen`: `react-native-maps` `MapView` *(planned)* with custom price-pill `Marker`s + virtualized list (`FlatList` currently; `@shopify/flash-list` + `useInfiniteQuery` cursor pagination planned) toggle, search bar, time-windowed geo-queries (`lat`, `lng`, `bbox`, `radiusMeters`, `startsAt`, `endsAt`), Car/Bike quick switch, `expo-location` current-location button.
   - `FilterBottomSheet` (`@gorhom/bottom-sheet`): Vehicle type, area picker, radius slider (`0.5–5 km`), parking type, Empty Now switch, amenities chips, duration pricing (`Hour`/`Day`/`Month`).
   - `SpotDetailsScreen`: Spot photo (`expo-image`), availability pill, Smart Vehicle Fit banner, Host/Lot card with `Linking.openURL('tel:...')`, amenities, cash pricing table, rules, and sticky bottom booking dock (routes to `/booking/summary?spotId=...`).
   - `PublicProfileScreen`: Host/Lot bio, reliability badges, sortable ratings & reviews (Owner = rating only; Parking Spot, Driver & Commercial Lot = rating + written review).
@@ -337,7 +337,7 @@ To let every team member pick up a module and code with **minimum interdependenc
 * **Kanban Priority:** `4` *(Parallelizable with 4A–4E)*
 * **Depends On:** Priority 1–3
 * **Blocks:** None
-* **Owned Folders:** `src/modules/profile/`, shared profile & verify routes
+* **Owned Folders:** `src/modules/profile/`, `src/app/profile/*`, `src/app/(driver|homeowner|commercial)/*profile*.tsx`, `src/app/modals/role-switcher.tsx`
 * **What it does:** Implements the shared Profile screen, Role Switcher trigger, and Gov ID Verification flow.
 * **Why it's isolated:** Only reads `auth.store`, `role.store`, and `users/verifications` endpoints—does not depend on Booking, Explore, or Chat.
 * **Where it fits:** Tab 4 (`Profile`) across Driver, Homeowner, and Commercial roles + `VerifyIdScreen`.
@@ -355,7 +355,7 @@ To let every team member pick up a module and code with **minimum interdependenc
 * **Kanban Priority:** `5` *(Parallelizable with 5B, 5C)*
 * **Depends On:** Priority 1–3 (integrates navigation from `Explore` 4C, `Vehicles` 4B, and `Homeowner` 4D via route params)
 * **Blocks:** Module 5B (active session chat link), Module 5C (24h dispute link on Receipt)
-* **Owned Folders:** `src/modules/booking/`, `src/app/(driver)/bookings*`, `src/app/booking/*`
+* **Owned Folders:** `src/modules/booking/`, `src/app/(driver)/bookings.tsx`, `src/app/booking/[id].tsx` *(plus planned `src/app/booking/*` sub-routes)*
 * **What it does:** Handles the full reservation lifecycle from Booking Summary → Pending Request / Instant Book → Active Session (QR/PIN) → Receipt → Rating.
 * **Why Priority 5:** It contains the most complex state machine (`pending` → `confirmed` → `active` → `completed` / `cancelled` / `expired` / `no-show`), real-time countdown/elapsed timers, and receives navigation params from Explore/Homeowner.
 * **Where it fits:** Shared transaction engine used by Drivers (Tab 2 + booking flow) and Homeowners (Host Active Session).

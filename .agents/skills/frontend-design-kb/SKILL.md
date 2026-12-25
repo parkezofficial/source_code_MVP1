@@ -35,7 +35,7 @@ Read [docs/FRONTEND_DESIGN_KB.md](../../../docs/FRONTEND_DESIGN_KB.md) whenever 
    - Import constants, validation rules, storage keys, theme tokens, and copy strictly from `src/constants/`.
 
 4. **Guard Performance, Accessibility & Security:**
-   - Respect the `16.66ms` frame / `<50ms` task budget: virtualize lists (`FlashList`), debounce map region fetches, lazy-load heavy/native-only modules safely for Expo Go, and prefer built-in JS/Expo APIs over heavy libraries.
+   - Respect the `16.66ms` frame / `<50ms` task budget: virtualize lists (`FlatList` currently; `FlashList` when adopted), debounce map region fetches, lazy-load heavy/native-only modules safely for Expo Go, and prefer built-in JS/Expo APIs over heavy libraries.
    - Gate mocks strictly behind `__DEV__` / Jest; never bundle `mockData.ts` unconditionally in release code.
    - Verify `>= 44×44pt` touch targets, `accessibilityRole`/`accessibilityLabel`, Dark/Light contrast, and keep tokens/PINs in `SecureStore` with zero PII in caches or logs.
 

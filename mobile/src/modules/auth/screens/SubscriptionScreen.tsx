@@ -12,6 +12,7 @@ import { COMMERCIAL_PRO_PLAN, ROLE_LANDING_ROUTES } from '@/constants/ConstantsA
 import { NOTICE_TONES, ROLES } from '@/constants/ConstantsDomain';
 import { MESSAGES } from '@/constants/ConstantsMessages';
 import { Colors, Fonts } from '@/constants/ConstantsTheme';
+import { useScreenOwnership } from '@/hooks/use-screen-ownership';
 import { useTheme } from '@/hooks/use-theme';
 import { AppApiError } from '@/middlewares/error.interceptor';
 import { authService } from '@/services/auth.service';
@@ -22,19 +23,27 @@ export function SubscriptionScreen() {
   const theme = useTheme();
   const showNotice = useUiStore((s) => s.showNotice);
   const [submitting, setSubmitting] = useState(false);
+  const { beginOperation, isCurrentOperation } = useScreenOwnership(() => {
+    setSubmitting(false);
+  });
 
   const handleContinue = async () => {
     if (submitting) return;
+    const opId = beginOperation();
     setSubmitting(true);
     try {
       await authService.activateSubscription(COMMERCIAL_PRO_PLAN.ID);
+      if (!isCurrentOperation(opId)) return;
       router.replace(ROLE_LANDING_ROUTES[ROLES.COMMERCIAL] as Href);
     } catch (error) {
+      if (!isCurrentOperation(opId)) return;
       const message =
         error instanceof AppApiError ? error.userMessage : MESSAGES.network.GENERIC_ERROR;
       showNotice(message, NOTICE_TONES.ERROR);
     } finally {
-      setSubmitting(false);
+      if (isCurrentOperation(opId)) {
+        setSubmitting(false);
+      }
     }
   };
 

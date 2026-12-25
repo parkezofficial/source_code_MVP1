@@ -1,4 +1,5 @@
-import { ROLES, VEHICLE_TYPES } from '@/constants/ConstantsDomain';
+import { COMMERCIAL_PRO_PLAN } from '@/constants/ConstantsAppConfig';
+import { DEFAULT_ROLE, ROLES, VEHICLE_TYPES } from '@/constants/ConstantsDomain';
 import { AppApiError } from '@/middlewares/error.interceptor';
 import {
   installDevMockHandler,
@@ -123,5 +124,13 @@ describe('devMockHandler (vehicles)', () => {
 
     const roleRes = await authService.updateRole(ROLES.COMMERCIAL);
     expect(roleRes.role).toBe(ROLES.COMMERCIAL);
+
+    const subRes = await authService.activateSubscription(COMMERCIAL_PRO_PLAN.ID);
+    expect(subRes.planId).toBe(COMMERCIAL_PRO_PLAN.ID);
+    expect(subRes.status).toBe('active');
+
+    await authService.logout();
+    expect(useAuthStore.getState().isAuthenticated).toBe(false);
+    expect(useRoleStore.getState().activeRole).toBe(DEFAULT_ROLE);
   });
 });
