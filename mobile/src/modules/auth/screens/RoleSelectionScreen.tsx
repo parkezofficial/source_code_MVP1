@@ -51,6 +51,7 @@ const ROLE_OPTIONS: {
   },
 ];
 
+/** Onboarding Step 4: Lets the user pick their primary PullOver role (Driver, Homeowner, or Commercial). */
 export function RoleSelectionScreen() {
   const router = useRouter();
   const theme = useTheme();
@@ -177,7 +178,7 @@ export function RoleSelectionScreen() {
         </View>
 
         <AppButton
-          label={`Continue as ${ROLE_NAMES[selectedRole]}`}
+          label={MESSAGES.onboarding.ROLE_CONTINUE_CTA(ROLE_NAMES[selectedRole])}
           tone="primary"
           disabled={submitting}
           loading={submitting}

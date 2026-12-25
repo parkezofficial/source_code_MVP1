@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { Fonts } from '@/constants/ConstantsTheme';
+import { Fonts, Radii } from '@/constants/ConstantsTheme';
 import { useTheme } from '@/hooks/use-theme';
 
 export type PillTone = 'soft' | 'primary' | 'good' | 'warning' | 'blue' | 'dark' | 'danger';
@@ -13,6 +13,7 @@ export interface PillProps {
   style?: StyleProp<ViewStyle>;
 }
 
+/** Compact status/category badge pill mapped to semantic theme tokens. */
 export function Pill({ label, tone = 'soft', icon, style }: PillProps) {
   const theme = useTheme();
 
@@ -44,7 +45,7 @@ const styles = StyleSheet.create({
     gap: 5,
     paddingHorizontal: 10,
     paddingVertical: 5,
-    borderRadius: 999,
+    borderRadius: Radii.pill,
   },
   text: {
     fontFamily: Fonts.bodySemiBold,

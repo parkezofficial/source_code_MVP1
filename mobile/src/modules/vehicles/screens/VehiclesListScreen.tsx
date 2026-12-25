@@ -18,7 +18,7 @@ import { Pill } from '@/components/Pill';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { CONST_VEHICLE_ALL, VEHICLE_TYPES } from '@/constants/ConstantsDomain';
 import { MESSAGES } from '@/constants/ConstantsMessages';
-import { BottomTabInset, Fonts } from '@/constants/ConstantsTheme';
+import { BottomTabInset, Fonts, Radii } from '@/constants/ConstantsTheme';
 import { useTheme } from '@/hooks/use-theme';
 import { useVehiclesQuery } from '@/modules/vehicles/hooks/useVehicles';
 import { useRoleStore } from '@/store/role.store';
@@ -200,7 +200,6 @@ export function VehiclesListScreen() {
                     <Pressable
                       accessibilityRole="button"
                       accessibilityLabel={MESSAGES.vehicles.EDIT_A11Y(vehicle.name)}
-                      hitSlop={8}
                       onPress={(event) => {
                         event.stopPropagation();
                         router.push({
@@ -250,10 +249,12 @@ const styles = StyleSheet.create({
   container: { paddingHorizontal: 18, paddingTop: 8 },
   filterRow: { flexDirection: 'row', gap: 8, marginTop: 10, marginBottom: 14 },
   filterPill: {
+    minHeight: 44,
     paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 999,
+    paddingVertical: 10,
+    borderRadius: Radii.pill,
     borderWidth: 1,
+    justifyContent: 'center',
   },
   filterText: { fontFamily: Fonts.bodySemiBold, fontSize: 13 },
   stateWrap: { paddingVertical: 48, alignItems: 'center' },
@@ -275,9 +276,9 @@ const styles = StyleSheet.create({
   meta: { fontFamily: Fonts.body, fontSize: 12 },
   dims: { fontFamily: Fonts.bodyMedium, fontSize: 12, marginTop: 2 },
   editBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 10,
+    width: 44,
+    height: 44,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
   },

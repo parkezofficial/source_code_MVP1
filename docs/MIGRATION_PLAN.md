@@ -161,7 +161,7 @@ To let every team member pick up a module and code with **minimum interdependenc
 | **Module 2: Core Infrastructure (Storage, Services, Middlewares & Stores)** | **2** | **Complete** *(deferred `app.store.ts` cleanup)* | Priority 1 | Module 3 | `src/services/`, `src/middlewares/`, `src/store/` | Sequential after P1 |
 | **Module 3: Shared UI Kit & Expo Router Navigation Shell** | **3** | **Complete** | Priority 1, 2 | All Priority 4+ | `src/components/`, `src/app/_layout.tsx`, `src/app/index.tsx`, `src/app/(driver\|homeowner\|commercial)/_layout.tsx`, `onboarding/_layout.tsx` | Sequential after P2 |
 | **Module 4A: Auth & Onboarding** | **4** | **In Progress** *(6 screens on `authService`; OAuth + `A7` Bio/Photo pending)* | Priority 1–3 | None (routes into tabs) | `src/modules/auth/`, `src/app/onboarding/*` | Yes (with all P4) |
-| **Module 4B: Driver Vehicles** | **4** | **Complete** *(add `?returnTo` quick-add redirect when wiring 4C/5A)* | Priority 1–3 | Optional enhance for 4C/5A | `src/modules/vehicles/`, `src/app/(driver)/vehicles.tsx`, `src/app/vehicle/form.tsx` | Yes (with all P4) |
+| **Module 4B: Driver Vehicles** | **4** | **Complete** *(supports `?returnTo` quick-add redirect for 4C/5A)* | Priority 1–3 | Optional enhance for 4C/5A | `src/modules/vehicles/`, `src/app/(driver)/vehicles.tsx`, `src/app/vehicle/form.tsx` | Yes (with all P4) |
 | **Module 4C: Driver Explore & Spot Discovery** | **4** | **In Progress** *(list UI on `useAppStore`; Query/Map/`B2` opaque Filter sheet/`SpotDetails` booking route/`PublicProfile` pending)* | Priority 1–3 | 5A (entry point) | `src/modules/explore/`, `src/app/(driver)/explore.tsx`, `src/app/spot/[id].tsx` | Yes (with all P4) |
 | **Module 4D: Homeowner Operations** | **4** | **Pending** | Priority 1–3 | 5A/5B (host session/chat) | `src/modules/homeowner/`, `src/app/(homeowner)/*` | Yes (with all P4) |
 | **Module 4E: Commercial Lot Operations** | **4** | **Pending** | Priority 1–3 | None | `src/modules/commercial/`, `src/app/(commercial)/*` | Yes (with all P4) |
@@ -252,7 +252,7 @@ To let every team member pick up a module and code with **minimum interdependenc
 * **Screens & Components:**
   - `WelcomeScreen`: Brand hero, trust cards, Continue with Google / Apple / Sign In CTAs *(remaining: wire real Google/Apple OAuth SDK instead of routing directly to `/onboarding/phone`)*.
   - `PhoneScreen`: +91 country prefix, `react-hook-form` + `zod` (`phoneFormSchema`) validation, Google connected status badge.
-  - `OtpScreen`: 6-digit numeric input, `devMockHandler` / `authService` verification, `isMockApiEnabled()`-gated resend preview, `useScreenOwnership` guard *(remaining: drive countdown from server `resendAvailableAt` / `Retry-After`)*.
+  - `OtpScreen`: 6-digit numeric input, `devMockHandler` / `authService` verification, `isMockApiEnabled()`-gated resend preview, `useScreenOwnership` guard, and `resendAvailableAt` server cooldown calculation (`OTP_RESEND_FALLBACK_SECONDS` fallback).
   - `TermsScreen`: 4 cash-only & anti-extortion/liability rules + mandatory agreement checkbox.
   - `RoleSelectionScreen`: Driver / Homeowner / Commercial Lot cards updating both `useRoleStore` and `useAuthStore.user.role`.
   - `SubscriptionScreen`: Commercial Lot `Pro Lot ₹1,999/mo` tier activation with `useScreenOwnership` guard.
@@ -277,7 +277,7 @@ To let every team member pick up a module and code with **minimum interdependenc
 * **Where it fits:** Driver Tab 3 (`Vehicles`) + Add/Edit Vehicle form.
 * **Screens & Components:**
   - `VehiclesListScreen`: Filter All/Car/Bike, set default vehicle (`selectedVehicleId` in `MMKV`/store) for fit checks.
-  - `VehicleFormScreen`: Add/edit/delete car or bike with plate, model, color, and dimensions (`length`, `width`, `height`) — add `?returnTo=booking` / `router.back()` support so quick-adding a vehicle during booking returns cleanly to `BookingSummaryScreen`.
+  - `VehicleFormScreen`: Add/edit/delete car or bike with plate, model, color, dimensions (`length`, `width`, `height`), explicit input accessibility labels, and `?returnTo=` redirect support for quick-add booking flows.
   - Thin routes in `src/app/(driver)/vehicles.tsx` and `src/app/vehicle/form.tsx`.
 * **Data Sources:**
   - **Vehicles:** `GET/POST/PUT/DELETE /api/v1/vehicles` (Backend) + `MMKV` for `selectedVehicleId`. *(Mocked via `devMockHandler.ts` when `USE_MOCK_API=true`.)*

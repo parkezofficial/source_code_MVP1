@@ -10,6 +10,7 @@ import type {
   ThemePreference,
 } from '@/types/TypesDomain';
 
+/** Persisted authenticated user summary stored in MMKV (tokens remain in SecureStore). */
 export interface StoredAuthUser {
   id: string;
   name: string;
@@ -21,6 +22,7 @@ export interface StoredAuthUser {
   role: Role;
 }
 
+/** Active booking QR ticket metadata cached in MMKV for offline garage access (no PIN). */
 export interface OfflineTicketCache {
   bookingId: string;
   spotId: string;
@@ -107,6 +109,7 @@ function getKv(): KeyValueAdapter {
   return mmkvInstance;
 }
 
+/** Low-level synchronous KV wrapper backed by lazy MMKV or an in-memory fallback on Web/Expo Go. */
 export const kvStorage = {
   getString(key: string): string | undefined {
     return getKv().getString(key);
@@ -142,6 +145,7 @@ export const kvStorage = {
 
 const secureFallback = new Map<string, string>();
 
+/** Encrypted credential wrapper backed by Expo SecureStore with an in-memory Web fallback. */
 export const secureStorage = {
   async getItem(key: string): Promise<string | null> {
     if (Platform.OS === 'web') {
@@ -177,6 +181,7 @@ export const secureStorage = {
   },
 };
 
+/** Domain-typed persistence facade separating fast MMKV preferences from encrypted SecureStore secrets. */
 export const appStorage = {
   getActiveRole(): Role | null {
     const role = kvStorage.getString(STORAGE_KEYS.ACTIVE_ROLE);

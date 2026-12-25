@@ -60,6 +60,7 @@ export const MESSAGES = {
     ROLE_COMMERCIAL_DESC:
       'List commercial multi-bay facilities, monitor quotas, and accept instant parkers via QR.',
     ROLE_COMMERCIAL_NOTE: 'Subscription Tier Required',
+    ROLE_CONTINUE_CTA: (roleLabel: string): string => `Continue as ${roleLabel}`,
     TERMS_SCREEN_TITLE: 'Community Terms',
     TERMS_SCREEN_SUBTITLE: 'Please review our core rules before using PullOver.',
     TERMS_AGREE_CHECKBOX: 'I agree to the Cash Terms & Community Rules',
@@ -292,6 +293,7 @@ export const MESSAGES = {
     BOUNDARY_RETRY: 'Try Again',
   },
   uiKit: {
+    GO_BACK: 'Go back',
     DISMISS_NOTICE: 'Dismiss notification',
     QR_UNAVAILABLE: 'QR ticket unavailable right now.',
     QR_SCAN_HINT: 'Show this QR code at the gate or to your host to check in.',

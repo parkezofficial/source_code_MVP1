@@ -2,6 +2,7 @@ import { VEHICLE_TYPES } from '@/constants/ConstantsDomain';
 import { MESSAGES } from '@/constants/ConstantsMessages';
 import type { ParkingSpot, Vehicle, VehicleFit } from '@/types/TypesDomain';
 
+/** Checks whether a vehicle fits a spot's length, width, and height clearance limits. */
 export function checkVehicleFit(vehicle: Vehicle, spot: ParkingSpot): VehicleFit {
   if (vehicle.type === VEHICLE_TYPES.BIKE) {
     return { fits: true, reason: MESSAGES.vehicleFit.FITS_BIKE_BAY };

@@ -4,10 +4,17 @@ import { Text } from 'react-native';
 import { GlassContainer } from '@/components/GlassContainer';
 import { NoticeBanner } from '@/components/NoticeBanner';
 import { QRCodeDisplay } from '@/components/QRCodeDisplay';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { SectionTitle } from '@/components/SectionTitle';
 import { NOTICE_TONES } from '@/constants/ConstantsDomain';
 import { MESSAGES } from '@/constants/ConstantsMessages';
 import { useUiStore } from '@/store/ui.store';
+
+const mockBack = jest.fn();
+
+jest.mock('expo-router', () => ({
+  useRouter: () => ({ back: mockBack }),
+}));
 
 jest.mock('lucide-react-native', () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -17,6 +24,7 @@ jest.mock('lucide-react-native', () => {
   const Icon = (props: Record<string, unknown>) => React.createElement(View, props);
   return {
     AlertTriangle: Icon,
+    ArrowLeft: Icon,
     CheckCircle2: Icon,
     Info: Icon,
     QrCode: Icon,
@@ -160,6 +168,21 @@ describe('Module 3.1 Shared UI Kit components', () => {
 
       expect(queryByTestId('mock-qr-svg')).toBeNull();
       expect(getByText(MESSAGES.uiKit.QR_UNAVAILABLE)).toBeTruthy();
+    });
+  });
+
+  describe('ScreenHeader', () => {
+    it('renders accessible back button and invokes router.back by default', () => {
+      mockBack.mockClear();
+      const { getByRole, getByText } = render(
+        <ScreenHeader title="Add Vehicle" subtitle="Smart fit" showBack />,
+      );
+
+      expect(getByText('Add Vehicle')).toBeTruthy();
+      expect(getByText('Smart fit')).toBeTruthy();
+
+      fireEvent.press(getByRole('button', { name: MESSAGES.uiKit.GO_BACK }));
+      expect(mockBack).toHaveBeenCalledTimes(1);
     });
   });
 });

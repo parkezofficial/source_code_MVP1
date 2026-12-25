@@ -18,6 +18,8 @@ export const VALIDATION_RULES = {
   MASTERCARD_BIN_REGEX: /^(5[1-5]|2[2-7])/,
   CARD_EXPIRY_REGEX: /^(\d{2})\/(\d{2})$/,
   UPI_ID_REGEX: /^[a-zA-Z0-9._-]{2,}@[a-zA-Z]{2,}$/,
+  OTP_LENGTH: 6,
+  OTP_RESEND_FALLBACK_SECONDS: 30,
   MIN_VEHICLE_NAME_LENGTH: 2,
   MAX_DIMENSION_METERS: 15,
 } as const;

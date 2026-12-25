@@ -7,6 +7,7 @@ import {
 import { AMENITY_KEYS, ROLE_TABS } from '@/constants/ConstantsAppConfig';
 import type { ParkingSpot, Role, RoleTab, SpotFilters } from '@/types/TypesDomain';
 
+/** Maps canonical amenity keys to normalized display labels across spots and lots. */
 export const AMENITY_ALIASES: Record<string, readonly string[]> = {
   [AMENITY_KEYS.CCTV]: [AMENITY_KEYS.CCTV, 'CCTV Surveillance', 'CCTV'],
   [AMENITY_KEYS.EV_FAST_CHARGING]: [
@@ -25,6 +26,7 @@ function hasAvailableQuota(spot: ParkingSpot, vehicleType: SpotFilters['vehicleT
     : (spot.bikeTotalBays ?? 0) > (spot.bikeOccupiedBays ?? 0);
 }
 
+/** Filters parking spots by vehicle quota, area, type, live availability, amenities, and radius. */
 export function filterSpots(spots: readonly ParkingSpot[], filters: SpotFilters): ParkingSpot[] {
   return spots.filter((spot) => {
     const hasVehicleQuota = hasAvailableQuota(spot, filters.vehicleType);
@@ -52,6 +54,7 @@ export function filterSpots(spots: readonly ParkingSpot[], filters: SpotFilters)
   });
 }
 
+/** Returns the 4-tab navigation schema configured for the given user role. */
 export function getRoleTabs(role: Role): readonly RoleTab[] {
   return ROLE_TABS[role];
 }

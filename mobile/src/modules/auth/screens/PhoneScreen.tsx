@@ -56,7 +56,11 @@ export function PhoneScreen() {
       if (!isCurrentOperation(opId)) return;
       router.push({
         pathname: '/onboarding/otp',
-        params: { phone, otpRequestId: response.otpRequestId },
+        params: {
+          phone,
+          otpRequestId: response.otpRequestId,
+          resendAvailableAt: response.resendAvailableAt,
+        },
       });
     } catch (error) {
       if (!isCurrentOperation(opId)) return;

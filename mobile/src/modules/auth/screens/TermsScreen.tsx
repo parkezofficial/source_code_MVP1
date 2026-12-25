@@ -19,6 +19,7 @@ import { authService } from '@/services/auth.service';
 import { useAuthStore } from '@/store/auth.store';
 import { useUiStore } from '@/store/ui.store';
 
+/** Onboarding Step 3: Displays cash-only & liability rules and persists agreement via `authService`. */
 export function TermsScreen() {
   const router = useRouter();
   const theme = useTheme();

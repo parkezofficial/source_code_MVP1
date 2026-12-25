@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
@@ -44,7 +44,7 @@ const VEHICLE_TYPE_OPTIONS: readonly VehicleType[] = [VEHICLE_TYPES.CAR, VEHICLE
 export function VehicleFormScreen() {
   const router = useRouter();
   const theme = useTheme();
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { id, returnTo } = useLocalSearchParams<{ id?: string; returnTo?: string }>();
 
   const { data: vehicles = [], isLoading } = useVehiclesQuery();
   const existingVehicle = id ? vehicles.find((v) => v.id === id) : undefined;
@@ -91,6 +91,10 @@ export function VehicleFormScreen() {
         await updateMutation.mutateAsync({ vehicleId: id, input: payload });
       } else {
         await createMutation.mutateAsync(payload);
+        if (typeof returnTo === 'string' && returnTo.startsWith('/')) {
+          router.replace(returnTo as Href);
+          return;
+        }
       }
       router.back();
     } catch {
@@ -217,6 +221,7 @@ export function VehicleFormScreen() {
               name="name"
               render={({ field: { value, onChange, onBlur } }) => (
                 <TextInput
+                  accessibilityLabel={MESSAGES.vehicles.FIELD_NAME}
                   value={value}
                   onChangeText={onChange}
                   onBlur={onBlur}
@@ -243,6 +248,7 @@ export function VehicleFormScreen() {
               name="plate"
               render={({ field: { value, onChange, onBlur } }) => (
                 <TextInput
+                  accessibilityLabel={MESSAGES.vehicles.FIELD_PLATE}
                   value={value}
                   onChangeText={onChange}
                   onBlur={onBlur}
@@ -272,6 +278,7 @@ export function VehicleFormScreen() {
                   name="category"
                   render={({ field: { value, onChange, onBlur } }) => (
                     <TextInput
+                      accessibilityLabel={MESSAGES.vehicles.FIELD_CATEGORY}
                       value={value}
                       onChangeText={onChange}
                       onBlur={onBlur}
@@ -294,6 +301,7 @@ export function VehicleFormScreen() {
                   name="color"
                   render={({ field: { value, onChange, onBlur } }) => (
                     <TextInput
+                      accessibilityLabel={MESSAGES.vehicles.FIELD_COLOR}
                       value={value}
                       onChangeText={onChange}
                       onBlur={onBlur}
@@ -326,6 +334,7 @@ export function VehicleFormScreen() {
                   name={fieldName}
                   render={({ field: { value, onChange, onBlur } }) => (
                     <TextInput
+                      accessibilityLabel={`${MESSAGES.vehicles.FIELD_DIMENSIONS} ${placeholder}`}
                       value={value}
                       onChangeText={onChange}
                       onBlur={onBlur}

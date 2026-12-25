@@ -18,6 +18,7 @@ import { AppApiError } from '@/middlewares/error.interceptor';
 import { authService } from '@/services/auth.service';
 import { useUiStore } from '@/store/ui.store';
 
+/** Onboarding Step 5 (Commercial Lot): Activates the `Pro Lot` subscription plan before entering the lot workspace. */
 export function SubscriptionScreen() {
   const router = useRouter();
   const theme = useTheme();

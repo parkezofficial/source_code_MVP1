@@ -23,19 +23,36 @@ import { isMockApiEnabled } from '@/services/api/client';
 import { authService } from '@/services/auth.service';
 import { useUiStore } from '@/store/ui.store';
 
+/** Computes remaining resend cooldown seconds from server `resendAvailableAt` + clock offset. */
+function computeResendSeconds(resendAvailableAt?: string, serverClockOffset = 0): number {
+  if (!resendAvailableAt) {
+    return VALIDATION_RULES.OTP_RESEND_FALLBACK_SECONDS;
+  }
+  const targetMs = Date.parse(resendAvailableAt);
+  if (!Number.isFinite(targetMs)) {
+    return VALIDATION_RULES.OTP_RESEND_FALLBACK_SECONDS;
+  }
+  const remaining = Math.ceil((targetMs - (Date.now() + serverClockOffset)) / 1000);
+  return Math.max(0, remaining);
+}
+
 /** Onboarding Step 2: Verifies the 6-digit SMS OTP via `authService` and advances to Terms. */
 export function OtpScreen() {
   const router = useRouter();
   const theme = useTheme();
   const showNotice = useUiStore((s) => s.showNotice);
-  const { phone, otpRequestId } = useLocalSearchParams<{
+  const serverClockOffset = useUiStore((s) => s.serverClockOffset);
+  const { phone, otpRequestId, resendAvailableAt } = useLocalSearchParams<{
     phone: string;
     otpRequestId?: string;
+    resendAvailableAt?: string;
   }>();
 
   const [otp, setOtp] = useState('');
   const [requestId, setRequestId] = useState(otpRequestId);
-  const [countdown, setCountdown] = useState(30);
+  const [countdown, setCountdown] = useState(() =>
+    computeResendSeconds(resendAvailableAt, serverClockOffset),
+  );
   const [submitting, setSubmitting] = useState(false);
   const { beginOperation, isCurrentOperation } = useScreenOwnership(() => {
     setSubmitting(false);
@@ -83,11 +100,12 @@ export function OtpScreen() {
     if (!phone) return;
     const opId = beginOperation();
     setOtp('');
-    setCountdown(30);
+    setCountdown(VALIDATION_RULES.OTP_RESEND_FALLBACK_SECONDS);
     try {
       const res = await authService.sendPhoneOtp(phone);
       if (!isCurrentOperation(opId)) return;
       setRequestId(res.otpRequestId);
+      setCountdown(computeResendSeconds(res.resendAvailableAt, serverClockOffset));
       Alert.alert(
         MESSAGES.onboarding.OTP_RESENT_TITLE,
         isMockApiEnabled()
@@ -102,7 +120,10 @@ export function OtpScreen() {
     }
   };
 
-  const digits = Array.from({ length: 6 }, (_, index) => otp[index] || '');
+  const digits = Array.from(
+    { length: VALIDATION_RULES.OTP_LENGTH },
+    (_, index) => otp[index] || '',
+  );
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
@@ -168,9 +189,11 @@ export function OtpScreen() {
               accessibilityLabel={MESSAGES.onboarding.OTP_LABEL}
               style={styles.hiddenInput}
               value={otp}
-              onChangeText={(value) => setOtp(stripNonDigits(value, 6))}
+              onChangeText={(value) =>
+                setOtp(stripNonDigits(value, VALIDATION_RULES.OTP_LENGTH))
+              }
               keyboardType="number-pad"
-              maxLength={6}
+              maxLength={VALIDATION_RULES.OTP_LENGTH}
               autoFocus
               caretHidden
             />

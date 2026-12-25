@@ -3,17 +3,24 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { ArrowLeft } from 'lucide-react-native';
 
-import { Fonts } from '@/constants/ConstantsTheme';
+import { MESSAGES } from '@/constants/ConstantsMessages';
+import { Fonts, Radii } from '@/constants/ConstantsTheme';
 import { useTheme } from '@/hooks/use-theme';
 
 export interface ScreenHeaderProps {
+  /** Primary screen title displayed at the top left. */
   title: string;
+  /** Optional muted subtitle rendered below `title`. */
   subtitle?: string;
+  /** Renders a `44×44` back navigation button when true. */
   showBack?: boolean;
+  /** Custom back handler overriding `router.back()`. */
   onBack?: () => void;
+  /** Optional trailing accessory elements aligned on the right. */
   right?: ReactNode;
 }
 
+/** Shared top screen header with accessible back navigation, title/subtitle, and right actions. */
 export function ScreenHeader({
   title,
   subtitle,
@@ -37,7 +44,8 @@ export function ScreenHeader({
       <View style={styles.leftRow}>
         {showBack && (
           <Pressable
-            accessibilityLabel="Go back"
+            accessibilityRole="button"
+            accessibilityLabel={MESSAGES.uiKit.GO_BACK}
             onPress={handleBack}
             style={({ pressed }) => [
               styles.backButton,
@@ -81,9 +89,9 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
+    width: 44,
+    height: 44,
+    borderRadius: Radii.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },

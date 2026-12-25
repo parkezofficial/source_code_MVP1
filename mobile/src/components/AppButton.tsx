@@ -22,6 +22,7 @@ export interface AppButtonProps extends Omit<PressableProps, 'style'> {
   style?: StyleProp<ViewStyle>;
 }
 
+/** Semantic action button primitive supporting loading, disabled, and icon states. */
 export function AppButton({
   label,
   tone = 'primary',
