@@ -4,6 +4,12 @@ A shared log for all developers and AI coding agents. Add a new entry at the top
 
 ---
 
+## 2026-12-27 — Rename Homeowner Role Display Label to "Private Space Owner"
+- **Author / Teammate:** Suraj
+- **Decision:** Updated `ROLE_NAMES[ROLES.HOMEOWNER]` in `mobile/src/constants/ConstantsAppConfig.ts` from `'Homeowner'` to `'Private Space Owner'` while keeping the internal role key (`ROLES.HOMEOWNER = 'homeowner'`) and route/module folders unchanged.
+- **Why:** "Homeowner" sounds like renting out a house rather than a private parking bay; renaming only the centralized display label updates Role Selection, Profile, Role Switcher, and Explore immediately without breaking backend DTOs or existing tests.
+- **Take Care Of:** Keep reading role labels from `ROLE_NAMES` in `ConstantsAppConfig.ts` rather than hardcoding `'Homeowner'` in UI screens.
+
 ## 2026-12-25 — Frontend Design Audit Fixes & Skill Sync (`MIGRATION_PLAN.md`, `AGENTS.md`, `mobile/`)
 - **Author / Teammate:** Aditya Pachupate
 - **Decision:**
