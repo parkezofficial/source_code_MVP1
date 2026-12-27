@@ -35,7 +35,7 @@ export const ROLE_TABS: Record<Role, readonly RoleTab[]> = {
 
 export const ROLE_NAMES: Record<Role, string> = {
   [ROLES.DRIVER]: 'Driver / Rider',
-  [ROLES.HOMEOWNER]: 'Homeowner',
+  [ROLES.HOMEOWNER]: 'Private Space Owner',
   [ROLES.COMMERCIAL]: 'Commercial Lot Owner',
   [ROLES.ADMIN]: 'Admin',
 };
