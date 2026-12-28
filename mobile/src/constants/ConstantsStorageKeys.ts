@@ -9,6 +9,10 @@ export const STORAGE_KEYS = {
   SERVER_CLOCK_OFFSET: 'pullover.serverClockOffset',
   AUTH_USER: 'pullover.auth.user',
   TERMS_ACCEPTED: 'pullover.auth.termsAccepted',
+  /** Persisted boolean tracking whether the user holds an active commercial lot subscription. */
+  COMMERCIAL_SUBSCRIPTION: 'pullover.auth.commercialSubscription',
+  /** Persisted credential portal scope (`personal` vs `commercial`) to prevent cross-portal role switching. */
+  ACCOUNT_SCOPE: 'pullover.auth.accountScope',
   THEME_PREFERENCE: 'pullover.ui.themePreference',
   NOTIFICATION_PREFS: 'pullover.ui.notificationPrefs',
 } as const;

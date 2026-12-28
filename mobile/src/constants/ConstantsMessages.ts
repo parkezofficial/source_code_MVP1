@@ -23,6 +23,40 @@ export const MESSAGES = {
     GOOGLE_A11Y: 'Continue with Google',
     APPLE_A11Y: 'Continue with Apple',
     SIGN_IN_CTA: 'Sign in',
+    COMMERCIAL_PORTAL_PROMPT: 'Operate a commercial parking lot?',
+    COMMERCIAL_PORTAL_CTA: 'Commercial Partner Login',
+    COMMERCIAL_BADGE: 'Commercial Partner Portal',
+    COMMERCIAL_STEP_1_OF_3: 'COMMERCIAL STEP 1 OF 3',
+    COMMERCIAL_STEP_2_OF_3: 'COMMERCIAL STEP 2 OF 3',
+    COMMERCIAL_STEP_3_OF_3: 'COMMERCIAL STEP 3 OF 3',
+    COMMERCIAL_LOGIN_TITLE: 'Commercial Partner Sign In',
+    COMMERCIAL_LOGIN_SUBTITLE:
+      'Manage dedicated PullOver bays, Instant Bookings, Gate QR verification, and daily cash logs.',
+    COMMERCIAL_LOGIN_PHONE_LABEL: 'BUSINESS / GATE PHONE NUMBER',
+    COMMERCIAL_LOGIN_CTA: 'Send Verification Code',
+    COMMERCIAL_LOGIN_PRIVACY_NOTE:
+      'This number is verified via OTP and used to secure your commercial operator account.',
+    COMMERCIAL_LOGIN_SWITCH_PERSONAL: 'Looking to park or host a private space? Use Personal Login',
+    COMMERCIAL_TERMS_TITLE: 'Commercial Partner Terms',
+    COMMERCIAL_TERMS_SUBTITLE:
+      'Review our detailed operator SLA, cash settlement, and mandatory subscription policy before continuing.',
+    COMMERCIAL_TERMS_AGREE_CHECKBOX:
+      'I have read and agree to the Commercial Partner Terms, Quota SLA & Mandatory Subscription Policy',
+    COMMERCIAL_TERMS_ACCEPT_CTA: 'Accept Commercial Terms & Continue',
+    COMMERCIAL_TERMS_LEGAL_NOTE:
+      'Violation of locked cash rates or dedicated bay quotas may result in listing suspension.',
+    SUBSCRIPTION_GATE_BADGE: 'Subscription Required',
+    SUBSCRIPTION_QUESTION_TITLE: 'Do you have an active commercial subscription?',
+    SUBSCRIPTION_QUESTION_SUBTITLE:
+      'Commercial Lot Owners must hold an active subscription to unlock Lot Dashboard, Quota Setup, Parking Log, and Settings.',
+    SUBSCRIPTION_DEV_NOTE:
+      'Development & Testing Gate: Select Yes or No below. Full billing authentication and authorization will replace this check in production.',
+    SUBSCRIPTION_YES_CTA: 'Yes, I have a subscription',
+    SUBSCRIPTION_NO_CTA: 'No, I do not have a subscription',
+    SUBSCRIPTION_LOCKED_TITLE: 'Commercial Workspace Locked',
+    SUBSCRIPTION_LOCKED_BODY:
+      'An active Commercial Lot subscription is mandatory to access any commercial tabs. There is no free trial or bypass workaround — activate a subscription or sign out to use a different account.',
+    SUBSCRIPTION_SIGN_OUT_CTA: 'Sign Out & Return to Welcome',
     HOME_PLACEHOLDER: 'Your Home screen will be built here.',
     BACK_CTA: '← Back',
     STEP_1_OF_4: 'STEP 1 OF 4',
@@ -313,6 +347,17 @@ export const MESSAGES = {
     ROLE_SWITCHER_SUBTITLE: 'Choose which PullOver role you want to use right now.',
     SWITCH_ROLE_BUTTON: 'Switch Role Workspace',
     COMMERCIAL_NO_CHAT_NOTE: 'Commercial Lot workspace uses Instant Book, QR/PIN, and direct phone calls only (no in-app chat).',
+    COMMERCIAL_DASHBOARD_SUBTITLE: 'Live Car & Bike bay quotas, Gate QR check-in, and Instant Booking feed.',
+    COMMERCIAL_SETUP_SUBTITLE: 'Dedicated PullOver bay quotas, height clearances, and hourly/daily cash rates.',
+    COMMERCIAL_LOG_SUBTITLE: 'Daily & monthly cash-at-spot ledger, active parked vehicles, and CSV export.',
+    PERSONAL_SCOPE_NOTE:
+      'Signed in with a Personal account. You can switch between Driver and Private Space Owner here; Commercial Lot access requires signing in with Commercial Partner credentials.',
+    COMMERCIAL_SCOPE_NOTE:
+      'Signed in with Commercial Partner credentials. Switching to Driver or Private Space Owner requires signing out and using Personal Login.',
+    SWITCH_TO_COMMERCIAL_LOGIN_CTA: 'Sign in as Commercial Partner',
+    SWITCH_TO_PERSONAL_LOGIN_CTA: 'Sign in as Driver / Private Space Owner',
+    REQUIRES_COMMERCIAL_LOGIN_BADGE: 'Commercial Login Required',
+    REQUIRES_PERSONAL_LOGIN_BADGE: 'Personal Login Required',
     WORKSPACE_PLACEHOLDER_BODY: 'This workspace screen will be built in Module 4.',
   },
   profile: {

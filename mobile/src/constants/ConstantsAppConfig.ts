@@ -7,6 +7,15 @@ export const SWITCHABLE_ROLES: readonly Exclude<Role, typeof ROLES.ADMIN>[] = [
   ROLES.COMMERCIAL,
 ] as const;
 
+/**
+ * Roles that share the Personal (Driver / Private Space Owner) credential scope
+ * and can switch freely in-place without re-authenticating.
+ */
+export const PERSONAL_SWITCHABLE_ROLES: readonly (typeof ROLES.DRIVER | typeof ROLES.HOMEOWNER)[] = [
+  ROLES.DRIVER,
+  ROLES.HOMEOWNER,
+] as const;
+
 export const ROLE_TABS: Record<Role, readonly RoleTab[]> = {
   [ROLES.DRIVER]: [
     { id: 'explore', label: 'Explore', icon: 'map' },
@@ -104,6 +113,49 @@ export const ONBOARDING_TERMS = [
     number: '04',
     title: 'Cancellation Grace Window',
     copy: 'Free cancellation is guaranteed up to 30 minutes before booking start time.',
+  },
+] as const;
+
+/**
+ * Detailed Commercial Parking Partner Terms & Conditions.
+ * Shown exclusively to Commercial Lot Owners during commercial onboarding to enforce
+ * dedicated PullOver quota SLAs, cash-only settlement, mandatory subscriptions, and safety compliance.
+ */
+export const COMMERCIAL_ONBOARDING_TERMS = [
+  {
+    number: '01',
+    title: 'Dedicated PullOver Quota & Instant Booking SLA',
+    copy: 'You must configure and maintain an accurate dedicated Car and Bike PullOver bay quota at all times. Confirmed Instant Bookings must be honored on arrival and may never be refused or displaced by walk-in traffic.',
+  },
+  {
+    number: '02',
+    title: '100% Cash-Only Settlement & Locked Rates',
+    copy: 'Drivers settle the exact Locked Agreed Cash Price (plus verified post-buffer overstay) directly at your gate in cash. Gate staff may never demand hidden surcharges, unofficial tips, or extra off-app fees.',
+  },
+  {
+    number: '03',
+    title: 'Mandatory Commercial Subscription Access',
+    copy: 'An active PullOver Commercial subscription is strictly required to access the Lot Dashboard, Lot Setup & Quota controls, Gate QR Terminal, and Parking Log. Accounts without an active subscription remain locked out of all commercial tabs.',
+  },
+  {
+    number: '04',
+    title: 'Gate QR / PIN Verification & Accurate Logging',
+    copy: 'Every PullOver entry and exit must be verified through the official Gate QR scanner or 4-digit PIN so arrival timestamps, overstay calculations, and the immutable cash parking ledger remain accurate.',
+  },
+  {
+    number: '05',
+    title: 'Facility Clearances, Safety & Legal Permits',
+    copy: 'You warrant that listed maximum height clearances, bay dimensions, CCTV/lighting amenities, and local municipal/fire parking permits are truthful, up to date, and legally compliant.',
+  },
+  {
+    number: '06',
+    title: 'Upfront Gate Phone Support (No In-App Chat)',
+    copy: 'Commercial facilities operate without in-app chat. You must maintain a reachable gate or operator phone number visible upfront so drivers can coordinate entry or urgent assistance.',
+  },
+  {
+    number: '07',
+    title: '24-Hour Dispute Window & Account Standing',
+    copy: 'Drivers may file evidence-backed disputes within 24 hours of check-out. Repeated quota breaches, overcharging, or unjustified denials may lead to listing suspension or subscription termination.',
   },
 ] as const;
 

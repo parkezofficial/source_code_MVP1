@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
-import { useRouter } from 'expo-router';
+import { useRouter, type Href } from 'expo-router';
 import { FontAwesome, MaterialCommunityIcons } from '@expo/vector-icons';
+import { Building2 } from 'lucide-react-native';
 import {
   Pressable,
   StyleSheet,
@@ -20,6 +21,11 @@ export function WelcomeScreen() {
 
   const handleContinue = () => {
     router.push('/onboarding/phone');
+  };
+
+  /** Routes Commercial Parking Space Owners to their dedicated commercial login flow. */
+  const handleCommercialLogin = () => {
+    router.push('/onboarding/commercial-login' as Href);
   };
 
   return (
@@ -121,6 +127,31 @@ export function WelcomeScreen() {
             <Text style={styles.primaryButtonText}>{MESSAGES.onboarding.SIGN_IN_CTA}</Text>
           </Pressable>
         </View>
+
+        {/* Dedicated entry point for Commercial Parking Space Owners */}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={MESSAGES.onboarding.COMMERCIAL_PORTAL_CTA}
+          style={({ pressed }) => [
+            styles.commercialPortalButton,
+            {
+              borderColor: theme.backgroundElement,
+              backgroundColor: theme.background,
+            },
+            pressed && styles.pressed,
+          ]}
+          onPress={handleCommercialLogin}
+        >
+          <Building2 size={18} color={theme.text} />
+          <View style={styles.commercialPortalCopy}>
+            <Text style={[styles.commercialPrompt, { color: theme.textSecondary }]}>
+              {MESSAGES.onboarding.COMMERCIAL_PORTAL_PROMPT}
+            </Text>
+            <Text style={[styles.commercialCta, { color: theme.text }]}>
+              {MESSAGES.onboarding.COMMERCIAL_PORTAL_CTA}
+            </Text>
+          </View>
+        </Pressable>
       </View>
     </SafeAreaView>
   );
@@ -247,6 +278,29 @@ const styles = StyleSheet.create({
     color: Colors.light.onPrimary,
     fontFamily: Fonts.bodyBold,
     fontSize: 16,
+  },
+  commercialPortalButton: {
+    marginTop: 14,
+    minHeight: 52,
+    borderRadius: 14,
+    borderWidth: 1,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  commercialPortalCopy: {
+    flex: 1,
+  },
+  commercialPrompt: {
+    fontFamily: Fonts.body,
+    fontSize: 12,
+  },
+  commercialCta: {
+    fontFamily: Fonts.bodyBold,
+    fontSize: 14,
+    marginTop: 1,
   },
   pressed: {
     opacity: 0.78,

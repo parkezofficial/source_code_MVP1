@@ -1,4 +1,5 @@
 import {
+  ACCOUNT_SCOPES,
   DEFAULT_ROLE,
   FILTER_DEFAULTS,
   NOTICE_TONES,
@@ -183,5 +184,48 @@ describe('Zustand client stores', () => {
     await useAuthStore.getState().hydrate();
     expect(useAuthStore.getState().isHydrated).toBe(true);
     expect(useAuthStore.getState().isAuthenticated).toBe(false);
+    expect(useAuthStore.getState().hasCommercialSubscription).toBe(false);
+  });
+
+  it('persists commercial subscription gate state across hydrate and clears it on sign out', async () => {
+    await useAuthStore.getState().signIn({
+      user: {
+        id: 'commercial-1',
+        name: 'Metro Park',
+        phone: '+91 98450 99999',
+        verified: true,
+        role: ROLES.COMMERCIAL,
+      },
+      accessToken: 'comm-access',
+      refreshToken: 'comm-refresh',
+      hasCommercialSubscription: false,
+    });
+
+    expect(useAuthStore.getState().hasCommercialSubscription).toBe(false);
+    expect(appStorage.getCommercialSubscription()).toBe(false);
+    expect(useAuthStore.getState().accountScope).toBe(ACCOUNT_SCOPES.COMMERCIAL);
+    expect(appStorage.getAccountScope()).toBe(ACCOUNT_SCOPES.COMMERCIAL);
+
+    useAuthStore.getState().setCommercialSubscription(true);
+    expect(useAuthStore.getState().hasCommercialSubscription).toBe(true);
+    expect(appStorage.getCommercialSubscription()).toBe(true);
+
+    // Cold-start simulation: hydrate restores active commercial subscription and scope
+    useAuthStore.setState({
+      isAuthenticated: false,
+      isHydrated: false,
+      hasCommercialSubscription: false,
+      accountScope: ACCOUNT_SCOPES.PERSONAL,
+    });
+    await useAuthStore.getState().hydrate();
+    expect(useAuthStore.getState().hasCommercialSubscription).toBe(true);
+    expect(useAuthStore.getState().accountScope).toBe(ACCOUNT_SCOPES.COMMERCIAL);
+
+    // Sign out must always revoke commercial subscription gate state and reset scope
+    await useAuthStore.getState().signOut();
+    expect(useAuthStore.getState().hasCommercialSubscription).toBe(false);
+    expect(appStorage.getCommercialSubscription()).toBe(false);
+    expect(useAuthStore.getState().accountScope).toBe(ACCOUNT_SCOPES.PERSONAL);
+    expect(appStorage.getAccountScope()).toBe(ACCOUNT_SCOPES.PERSONAL);
   });
 });

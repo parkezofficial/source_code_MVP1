@@ -18,6 +18,18 @@ export const ROLES = {
 
 export const DEFAULT_ROLE = ROLES.DRIVER;
 
+/**
+ * Credential portal scope distinguishing Personal accounts (Driver / Private Space Owner)
+ * from Commercial accounts (Commercial Parking Space Owner).
+ * Sessions cannot cross between scopes in-place; switching requires signing in via the other portal.
+ */
+export const ACCOUNT_SCOPES = {
+  PERSONAL: 'personal',
+  COMMERCIAL: 'commercial',
+} as const;
+
+export const DEFAULT_ACCOUNT_SCOPE = ACCOUNT_SCOPES.PERSONAL;
+
 // Vehicle Types
 export const CONST_VEHICLE_CAR = 'car' as const;
 export const CONST_VEHICLE_BIKE = 'bike' as const;

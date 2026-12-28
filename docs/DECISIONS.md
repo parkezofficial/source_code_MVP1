@@ -4,6 +4,32 @@ A shared log for all developers and AI coding agents. Add a new entry at the top
 
 ---
 
+## 2026-12-28 — Strict Credential Isolation Between Personal & Commercial Portals (`Commercial-Page`)
+- **Author / Teammate:** Sudhanshu Uttarwar
+- **Decision:**
+  - Added `ACCOUNT_SCOPES` (`personal` vs `commercial`) in `ConstantsDomain.ts`, `AccountScope` in `TypesDomain.ts`, `PERSONAL_SWITCHABLE_ROLES` (`driver`, `homeowner`) in `ConstantsAppConfig.ts`, `STORAGE_KEYS.ACCOUNT_SCOPE` in `ConstantsStorageKeys.ts`, and persisted `accountScope` in `storage.service.ts` + `useAuthStore` (set on OTP login in `authService.verifyPhoneOtp`, reset on `signOut`).
+  - **Zero cross-portal switching in-place:**
+    - Sessions logged in via **Commercial credentials** (`ACCOUNT_SCOPES.COMMERCIAL`) are locked to Commercial Lot Owner and **cannot** switch directly into Driver or Private Space Owner mode — attempting to switch signs out (`authService.logout()`) and routes directly to Personal Login (`/onboarding/phone`).
+    - Sessions logged in via **Personal credentials** (`ACCOUNT_SCOPES.PERSONAL`) can switch freely between Driver and Private Space Owner, but **cannot** switch directly into Commercial Lot Owner — attempting to switch signs out and routes directly to Commercial Partner Login (`/onboarding/commercial-login`).
+  - Restricted `RoleSelectionScreen.tsx` (`/onboarding/roles`) to Personal roles (`Driver / Rider` and `Private Space Owner`) with a dedicated sign-out link to `/onboarding/commercial-login`.
+  - Enforced hard `accountScope` layout guards across **all three** route groups: `(driver)/_layout.tsx`, `(homeowner)/_layout.tsx`, `(commercial)/_layout.tsx`, plus `app/index.tsx`, `RoleSwitcherScreen.tsx`, and `ProfileScreen.tsx`.
+  - Added unit tests in `stores.test.ts` and `auth.service.test.ts` covering `accountScope` persistence, hydration, OTP scope isolation, and logout reset.
+- **Why:** Prevents commercial operator accounts from mixing into personal Driver/Private Space Owner sessions (and vice versa), ensuring clean authentication boundaries, billing/subscription separation, and explicit re-authentication when changing account types.
+- **Take Care Of:** Keep `accountScope` synced with backend JWT claims / account type once production authentication & authorization replace the local dev mock handler. Never bypass `(driver|homeowner|commercial)/_layout.tsx` scope guards.
+
+## 2026-12-28 — Dedicated Commercial Partner Login, Detailed Commercial Terms & Mandatory Subscription Gate (`Commercial-Page`)
+- **Author / Teammate:** Sudhanshu Uttarwar
+- **Decision:**
+  - Created branch `Commercial-Page` and split Commercial Parking Space Owner authentication into a dedicated flow while keeping Driver & Private Space Owner login unchanged on `/onboarding/phone`.
+  - Added `CommercialLoginScreen.tsx` (`/onboarding/commercial-login`) and a Commercial Partner Portal entry CTA on `WelcomeScreen.tsx`; updated `OtpScreen.tsx` to honor an optional `flow=commercial` param routing commercial partners to `/onboarding/commercial-terms` (and updated `RoleSelectionScreen.tsx` to also route `ROLES.COMMERCIAL` through `/onboarding/commercial-terms`).
+  - Added 7 detailed operator clauses (`COMMERCIAL_ONBOARDING_TERMS`) in `ConstantsAppConfig.ts` and `CommercialTermsScreen.tsx` (`/onboarding/commercial-terms`) covering Dedicated PullOver Quota SLAs, Cash-Only Locked Rates, Mandatory Subscription Access, Gate QR/PIN Logging, Facility Clearances & Permits, Upfront Gate Phone Support (No In-App Chat), and 24-Hour Dispute Standing.
+  - Added persisted `hasCommercialSubscription` state (`STORAGE_KEYS.COMMERCIAL_SUBSCRIPTION` in `ConstantsStorageKeys.ts`, `appStorage.getCommercialSubscription/setCommercialSubscription` in `storage.service.ts`, `useAuthStore.hasCommercialSubscription/setCommercialSubscription` in `auth.store.ts`, and `authService.activateSubscription()` syncing it on activation; cleared on `signOut()`).
+  - Upgraded `SubscriptionScreen.tsx` (`/onboarding/subscription`) into a strict **Yes / No** dev & testing subscription gate ("Do you have an active commercial subscription?"): selecting **Yes** activates the subscription and unlocks `(commercial)` tabs; selecting **No** locks access with zero bypass/workaround and offers Sign Out.
+  - Enforced hard layout/navigation guards in `mobile/src/app/(commercial)/_layout.tsx`, `mobile/src/app/index.tsx`, `RoleSwitcherScreen.tsx`, and `ProfileScreen.tsx` so unsubscribed accounts can never access any `(commercial)` tab (`Lot Dashboard`, `Lot Setup & Quota`, `Parking Log`, `Profile & Settings`).
+  - Added centralized commercial onboarding & tab subtitle copy in `ConstantsMessages.ts` and unit tests in `stores.test.ts` and `auth.service.test.ts`.
+- **Why:** Commercial lot operators have stricter legal/operational SLAs (dedicated bay quotas, gate verification, mandatory subscription) than Drivers or Private Space Owners. Separating commercial onboarding and guarding `(commercial)/_layout.tsx` ensures zero unauthorized access to commercial tabs while keeping local dev/testing simple via a Yes/No toggle until production billing authentication and authorization are wired.
+- **Take Care Of:** Replace the dev/testing Yes/No prompt in `SubscriptionScreen.tsx` with real backend subscription verification & billing auth before production release, while keeping the `(commercial)/_layout.tsx` and `app/index.tsx` subscription guards strictly enforced.
+
 ## 2026-12-28 — Module 4A: Optional `ProfileSetupScreen` (`A7`)
 - **Author / Teammate:** Suraj
 - **Decision:** Added `mobile/src/modules/auth/screens/ProfileSetupScreen.tsx` and thin route `mobile/src/app/onboarding/profile-setup.tsx` (optional photo picker via `expo-image-picker`, 140-char bio input, **Save & Continue**, and **Skip for now**), added optional `bio?: string` to `UserProfileInfo` in `TypesDomain.ts`, added `PROFILE_SETUP_*` copy to `ConstantsMessages.ts`, and updated `RoleSelectionScreen.tsx` to route Driver and Private Space Owner through `/onboarding/profile-setup`.

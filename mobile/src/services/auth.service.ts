@@ -1,3 +1,4 @@
+import { ACCOUNT_SCOPES, DEFAULT_ROLE, ROLES } from '@/constants/ConstantsDomain';
 import { apiClient } from '@/services/api/client';
 import { ENDPOINTS } from '@/services/api/endpoints';
 import { useAuthStore, type AuthUser } from '@/store/auth.store';
@@ -8,7 +9,7 @@ import type {
   SendOtpResponse,
   SubscriptionResponse,
 } from '@/types/TypesApi';
-import type { Role } from '@/types/TypesDomain';
+import type { AccountScope, Role } from '@/types/TypesDomain';
 
 function toAuthUser(dto: AuthUserDTO): AuthUser {
   return {
@@ -21,15 +22,30 @@ function toAuthUser(dto: AuthUserDTO): AuthUser {
   };
 }
 
-async function applySession(session: AuthSessionResponse): Promise<AuthSessionResponse> {
+async function applySession(
+  session: AuthSessionResponse,
+  accountScope?: AccountScope,
+): Promise<AuthSessionResponse> {
   const user = toAuthUser(session.user);
+  const resolvedScope: AccountScope =
+    accountScope ??
+    (user.role === ROLES.COMMERCIAL ? ACCOUNT_SCOPES.COMMERCIAL : ACCOUNT_SCOPES.PERSONAL);
+  const resolvedRole: Role =
+    resolvedScope === ACCOUNT_SCOPES.COMMERCIAL
+      ? ROLES.COMMERCIAL
+      : user.role === ROLES.COMMERCIAL
+        ? DEFAULT_ROLE
+        : user.role;
+  const scopedUser: AuthUser = { ...user, role: resolvedRole };
+
   await useAuthStore.getState().signIn({
-    user,
+    user: scopedUser,
     accessToken: session.accessToken,
     refreshToken: session.refreshToken,
     termsAccepted: session.user.termsAccepted,
+    accountScope: resolvedScope,
   });
-  useRoleStore.getState().setRole(user.role);
+  useRoleStore.getState().setRole(resolvedRole);
   return session;
 }
 
@@ -42,17 +58,21 @@ export const authService = {
     );
   },
 
-  async verifyPhoneOtp(params: {
-    phone: string;
-    otp: string;
-    otpRequestId?: string;
-  }): Promise<AuthSessionResponse> {
+  /** Verifies phone OTP and applies the authenticated session under the specified credential scope. */
+  async verifyPhoneOtp(
+    params: {
+      phone: string;
+      otp: string;
+      otpRequestId?: string;
+    },
+    accountScope?: AccountScope,
+  ): Promise<AuthSessionResponse> {
     const session = await apiClient.post<AuthSessionResponse>(
       ENDPOINTS.AUTH.OTP_VERIFY,
       params,
       { requiresAuth: false },
     );
-    return applySession(session);
+    return applySession(session, accountScope);
   },
 
   async signInWithGoogle(idToken: string): Promise<AuthSessionResponse> {
@@ -82,8 +102,13 @@ export const authService = {
     return result;
   },
 
-  activateSubscription(planId: string): Promise<SubscriptionResponse> {
-    return apiClient.post<SubscriptionResponse>(ENDPOINTS.USERS.SUBSCRIPTIONS, { planId });
+  /** Activates a Commercial Lot subscription tier and unlocks the commercial workspace gate. */
+  async activateSubscription(planId: string): Promise<SubscriptionResponse> {
+    const response = await apiClient.post<SubscriptionResponse>(ENDPOINTS.USERS.SUBSCRIPTIONS, {
+      planId,
+    });
+    useAuthStore.getState().setCommercialSubscription(response.status === 'active');
+    return response;
   },
 
   async getMe(): Promise<AuthUserDTO> {
