@@ -1,4 +1,4 @@
-import { ROLES } from '@/constants/ConstantsDomain';
+import { ACCOUNT_SCOPES, ROLES } from '@/constants/ConstantsDomain';
 import { apiClient } from '@/services/api/client';
 import { ENDPOINTS } from '@/services/api/endpoints';
 import { authService } from '@/services/auth.service';
@@ -129,5 +129,67 @@ describe('authService', () => {
     expect(useAuthStore.getState().user).toBeNull();
     expect(useRoleStore.getState().activeRole).toBe(ROLES.DRIVER);
     expect(await appStorage.getAccessToken()).toBeNull();
+  });
+
+  it('unlocks commercial subscription gate on activateSubscription and revokes it on logout', async () => {
+    jest.spyOn(apiClient, 'post').mockResolvedValueOnce({
+      planId: 'pro-lot',
+      status: 'active',
+      renewsAt: '2027-01-28T00:00:00Z',
+    });
+
+    const result = await authService.activateSubscription('pro-lot');
+    expect(result.status).toBe('active');
+    expect(useAuthStore.getState().hasCommercialSubscription).toBe(true);
+    expect(appStorage.getCommercialSubscription()).toBe(true);
+
+    jest.spyOn(apiClient, 'post').mockResolvedValueOnce(undefined);
+    await authService.logout();
+    expect(useAuthStore.getState().hasCommercialSubscription).toBe(false);
+    expect(appStorage.getCommercialSubscription()).toBe(false);
+  });
+
+  it('isolates commercial and personal credential scopes on OTP login', async () => {
+    jest.spyOn(apiClient, 'post').mockResolvedValueOnce({
+      user: {
+        id: 'comm-1',
+        name: 'Metro Park',
+        phone: '+91 98450 99999',
+        verified: true,
+        role: ROLES.DRIVER,
+        termsAccepted: false,
+      },
+      accessToken: 'acc-comm',
+      refreshToken: 'ref-comm',
+    });
+
+    await authService.verifyPhoneOtp(
+      { phone: '9845099999', otp: '123456' },
+      ACCOUNT_SCOPES.COMMERCIAL,
+    );
+
+    expect(useAuthStore.getState().accountScope).toBe(ACCOUNT_SCOPES.COMMERCIAL);
+    expect(useRoleStore.getState().activeRole).toBe(ROLES.COMMERCIAL);
+
+    jest.spyOn(apiClient, 'post').mockResolvedValueOnce({
+      user: {
+        id: 'pers-1',
+        name: 'Driver User',
+        phone: '+91 98450 11111',
+        verified: true,
+        role: ROLES.COMMERCIAL,
+        termsAccepted: true,
+      },
+      accessToken: 'acc-pers',
+      refreshToken: 'ref-pers',
+    });
+
+    await authService.verifyPhoneOtp(
+      { phone: '9845011111', otp: '123456' },
+      ACCOUNT_SCOPES.PERSONAL,
+    );
+
+    expect(useAuthStore.getState().accountScope).toBe(ACCOUNT_SCOPES.PERSONAL);
+    expect(useRoleStore.getState().activeRole).toBe(ROLES.DRIVER);
   });
 });

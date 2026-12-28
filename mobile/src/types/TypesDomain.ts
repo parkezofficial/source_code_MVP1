@@ -1,4 +1,5 @@
 import {
+  ACCOUNT_SCOPES,
   BOOKING_STATUS,
   BOOKING_TABS,
   CARD_BRANDS,
@@ -20,6 +21,9 @@ import {
 } from '@/constants/ConstantsDomain';
 
 export type Role = (typeof ROLES)[keyof typeof ROLES];
+
+/** Credential scope distinguishing Personal (Driver/Private Space Owner) vs Commercial sessions. */
+export type AccountScope = (typeof ACCOUNT_SCOPES)[keyof typeof ACCOUNT_SCOPES];
 
 export type VehicleType = (typeof VEHICLE_TYPES)[keyof typeof VEHICLE_TYPES];
 

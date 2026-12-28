@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { NOTICE_TONES } from '@/constants/ConstantsDomain';
+import { ACCOUNT_SCOPES, NOTICE_TONES, ROLES } from '@/constants/ConstantsDomain';
 import { MESSAGES } from '@/constants/ConstantsMessages';
 import { stripNonDigits, VALIDATION_RULES } from '@/constants/ConstantsValidation';
 import { useScreenOwnership } from '@/hooks/use-screen-ownership';
@@ -42,11 +42,13 @@ export function OtpScreen() {
   const theme = useTheme();
   const showNotice = useUiStore((s) => s.showNotice);
   const serverClockOffset = useUiStore((s) => s.serverClockOffset);
-  const { phone, otpRequestId, resendAvailableAt } = useLocalSearchParams<{
+  const { phone, otpRequestId, resendAvailableAt, flow } = useLocalSearchParams<{
     phone: string;
     otpRequestId?: string;
     resendAvailableAt?: string;
+    flow?: string;
   }>();
+  const isCommercialFlow = flow === ROLES.COMMERCIAL;
 
   const [otp, setOtp] = useState('');
   const [requestId, setRequestId] = useState(otpRequestId);
@@ -75,13 +77,18 @@ export function OtpScreen() {
     const opId = beginOperation();
     setSubmitting(true);
     try {
-      await authService.verifyPhoneOtp({
-        phone: phone ?? '',
-        otp,
-        otpRequestId: requestId,
-      });
+      await authService.verifyPhoneOtp(
+        {
+          phone: phone ?? '',
+          otp,
+          otpRequestId: requestId,
+        },
+        isCommercialFlow ? ACCOUNT_SCOPES.COMMERCIAL : ACCOUNT_SCOPES.PERSONAL,
+      );
       if (!isCurrentOperation(opId)) return;
-      router.push('/onboarding/terms' as Href);
+      router.push(
+        (isCommercialFlow ? '/onboarding/commercial-terms' : '/onboarding/terms') as Href,
+      );
     } catch (error) {
       if (!isCurrentOperation(opId)) return;
       const message =
@@ -148,7 +155,9 @@ export function OtpScreen() {
           </Pressable>
 
           <Text style={[styles.step, { color: theme.textSecondary }]}>
-            {MESSAGES.onboarding.STEP_2_OF_4}
+            {isCommercialFlow
+              ? `${MESSAGES.onboarding.COMMERCIAL_BADGE.toUpperCase()} · ${MESSAGES.onboarding.COMMERCIAL_STEP_1_OF_3}`
+              : MESSAGES.onboarding.STEP_2_OF_4}
           </Text>
 
           <Text style={[styles.title, { color: theme.text }]}>

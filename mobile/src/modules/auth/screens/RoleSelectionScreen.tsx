@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useRouter, type Href } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Building2, CarFront, Check, Home } from 'lucide-react-native';
+import { CarFront, Check, Home } from 'lucide-react-native';
 
 import { AppButton } from '@/components/AppButton';
 import { Pill } from '@/components/Pill';
@@ -17,12 +17,15 @@ import { AppApiError } from '@/middlewares/error.interceptor';
 import { authService } from '@/services/auth.service';
 import { useRoleStore } from '@/store/role.store';
 import { useUiStore } from '@/store/ui.store';
-import type { Role } from '@/types/TypesDomain';
 
-type SelectableRole = Exclude<Role, typeof ROLES.ADMIN>;
+type PersonalRole = typeof ROLES.DRIVER | typeof ROLES.HOMEOWNER;
 
+/**
+ * Only Personal credential roles (`Driver / Rider` and `Private Space Owner`) are selectable here.
+ * Commercial Parking Space Owners authenticate through their dedicated `/onboarding/commercial-login` portal.
+ */
 const ROLE_OPTIONS: {
-  role: SelectableRole;
+  role: PersonalRole;
   title: string;
   description: string;
   note: string;
@@ -42,23 +45,19 @@ const ROLE_OPTIONS: {
       note: MESSAGES.onboarding.ROLE_HOMEOWNER_NOTE,
       icon: Home,
     },
-    {
-      role: ROLES.COMMERCIAL,
-      title: ROLE_NAMES[ROLES.COMMERCIAL],
-      description: MESSAGES.onboarding.ROLE_COMMERCIAL_DESC,
-      note: MESSAGES.onboarding.ROLE_COMMERCIAL_NOTE,
-      icon: Building2,
-    },
   ];
 
-/** Onboarding Step 4: Lets the user pick their primary PullOver role (Driver, Homeowner, or Commercial). */
+/**
+ * Onboarding Step 4 (Personal flow): Lets Driver / Private Space Owner accounts pick their starting role.
+ * Switching to Commercial Lot Owner logs out of the personal session and redirects to Commercial Partner Login.
+ */
 export function RoleSelectionScreen() {
   const router = useRouter();
   const theme = useTheme();
   const showNotice = useUiStore((s) => s.showNotice);
   const currentRole = useRoleStore((s) => s.activeRole);
-  const [selectedRole, setSelectedRole] = useState<SelectableRole>(
-    currentRole === ROLES.ADMIN ? DEFAULT_ROLE : currentRole,
+  const [selectedRole, setSelectedRole] = useState<PersonalRole>(
+    currentRole === ROLES.HOMEOWNER ? ROLES.HOMEOWNER : DEFAULT_ROLE,
   );
   const [submitting, setSubmitting] = useState(false);
   const { beginOperation, isCurrentOperation } = useScreenOwnership(() => {
@@ -72,16 +71,28 @@ export function RoleSelectionScreen() {
     try {
       await authService.updateRole(selectedRole);
       if (!isCurrentOperation(opId)) return;
-      if (selectedRole === ROLES.COMMERCIAL) {
-        router.push('/onboarding/subscription' as Href);
-        return;
-      }
       router.push('/onboarding/profile-setup' as Href);
     } catch (error) {
       if (!isCurrentOperation(opId)) return;
       const message =
         error instanceof AppApiError ? error.userMessage : MESSAGES.network.GENERIC_ERROR;
       showNotice(message, NOTICE_TONES.ERROR);
+    } finally {
+      if (isCurrentOperation(opId)) {
+        setSubmitting(false);
+      }
+    }
+  };
+
+  /** Signs out of the personal session and opens the dedicated Commercial Partner Login screen. */
+  const handleSwitchToCommercialLogin = async () => {
+    if (submitting) return;
+    const opId = beginOperation();
+    setSubmitting(true);
+    try {
+      await authService.logout();
+      if (!isCurrentOperation(opId)) return;
+      router.replace('/onboarding/commercial-login' as Href);
     } finally {
       if (isCurrentOperation(opId)) {
         setSubmitting(false);
@@ -185,6 +196,21 @@ export function RoleSelectionScreen() {
           onPress={() => void handleContinue()}
           style={styles.cta}
         />
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={MESSAGES.navigation.SWITCH_TO_COMMERCIAL_LOGIN_CTA}
+          disabled={submitting}
+          onPress={() => void handleSwitchToCommercialLogin()}
+          style={styles.commercialSwitchLink}
+        >
+          <Text style={[styles.commercialSwitchText, { color: theme.textSecondary }]}>
+            {MESSAGES.onboarding.COMMERCIAL_PORTAL_PROMPT}{' '}
+            <Text style={[styles.commercialSwitchCta, { color: theme.text }]}>
+              {MESSAGES.navigation.SWITCH_TO_COMMERCIAL_LOGIN_CTA}
+            </Text>
+          </Text>
+        </Pressable>
       </ScrollView>
     </SafeAreaView>
   );
@@ -248,6 +274,23 @@ const styles = StyleSheet.create({
   },
   cta: {
     marginTop: 22,
+  },
+  commercialSwitchLink: {
+    marginTop: 16,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 12,
+  },
+  commercialSwitchText: {
+    fontFamily: Fonts.body,
+    fontSize: 13,
+    textAlign: 'center',
+    lineHeight: 19,
+  },
+  commercialSwitchCta: {
+    fontFamily: Fonts.bodyBold,
+    textDecorationLine: 'underline',
   },
   pressed: {
     opacity: 0.85,

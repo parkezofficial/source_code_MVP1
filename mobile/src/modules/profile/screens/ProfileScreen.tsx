@@ -19,16 +19,18 @@ import { AppButton } from '@/components/AppButton';
 import { Card } from '@/components/Card';
 import { Pill } from '@/components/Pill';
 import {
+  PERSONAL_SWITCHABLE_ROLES,
   ROLE_LANDING_ROUTES,
   ROLE_NAMES,
-  SWITCHABLE_ROLES,
 } from '@/constants/ConstantsAppConfig';
-import { PROFILE_DEFAULTS, ROLES } from '@/constants/ConstantsDomain';
+import { ACCOUNT_SCOPES, PROFILE_DEFAULTS, ROLES } from '@/constants/ConstantsDomain';
 import { MESSAGES } from '@/constants/ConstantsMessages';
 import { Fonts, Radii, TabularNums } from '@/constants/ConstantsTheme';
 import { useTheme } from '@/hooks/use-theme';
 import { ProfileMenuRow } from '@/modules/profile/components/ProfileMenuRow';
+import { authService } from '@/services/auth.service';
 import { useAppStore } from '@/store/app.store';
+import { useAuthStore } from '@/store/auth.store';
 import { useRoleStore } from '@/store/role.store';
 import { formatMoney } from '@/utils/formatters';
 
@@ -45,14 +47,28 @@ export function ProfileScreen() {
   const savedSpotCount = useAppStore((s) => s.savedSpotIds.length);
   const role = useRoleStore((s) => s.activeRole);
   const setRole = useRoleStore((s) => s.setRole);
+  const accountScope = useAuthStore((s) => s.accountScope);
 
+  const isCommercialSession = accountScope === ACCOUNT_SCOPES.COMMERCIAL;
   const referralRewardText = formatMoney(PROFILE_DEFAULTS.REFERRAL_REWARD_INR);
   const navigateTo = (path: string) => router.push(path as Href);
 
-  const handleSwitchRole = (nextRole: (typeof SWITCHABLE_ROLES)[number]) => {
-    if (nextRole === role) return;
+  /** Switches freely between Driver and Private Space Owner within a Personal session. */
+  const handleSwitchPersonalRole = (nextRole: (typeof PERSONAL_SWITCHABLE_ROLES)[number]) => {
+    if (nextRole === role || isCommercialSession) return;
     setRole(nextRole);
     router.replace(ROLE_LANDING_ROUTES[nextRole] as Href);
+  };
+
+  /**
+   * Cross-portal switch: clears the current session and opens the opposite login portal
+   * so Commercial credentials never enter Driver/Private Owner tabs and vice versa.
+   */
+  const handleSwitchPortalLogin = async () => {
+    await authService.logout();
+    router.replace(
+      (isCommercialSession ? '/onboarding/phone' : '/onboarding/commercial-login') as Href,
+    );
   };
 
   return (
@@ -177,7 +193,7 @@ export function ProfileScreen() {
           />
         </Card>
 
-        {/* Role Switching Card (kept inline for now per product request) */}
+        {/* Role Switching Card — enforces strict Personal vs Commercial credential isolation */}
         <Card style={styles.roleCard}>
           <View style={styles.roleHeader}>
             <Text style={[styles.sectionLabel, { color: theme.text }]}>
@@ -186,17 +202,30 @@ export function ProfileScreen() {
             <Pill label={ROLE_NAMES[role]} tone="primary" />
           </View>
           <Text style={[styles.roleNote, { color: theme.textSecondary }]}>
-            {MESSAGES.profile.ROLE_SWITCH_NOTE}
+            {isCommercialSession
+              ? MESSAGES.navigation.COMMERCIAL_SCOPE_NOTE
+              : MESSAGES.navigation.PERSONAL_SCOPE_NOTE}
           </Text>
           <View style={styles.roleButtons}>
-            {SWITCHABLE_ROLES.map((item) => (
-              <AppButton
-                key={item}
-                label={ROLE_NAMES[item]}
-                tone={role === item ? 'dark' : 'secondary'}
-                onPress={() => handleSwitchRole(item)}
-              />
-            ))}
+            {!isCommercialSession
+              ? PERSONAL_SWITCHABLE_ROLES.map((item) => (
+                  <AppButton
+                    key={item}
+                    label={ROLE_NAMES[item]}
+                    tone={role === item ? 'dark' : 'secondary'}
+                    onPress={() => handleSwitchPersonalRole(item)}
+                  />
+                ))
+              : null}
+            <AppButton
+              label={
+                isCommercialSession
+                  ? MESSAGES.navigation.SWITCH_TO_PERSONAL_LOGIN_CTA
+                  : MESSAGES.navigation.SWITCH_TO_COMMERCIAL_LOGIN_CTA
+              }
+              tone="secondary"
+              onPress={() => void handleSwitchPortalLogin()}
+            />
           </View>
         </Card>
       </ScrollView>

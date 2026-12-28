@@ -2,9 +2,15 @@ import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import type { MMKV } from 'react-native-mmkv';
 
-import { ROLES, THEME_PREFERENCES } from '@/constants/ConstantsDomain';
+import {
+  ACCOUNT_SCOPES,
+  DEFAULT_ACCOUNT_SCOPE,
+  ROLES,
+  THEME_PREFERENCES,
+} from '@/constants/ConstantsDomain';
 import { SECURE_KEYS, STORAGE_KEYS } from '@/constants/ConstantsStorageKeys';
 import type {
+  AccountScope,
   NotificationPreferences,
   Role,
   ThemePreference,
@@ -33,6 +39,7 @@ export interface OfflineTicketCache {
 
 const VALID_ROLES = new Set<string>(Object.values(ROLES));
 const VALID_THEMES = new Set<string>(Object.values(THEME_PREFERENCES));
+const VALID_ACCOUNT_SCOPES = new Set<string>(Object.values(ACCOUNT_SCOPES));
 
 export const DEFAULT_NOTIFICATION_PREFS: NotificationPreferences = {
   bookingUpdates: true,
@@ -221,6 +228,28 @@ export const appStorage = {
   },
   setTermsAccepted(accepted: boolean): void {
     kvStorage.set(STORAGE_KEYS.TERMS_ACCEPTED, accepted);
+  },
+
+  /** Reads whether the user currently holds an active commercial lot subscription. */
+  getCommercialSubscription(): boolean {
+    return kvStorage.getBoolean(STORAGE_KEYS.COMMERCIAL_SUBSCRIPTION) ?? false;
+  },
+  /** Persists the commercial lot subscription gate status in local KV storage. */
+  setCommercialSubscription(active: boolean): void {
+    kvStorage.set(STORAGE_KEYS.COMMERCIAL_SUBSCRIPTION, active);
+  },
+
+  /** Reads the persisted credential portal scope (`personal` vs `commercial`). */
+  getAccountScope(): AccountScope {
+    const raw = kvStorage.getString(STORAGE_KEYS.ACCOUNT_SCOPE);
+    if (raw && VALID_ACCOUNT_SCOPES.has(raw)) {
+      return raw as AccountScope;
+    }
+    return DEFAULT_ACCOUNT_SCOPE;
+  },
+  /** Persists the credential portal scope (`personal` vs `commercial`) in local KV storage. */
+  setAccountScope(scope: AccountScope): void {
+    kvStorage.set(STORAGE_KEYS.ACCOUNT_SCOPE, scope);
   },
 
   getOfflineTicket(): OfflineTicketCache | null {
