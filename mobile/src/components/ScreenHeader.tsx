@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, type Href } from 'expo-router';
 import { ArrowLeft } from 'lucide-react-native';
 
 import { MESSAGES } from '@/constants/ConstantsMessages';
@@ -36,7 +36,12 @@ export function ScreenHeader({
       onBack();
       return;
     }
-    router.back();
+    // Guard against unhandled GO_BACK when a screen is opened as the root of a stack (e.g. via Redirect).
+    if (router.canGoBack()) {
+      router.back();
+      return;
+    }
+    router.replace('/onboarding' as Href);
   };
 
   return (

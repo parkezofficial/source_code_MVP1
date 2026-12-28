@@ -143,7 +143,16 @@ export function BookingCard({ booking, spot, vehicle, onPress }: BookingCardProp
             style={[
               styles.timerStrip,
               {
-                backgroundColor: isLiveSession ? theme.darkCard : theme.buttonSecondary,
+                backgroundColor: isOverstay
+                  ? theme.dangerBg
+                  : isLiveSession
+                    ? theme.timerBg
+                    : theme.buttonSecondary,
+                borderColor: isOverstay
+                  ? theme.dangerBorder
+                  : isLiveSession
+                    ? theme.timerBorder
+                    : theme.backgroundElement,
               },
             ]}
           >
@@ -154,14 +163,18 @@ export function BookingCard({ booking, spot, vehicle, onPress }: BookingCardProp
                 ) : (
                   <Clock
                     size={14}
-                    color={isLiveSession ? theme.primary : theme.textSecondary}
+                    color={isLiveSession ? theme.timerAccent : theme.textSecondary}
                   />
                 )}
                 <Text
                   style={[
                     styles.timerLabel,
                     {
-                      color: isLiveSession ? theme.onDarkMuted : theme.textSecondary,
+                      color: isOverstay
+                        ? theme.dangerText
+                        : isLiveSession
+                          ? theme.timerMuted
+                          : theme.textSecondary,
                     },
                   ]}
                 >
@@ -178,7 +191,13 @@ export function BookingCard({ booking, spot, vehicle, onPress }: BookingCardProp
               <Text
                 style={[
                   styles.timerDurationHint,
-                  { color: isLiveSession ? theme.onDarkMuted : theme.textSecondary },
+                  {
+                    color: isOverstay
+                      ? theme.dangerText
+                      : isLiveSession
+                        ? theme.timerMuted
+                        : theme.textSecondary,
+                  },
                 ]}
               >
                 {formatDuration(totalDurationMinutes)}
@@ -194,7 +213,7 @@ export function BookingCard({ booking, spot, vehicle, onPress }: BookingCardProp
                     color: isOverstay
                       ? theme.danger
                       : isLiveSession
-                        ? theme.primary
+                        ? theme.timerAccent
                         : theme.text,
                   },
                 ]}
@@ -209,7 +228,7 @@ export function BookingCard({ booking, spot, vehicle, onPress }: BookingCardProp
                   style={[
                     styles.priceAmount,
                     TabularNums,
-                    { color: isLiveSession ? theme.onDark : theme.text },
+                    { color: isLiveSession ? theme.timerText : theme.text },
                   ]}
                 >
                   {formatMoney(cash.totalAmount)}
@@ -217,7 +236,7 @@ export function BookingCard({ booking, spot, vehicle, onPress }: BookingCardProp
                 <Text
                   style={[
                     styles.priceMethod,
-                    { color: isLiveSession ? theme.onDarkMuted : theme.textSecondary },
+                    { color: isLiveSession ? theme.timerMuted : theme.textSecondary },
                   ]}
                 >
                   {CONST_SETTLEMENT_CASH}
@@ -229,7 +248,11 @@ export function BookingCard({ booking, spot, vehicle, onPress }: BookingCardProp
               style={[
                 styles.progressTrack,
                 {
-                  backgroundColor: isLiveSession ? theme.line : theme.backgroundElement,
+                  backgroundColor: isOverstay
+                    ? theme.dangerBorder
+                    : isLiveSession
+                      ? theme.timerTrack
+                      : theme.backgroundElement,
                 },
               ]}
             >
@@ -242,7 +265,9 @@ export function BookingCard({ booking, spot, vehicle, onPress }: BookingCardProp
                       ? theme.danger
                       : timer.isPreExpiryWarning
                         ? theme.star
-                        : theme.primary,
+                        : isLiveSession
+                          ? theme.timerProgress
+                          : theme.primary,
                   },
                 ]}
               />
@@ -318,6 +343,7 @@ const styles = StyleSheet.create({
   },
   timerStrip: {
     borderRadius: Radii.md,
+    borderWidth: 1,
     padding: 12,
     gap: 8,
   },

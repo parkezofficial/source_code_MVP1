@@ -56,6 +56,14 @@ export const Colors = {
     switchTrackBorderOff: '#A1A1AA',
     switchThumbOff: '#FFFFFF',
     switchThumbOn: '#040404',
+    /** Theme-aware timer surface tokens (Soft Mint-Lime in Light Mode). */
+    timerBg: '#F3FCEB',
+    timerBorder: '#C8F1A0',
+    timerAccent: '#14532D',
+    timerProgress: '#16A34A',
+    timerText: '#040404',
+    timerMuted: '#4B5E52',
+    timerTrack: '#DCF5C4',
   },
   dark: {
     primary: '#AAF466',
@@ -107,6 +115,14 @@ export const Colors = {
     switchTrackBorderOff: '#71717A',
     switchThumbOff: '#F4F4F5',
     switchThumbOn: '#040404',
+    /** Theme-aware live-session timer tokens (Original dark surface + lime accent in Dark Mode). */
+    timerBg: '#141414',
+    timerBorder: '#AAF466',
+    timerAccent: '#AAF466',
+    timerProgress: '#AAF466',
+    timerText: '#FFFFFF',
+    timerMuted: '#AAAAAA',
+    timerTrack: 'rgba(255, 255, 255, 0.12)',
   },
 } as const;
 

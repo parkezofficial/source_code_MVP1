@@ -50,16 +50,22 @@ export const useAuthStore = create<AuthState>()((set) => ({
 
   hydrate: async () => {
     const token = await appStorage.getAccessToken();
-    const isAuthenticated = Boolean(token);
-    if (!isAuthenticated) {
+    const storedUser = appStorage.getAuthUser();
+    // Require both an auth token and persisted user metadata; on Expo Go (in-memory KV) or
+    // after partial storage wipes, clear orphaned SecureStore tokens so launch starts cleanly at Welcome.
+    if (!token || !storedUser) {
+      if (token) {
+        await appStorage.clearAuthTokens();
+      }
       appStorage.setAuthUser(null);
+      appStorage.setTermsAccepted(false);
       appStorage.setCommercialSubscription(false);
       appStorage.setAccountScope(DEFAULT_ACCOUNT_SCOPE);
       set({
         isAuthenticated: false,
         isHydrated: true,
         user: null,
-        termsAccepted: appStorage.getTermsAccepted(),
+        termsAccepted: false,
         hasCommercialSubscription: false,
         accountScope: DEFAULT_ACCOUNT_SCOPE,
       });
@@ -69,7 +75,7 @@ export const useAuthStore = create<AuthState>()((set) => ({
     set({
       isAuthenticated: true,
       isHydrated: true,
-      user: appStorage.getAuthUser(),
+      user: storedUser,
       termsAccepted: appStorage.getTermsAccepted(),
       hasCommercialSubscription: appStorage.getCommercialSubscription(),
       accountScope: appStorage.getAccountScope(),

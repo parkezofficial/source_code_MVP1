@@ -200,8 +200,16 @@ export function BookingDetailsScreen() {
               style={[
                 styles.heroTimerCard,
                 {
-                  backgroundColor: theme.darkCard,
-                  borderColor: isOverstay ? theme.danger : theme.primary,
+                  backgroundColor: isOverstay
+                    ? theme.dangerBg
+                    : isLiveSession
+                      ? theme.timerBg
+                      : theme.buttonSecondary,
+                  borderColor: isOverstay
+                    ? theme.dangerBorder
+                    : isLiveSession
+                      ? theme.timerBorder
+                      : theme.backgroundElement,
                 },
               ]}
             >
@@ -210,9 +218,23 @@ export function BookingDetailsScreen() {
                   {isOverstay ? (
                     <AlertTriangle size={15} color={theme.danger} />
                   ) : (
-                    <Clock size={15} color={theme.primary} />
+                    <Clock
+                      size={15}
+                      color={isLiveSession ? theme.timerAccent : theme.textSecondary}
+                    />
                   )}
-                  <Text style={[styles.heroLabel, { color: theme.onDarkMuted }]}>
+                  <Text
+                    style={[
+                      styles.heroLabel,
+                      {
+                        color: isOverstay
+                          ? theme.dangerText
+                          : isLiveSession
+                            ? theme.timerMuted
+                            : theme.textSecondary,
+                      },
+                    ]}
+                  >
                     {isLiveSession
                       ? isOverstay
                         ? MESSAGES.bookings.TIMER_OVERSTAY
@@ -222,7 +244,18 @@ export function BookingDetailsScreen() {
                         : MESSAGES.bookings.TIMER_REQUEST_WINDOW}
                   </Text>
                 </View>
-                <Text style={[styles.heroBadgeText, { color: theme.onDarkMuted }]}>
+                <Text
+                  style={[
+                    styles.heroBadgeText,
+                    {
+                      color: isOverstay
+                        ? theme.dangerText
+                        : isLiveSession
+                          ? theme.timerMuted
+                          : theme.textSecondary,
+                    },
+                  ]}
+                >
                   {formatDuration(totalDurationMinutes)}
                 </Text>
               </View>
@@ -231,7 +264,13 @@ export function BookingDetailsScreen() {
                 style={[
                   styles.heroClock,
                   TabularNums,
-                  { color: isOverstay ? theme.danger : theme.primary },
+                  {
+                    color: isOverstay
+                      ? theme.danger
+                      : isLiveSession
+                        ? theme.timerAccent
+                        : theme.text,
+                  },
                 ]}
               >
                 {isLiveSession
@@ -239,7 +278,18 @@ export function BookingDetailsScreen() {
                   : formatShortTime(timer.remainingSeconds)}
               </Text>
 
-              <View style={[styles.progressTrack, { backgroundColor: theme.line }]}>
+              <View
+                style={[
+                  styles.progressTrack,
+                  {
+                    backgroundColor: isOverstay
+                      ? theme.dangerBorder
+                      : isLiveSession
+                        ? theme.timerTrack
+                        : theme.backgroundElement,
+                  },
+                ]}
+              >
                 <View
                   style={[
                     styles.progressFill,
@@ -249,30 +299,37 @@ export function BookingDetailsScreen() {
                         ? theme.danger
                         : timer.isPreExpiryWarning
                           ? theme.star
-                          : theme.primary,
+                          : isLiveSession
+                            ? theme.timerProgress
+                            : theme.primary,
                     },
                   ]}
                 />
               </View>
 
               {isLiveSession ? (
-                <View style={[styles.heroStatsRow, { borderTopColor: theme.line }]}>
+                <View
+                  style={[
+                    styles.heroStatsRow,
+                    { borderTopColor: isOverstay ? theme.dangerBorder : theme.timerBorder },
+                  ]}
+                >
                   <View style={styles.heroStatItem}>
-                    <Text style={[styles.heroStatLabel, { color: theme.onDarkMuted }]}>
+                    <Text style={[styles.heroStatLabel, { color: theme.timerMuted }]}>
                       {MESSAGES.bookings.TIMER_ELAPSED}
                     </Text>
                     <Text
-                      style={[styles.heroStatValue, TabularNums, { color: theme.onDark }]}
+                      style={[styles.heroStatValue, TabularNums, { color: theme.timerText }]}
                     >
                       {formatClock(timer.elapsedSeconds)}
                     </Text>
                   </View>
                   <View style={styles.heroStatItemRight}>
-                    <Text style={[styles.heroStatLabel, { color: theme.onDarkMuted }]}>
+                    <Text style={[styles.heroStatLabel, { color: theme.timerMuted }]}>
                       {MESSAGES.bookings.TIMER_SCHEDULED}
                     </Text>
                     <Text
-                      style={[styles.heroStatValue, TabularNums, { color: theme.onDark }]}
+                      style={[styles.heroStatValue, TabularNums, { color: theme.timerText }]}
                     >
                       {formatDuration(totalDurationMinutes)}
                     </Text>

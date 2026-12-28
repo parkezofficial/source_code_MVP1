@@ -228,4 +228,15 @@ describe('Zustand client stores', () => {
     expect(useAuthStore.getState().accountScope).toBe(ACCOUNT_SCOPES.PERSONAL);
     expect(appStorage.getAccountScope()).toBe(ACCOUNT_SCOPES.PERSONAL);
   });
+
+  it('clears orphaned SecureStore tokens on hydrate when persisted user metadata is missing (Expo Go reload)', async () => {
+    await appStorage.setAuthTokens('stale-access', 'stale-refresh');
+    appStorage.setAuthUser(null);
+
+    await useAuthStore.getState().hydrate();
+    expect(useAuthStore.getState().isHydrated).toBe(true);
+    expect(useAuthStore.getState().isAuthenticated).toBe(false);
+    expect(useAuthStore.getState().termsAccepted).toBe(false);
+    expect(await appStorage.getAccessToken()).toBeNull();
+  });
 });

@@ -146,7 +146,13 @@ export function OtpScreen() {
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={MESSAGES.onboarding.BACK_CTA}
-            onPress={() => router.back()}
+            onPress={() => {
+              if (router.canGoBack()) {
+                router.back();
+                return;
+              }
+              router.replace('/onboarding' as Href);
+            }}
             style={styles.backButton}
           >
             <Text style={[styles.backText, { color: theme.text }]}>

@@ -4,6 +4,25 @@ A shared log for all developers and AI coding agents. Add a new entry at the top
 
 ---
 
+## 2026-12-28 — Theme-Aware Booking Timer Palette & Card/Details Consistency
+- **Author / Teammate:** Sudhanshu Uttarwar
+- **Decision:**
+  - Added semantic `timer*` tokens (`timerBg`, `timerBorder`, `timerAccent`, `timerProgress`, `timerText`, `timerMuted`, `timerTrack`) to `mobile/src/constants/ConstantsTheme.ts`.
+  - **Live Sessions (`ACTIVE`):** Soft mint-lime scheme in Light Mode (`#F3FCEB` surface, `#C8F1A0` border, `#14532D` timer digits, `#16A34A` progress fill) and original dark surface + electric lime accent (`#141414` / `#AAF466`) in Dark Mode.
+  - **Confirmed / Pending (`CONFIRMED` / `PENDING`):** Neutral grey scheme (`theme.buttonSecondary` surface, `theme.backgroundElement` border/track, `theme.text` digits) applied consistently across **both** `BookingCard.tsx` (My Bookings list) and `BookingDetailsScreen.tsx` (Booking Details hero).
+  - **Overstay:** Uses `theme.dangerBg` / `theme.dangerBorder` / `theme.danger` consistently across both screens.
+- **Why:** Fixes the Light Mode mismatch where tapping a grey Confirmed card on My Bookings opened a solid black/lime timer in Booking Details, while keeping Live Sessions visually clean in Light Mode and preserving the high-contrast dark/lime aesthetic in Dark Mode.
+- **Take Care Of:** Always read live-session timer colors from `theme.timer*` tokens in `ConstantsTheme.ts` and keep `BookingCard.tsx` and `BookingDetailsScreen.tsx` in visual parity for `ACTIVE` vs `CONFIRMED`/`PENDING` states.
+
+## 2026-12-28 — Expo Go Orphaned-Token Hydration Fix & Safe `GO_BACK` Fallback
+- **Author / Teammate:** Sudhanshu Uttarwar
+- **Decision:**
+  - Updated `useAuthStore.hydrate()` in `mobile/src/store/auth.store.ts` to require **both** an auth token (`SecureStore`) and persisted user metadata (`appStorage.getAuthUser()`). If a token exists without a stored user (e.g., on Expo Go where `SecureStore` persists across reloads while the in-memory MMKV fallback wipes), `hydrate()` clears the orphaned tokens and resets to unauthenticated so launch starts cleanly at `/onboarding`.
+  - Updated `ScreenHeader.tsx`, `CommercialLoginScreen.tsx`, and `OtpScreen.tsx` to check `router.canGoBack()` before calling `router.back()`, falling back to `router.replace('/onboarding')` when opened as the root of a navigation stack.
+  - Added regression test in `mobile/src/store/__tests__/stores.test.ts`.
+- **Why:** Fixes Expo Go reloading directly into `/onboarding/terms` (skipping Welcome/Login) and prevents `The action 'GO_BACK' was not handled by any navigator` when pressing Back on a redirected root screen.
+- **Take Care Of:** Always guard `router.back()` with `router.canGoBack()` on screens reachable via `<Redirect>` or `router.replace()`.
+
 ## 2026-12-28 — Strict Credential Isolation Between Personal & Commercial Portals (`Commercial-Page`)
 - **Author / Teammate:** Sudhanshu Uttarwar
 - **Decision:**
