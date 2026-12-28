@@ -4,6 +4,12 @@ A shared log for all developers and AI coding agents. Add a new entry at the top
 
 ---
 
+## 2026-12-28 — Module 4A: Optional `ProfileSetupScreen` (`A7`)
+- **Author / Teammate:** Suraj
+- **Decision:** Added `mobile/src/modules/auth/screens/ProfileSetupScreen.tsx` and thin route `mobile/src/app/onboarding/profile-setup.tsx` (optional photo picker via `expo-image-picker`, 140-char bio input, **Save & Continue**, and **Skip for now**), added optional `bio?: string` to `UserProfileInfo` in `TypesDomain.ts`, added `PROFILE_SETUP_*` copy to `ConstantsMessages.ts`, and updated `RoleSelectionScreen.tsx` to route Driver and Private Space Owner through `/onboarding/profile-setup`.
+- **Why:** Completes the remaining Module 4A UI screen (`A7`) from `MIGRATION_PLAN.md` while keeping signup fast and skippable.
+- **Take Care Of:** Wire `ProfileSetupScreen`'s save action to the backend `/users/me` profile endpoint once backend profile APIs are connected.
+
 ## 2026-12-27 — Rename Homeowner Role Display Label to "Private Space Owner"
 - **Author / Teammate:** Suraj
 - **Decision:** Updated `ROLE_NAMES[ROLES.HOMEOWNER]` in `mobile/src/constants/ConstantsAppConfig.ts` from `'Homeowner'` to `'Private Space Owner'` while keeping the internal role key (`ROLES.HOMEOWNER = 'homeowner'`) and route/module folders unchanged.

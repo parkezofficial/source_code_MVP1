@@ -7,7 +7,7 @@ import { Building2, CarFront, Check, Home } from 'lucide-react-native';
 import { AppButton } from '@/components/AppButton';
 import { Pill } from '@/components/Pill';
 import { ScreenHeader } from '@/components/ScreenHeader';
-import { ROLE_LANDING_ROUTES, ROLE_NAMES } from '@/constants/ConstantsAppConfig';
+import { ROLE_NAMES } from '@/constants/ConstantsAppConfig';
 import { DEFAULT_ROLE, NOTICE_TONES, ROLES } from '@/constants/ConstantsDomain';
 import { MESSAGES } from '@/constants/ConstantsMessages';
 import { Fonts } from '@/constants/ConstantsTheme';
@@ -28,28 +28,28 @@ const ROLE_OPTIONS: {
   note: string;
   icon: typeof CarFront;
 }[] = [
-  {
-    role: ROLES.DRIVER,
-    title: ROLE_NAMES[ROLES.DRIVER],
-    description: MESSAGES.onboarding.ROLE_DRIVER_DESC,
-    note: MESSAGES.onboarding.ROLE_DRIVER_NOTE,
-    icon: CarFront,
-  },
-  {
-    role: ROLES.HOMEOWNER,
-    title: ROLE_NAMES[ROLES.HOMEOWNER],
-    description: MESSAGES.onboarding.ROLE_HOMEOWNER_DESC,
-    note: MESSAGES.onboarding.ROLE_HOMEOWNER_NOTE,
-    icon: Home,
-  },
-  {
-    role: ROLES.COMMERCIAL,
-    title: ROLE_NAMES[ROLES.COMMERCIAL],
-    description: MESSAGES.onboarding.ROLE_COMMERCIAL_DESC,
-    note: MESSAGES.onboarding.ROLE_COMMERCIAL_NOTE,
-    icon: Building2,
-  },
-];
+    {
+      role: ROLES.DRIVER,
+      title: ROLE_NAMES[ROLES.DRIVER],
+      description: MESSAGES.onboarding.ROLE_DRIVER_DESC,
+      note: MESSAGES.onboarding.ROLE_DRIVER_NOTE,
+      icon: CarFront,
+    },
+    {
+      role: ROLES.HOMEOWNER,
+      title: ROLE_NAMES[ROLES.HOMEOWNER],
+      description: MESSAGES.onboarding.ROLE_HOMEOWNER_DESC,
+      note: MESSAGES.onboarding.ROLE_HOMEOWNER_NOTE,
+      icon: Home,
+    },
+    {
+      role: ROLES.COMMERCIAL,
+      title: ROLE_NAMES[ROLES.COMMERCIAL],
+      description: MESSAGES.onboarding.ROLE_COMMERCIAL_DESC,
+      note: MESSAGES.onboarding.ROLE_COMMERCIAL_NOTE,
+      icon: Building2,
+    },
+  ];
 
 /** Onboarding Step 4: Lets the user pick their primary PullOver role (Driver, Homeowner, or Commercial). */
 export function RoleSelectionScreen() {
@@ -76,7 +76,7 @@ export function RoleSelectionScreen() {
         router.push('/onboarding/subscription' as Href);
         return;
       }
-      router.replace(ROLE_LANDING_ROUTES[selectedRole] as Href);
+      router.push('/onboarding/profile-setup' as Href);
     } catch (error) {
       if (!isCurrentOperation(opId)) return;
       const message =

@@ -216,6 +216,8 @@ export interface UserProfileInfo {
   email: string;
   city: string;
   avatarUri?: string;
+  /** Optional short intro bio captured during onboarding (`A7`) or profile editing. */
+  bio?: string;
   verified: boolean;
   memberSince: string;
   rating: number;
