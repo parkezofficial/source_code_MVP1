@@ -1,6 +1,6 @@
-import { ProfileScreen } from '@/modules/profile/screens/ProfileScreen';
+import { HomeProfileScreen } from '@/modules/profile/screens/HomeProfileScreen';
 
-/** Thin Expo Router tab wrapper for the Homeowner Profile hub screen. */
+/** Thin Expo Router tab wrapper for the Private Space Owner Profile hub screen. */
 export default function HomeProfileRoute() {
-  return <ProfileScreen />;
+  return <HomeProfileScreen />;
 }

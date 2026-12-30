@@ -3,7 +3,9 @@ import type { RATING_DIRECTIONS } from '@/constants/ConstantsDomain';
 import type {
   Booking,
   BookingStatus,
+  CancellationReliability,
   ChatMessage,
+  GovIdDocType,
   ParkingRecord,
   ParkingType,
   RatingDirection,
@@ -14,6 +16,7 @@ import type {
   SpotImageKey,
   Vehicle,
   VehicleType,
+  VerificationStatus,
 } from './TypesDomain';
 
 export interface AuthUserDTO {
@@ -179,14 +182,24 @@ export interface SpotQueryParams {
   limit?: number;
 }
 
+/**
+ * Public-facing Private Space Owner profile (`C6`) visible to drivers before booking.
+ * Includes upfront phone number for direct calls, bio, and reliability/response badges.
+ */
 export interface HostPublicProfileDTO {
   id: string;
   name: string;
+  phone?: string;
   verified: boolean;
   rating: number;
   reviewsCount: number;
   joinedAt: string;
   bio?: string;
+  responseSpeedLabel?: string;
+  cancellationReliability?: CancellationReliability;
+  spotName?: string;
+  spotArea?: string;
+  totalHostedStays?: number;
   badges: readonly string[];
 }
 
@@ -344,11 +357,26 @@ export interface CancelBookingInput {
 }
 
 /**
- * Payload for checking in at a spot (`POST /bookings/:id/check-in`) via PIN or QR token.
+ * Payload for checking in at a spot (`POST /bookings/:id/check-in`) via 6-digit OTP or signed QR token.
  */
 export interface CheckInBookingInput {
   pin?: string;
   qrToken?: string;
+}
+
+/**
+ * Short-lived check-in verification challenge generated only when the owner clicks "Verify Booking"
+ * upon the driver's arrival (`POST /bookings/:id/check-in-code`).
+ * Backed by Redis TTL (5 minutes) on the server so codes expire automatically.
+ */
+export interface CheckInChallengeDTO {
+  bookingId: string;
+  otp: string;
+  qrToken: string;
+  nonce: string;
+  createdAt: string;
+  expiresAt: string;
+  ttlSeconds: number;
 }
 
 /**
@@ -422,3 +450,41 @@ export interface DisputeDTO {
 
 export type ParkingLogResponse = PaginatedResponse<ParkingRecord>;
 export type ChatMessagesResponse = PaginatedResponse<ChatMessage>;
+
+/** Supported direct-to-storage upload categories for pre-signed URLs. */
+export type UploadPurpose =
+  | 'host_space_photo'
+  | 'gov_id'
+  | 'dispute_evidence'
+  | 'profile_avatar';
+
+/** Request payload for `POST /uploads/presign` to obtain a short-lived storage upload URL. */
+export interface PresignUploadInput {
+  fileName: string;
+  contentType: string;
+  purpose: UploadPurpose;
+}
+
+/** Response from `POST /uploads/presign` containing the signed PUT URL and final public URL. */
+export interface PresignUploadResponse {
+  uploadUrl: string;
+  publicUrl: string;
+  expiresAt: string;
+}
+
+/**
+ * Payload for submitting post-signup Government ID verification (`POST /users/me/verifications`).
+ * Contains pre-signed storage URLs only — raw Gov ID images are never sent as base64 or cached on disk.
+ */
+export interface SubmitGovIdInput {
+  docType: GovIdDocType;
+  frontPhotoUrl: string;
+  backPhotoUrl: string;
+  selfiePhotoUrl: string;
+}
+
+/** Response returned after submitting a Government ID verification request. */
+export interface SubmitGovIdResponse {
+  status: VerificationStatus;
+  submittedAt: string;
+}

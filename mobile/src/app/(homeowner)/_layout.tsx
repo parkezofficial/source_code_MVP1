@@ -33,6 +33,8 @@ export default function HomeownerTabsLayout() {
       <Tabs.Screen name="space" options={{ title: HOMEOWNER_TABS[1].label }} />
       <Tabs.Screen name="home-log" options={{ title: HOMEOWNER_TABS[2].label }} />
       <Tabs.Screen name="home-profile" options={{ title: HOMEOWNER_TABS[3].label }} />
+      <Tabs.Screen name="incoming-requests" options={{ href: null }} />
+      <Tabs.Screen name="booking-verify" options={{ href: null }} />
     </Tabs>
   );
 }
