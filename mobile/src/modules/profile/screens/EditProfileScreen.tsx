@@ -20,6 +20,7 @@ import { AppButton } from '@/components/AppButton';
 import { Card } from '@/components/Card';
 import { Pill } from '@/components/Pill';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { PROFILE_BIO_MAX_LENGTH } from '@/constants/ConstantsDomain';
 import { MESSAGES } from '@/constants/ConstantsMessages';
 import { Fonts, Radii } from '@/constants/ConstantsTheme';
 import { stripNonDigits } from '@/constants/ConstantsValidation';
@@ -44,6 +45,7 @@ export function EditProfileScreen() {
   const [phone, setPhone] = useState(profile.phone);
   const [email, setEmail] = useState(profile.email);
   const [city, setCity] = useState(profile.city);
+  const [bio, setBio] = useState(profile.bio ?? '');
   const [avatarUri, setAvatarUri] = useState<string | undefined>(profile.avatarUri);
 
   const handlePickPhoto = async () => {
@@ -80,11 +82,13 @@ export function EditProfileScreen() {
       return;
     }
 
+    const trimmedBio = bio.trim();
     const patch = {
       name: trimmedName,
       phone: phone.trim(),
       email: email.trim(),
       city: city.trim(),
+      bio: trimmedBio.length > 0 ? trimmedBio : undefined,
       avatarUri,
     };
 
@@ -97,6 +101,7 @@ export function EditProfileScreen() {
         phone: phone.trim(),
         email: email.trim(),
         city: city.trim(),
+        bio: trimmedBio.length > 0 ? trimmedBio : undefined,
         avatarUri,
       });
     }
@@ -277,6 +282,37 @@ export function EditProfileScreen() {
                 ]}
               />
             </View>
+
+            <View style={styles.field}>
+              <View style={styles.bioLabelRow}>
+                <Text style={[styles.label, { color: theme.textSecondary }]}>
+                  {MESSAGES.profile.EDIT_BIO_LABEL}
+                </Text>
+                <Text style={[styles.bioCounter, { color: theme.textSecondary }]}>
+                  {MESSAGES.profile.EDIT_BIO_COUNTER(bio.length, PROFILE_BIO_MAX_LENGTH)}
+                </Text>
+              </View>
+              <TextInput
+                value={bio}
+                onChangeText={setBio}
+                maxLength={PROFILE_BIO_MAX_LENGTH}
+                multiline
+                numberOfLines={3}
+                textAlignVertical="top"
+                accessibilityLabel={MESSAGES.profile.EDIT_BIO_LABEL}
+                placeholder={MESSAGES.profile.EDIT_BIO_PLACEHOLDER}
+                placeholderTextColor={theme.textSecondary}
+                style={[
+                  styles.input,
+                  styles.bioInput,
+                  {
+                    color: theme.text,
+                    backgroundColor: theme.background,
+                    borderColor: theme.line,
+                  },
+                ]}
+              />
+            </View>
           </Card>
 
           <AppButton label={MESSAGES.profile.EDIT_SAVE_CTA} onPress={handleSave} />
@@ -359,6 +395,15 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.bodySemiBold,
     fontSize: 13,
   },
+  bioLabelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  bioCounter: {
+    fontFamily: Fonts.bodyMedium,
+    fontSize: 12,
+  },
   input: {
     fontFamily: Fonts.bodyMedium,
     fontSize: 15,
@@ -367,6 +412,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     paddingHorizontal: 14,
     paddingVertical: 10,
+  },
+  bioInput: {
+    minHeight: 88,
   },
   pressed: {
     opacity: 0.75,

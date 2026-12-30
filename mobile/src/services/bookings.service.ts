@@ -4,6 +4,7 @@ import type {
   BookingQueryParams,
   CancelBookingInput,
   CheckInBookingInput,
+  CheckInChallengeDTO,
   CheckOutBookingResponse,
   CreateBookingInput,
   DeclineBookingInput,
@@ -64,7 +65,15 @@ export const bookingsService = {
   },
 
   /**
-   * Marks arrival at the spot using a PIN or QR token, starting the active parking timer.
+   * Generates a short-lived 6-digit OTP and signed QR payload (Redis 5-min TTL)
+   * when the Private Space Owner taps "Verify Booking" upon the driver's arrival.
+   */
+  generateCheckInCode(bookingId: string): Promise<CheckInChallengeDTO> {
+    return apiClient.post<CheckInChallengeDTO>(ENDPOINTS.BOOKINGS.CHECK_IN_CODE(bookingId));
+  },
+
+  /**
+   * Marks arrival at the spot using a 6-digit OTP or scanned QR token, starting the active parking timer.
    */
   checkInBooking(bookingId: string, input: CheckInBookingInput): Promise<Booking> {
     return apiClient.post<Booking>(ENDPOINTS.BOOKINGS.CHECK_IN(bookingId), input);

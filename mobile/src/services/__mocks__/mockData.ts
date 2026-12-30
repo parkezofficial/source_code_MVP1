@@ -1,15 +1,18 @@
 import {
   BOOKING_STATUS,
+  CANCELLATION_RELIABILITY,
   CARD_BRANDS,
   CHAT_SENDERS,
   PARKING_TYPES,
   PAYMENT_METHOD_TYPES,
   RATING_DIRECTIONS,
+  RATING_TABS,
   RECORD_STATES,
   REFERRAL_STATUS,
   SPOT_AVAILABILITY,
   SPOT_IMAGE_KEYS,
   VEHICLE_TYPES,
+  VERIFICATION_STATUS,
 } from '@/constants/ConstantsDomain';
 import { AMENITY_KEYS } from '@/constants/ConstantsAppConfig';
 import type {
@@ -301,7 +304,12 @@ export const INITIAL_PROFILE: UserProfileInfo = {
   phone: '+91 79722 21594',
   email: 'sudhanshu.u@pullover.app',
   city: 'Bengaluru',
+  bio: 'Koramangala resident with a covered, CCTV-monitored driveway. Happy to help neighbors park safely.',
   verified: true,
+  verificationStatus: VERIFICATION_STATUS.VERIFIED,
+  cancellationReliability: CANCELLATION_RELIABILITY.RARELY,
+  responseSpeedLabel: 'Usually replies in 5 mins',
+  acceptanceRate: 96,
   memberSince: 'Nov 2025',
   rating: 4.84,
   totalRatings: 38,
@@ -330,7 +338,7 @@ export const INITIAL_PAYMENT_METHODS: PaymentMethod[] = [
   },
 ];
 
-/** Sample ratings received by the driver across Home Parking and Commercial Lot sessions. */
+/** Sample ratings received and given by the user across Home Parking and Commercial Lot sessions. */
 export const INITIAL_USER_RATINGS: UserRatingItem[] = [
   {
     id: 'rt-1',
@@ -341,6 +349,17 @@ export const INITIAL_USER_RATINGS: UserRatingItem[] = [
     comment: 'Arrived right on schedule, parked cleanly inside the bay, and closed the gate.',
     date: 'Dec 21, 2026',
     targetType: RATING_DIRECTIONS.DRIVER,
+    flow: RATING_TABS.TAKEN,
+  },
+  {
+    id: 'rt-host-1',
+    reviewerName: 'Karan Mehta',
+    spotName: 'Greenwood Villa Covered Driveway',
+    rating: 5,
+    tags: ['Quick approval', 'Clear gate instructions', 'Honest cash rate'],
+    date: 'Dec 18, 2026',
+    targetType: RATING_DIRECTIONS.HOST,
+    flow: RATING_TABS.TAKEN,
   },
   {
     id: 'rt-2',
@@ -351,6 +370,7 @@ export const INITIAL_USER_RATINGS: UserRatingItem[] = [
     comment: 'Smooth QR scan at gate entry and prompt checkout.',
     date: 'Dec 15, 2026',
     targetType: RATING_DIRECTIONS.DRIVER,
+    flow: RATING_TABS.TAKEN,
   },
   {
     id: 'rt-3',
@@ -361,6 +381,7 @@ export const INITIAL_USER_RATINGS: UserRatingItem[] = [
     comment: 'Shared live ETA before arriving. Slight 5-min delay at exit but informed ahead.',
     date: 'Dec 09, 2026',
     targetType: RATING_DIRECTIONS.DRIVER,
+    flow: RATING_TABS.TAKEN,
   },
   {
     id: 'rt-4',
@@ -370,6 +391,29 @@ export const INITIAL_USER_RATINGS: UserRatingItem[] = [
     tags: ['Exact cash', 'Followed bay rules'],
     date: 'Dec 02, 2026',
     targetType: RATING_DIRECTIONS.DRIVER,
+    flow: RATING_TABS.TAKEN,
+  },
+  {
+    id: 'rt-given-1',
+    reviewerName: 'Karan Mehta (Driver)',
+    spotName: 'Greenwood Villa Covered Driveway',
+    rating: 5,
+    tags: ['Punctual', 'Closed outer gate', 'Exact cash'],
+    comment: 'Very respectful of driveway rules and left on time.',
+    date: 'Dec 18, 2026',
+    targetType: RATING_DIRECTIONS.DRIVER,
+    flow: RATING_TABS.GIVEN,
+  },
+  {
+    id: 'rt-given-2',
+    reviewerName: 'Neha Rao (Rider)',
+    spotName: 'Greenwood Villa Covered Driveway',
+    rating: 5,
+    tags: ['Neat bike parking', 'Polite'],
+    comment: 'Parked neatly along the side wall and settled cash right at checkout.',
+    date: 'Dec 12, 2026',
+    targetType: RATING_DIRECTIONS.DRIVER,
+    flow: RATING_TABS.GIVEN,
   },
 ];
 

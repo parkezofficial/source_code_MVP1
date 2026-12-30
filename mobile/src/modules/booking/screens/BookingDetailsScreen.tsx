@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Image } from 'expo-image';
 import { useLocalSearchParams } from 'expo-router';
 import {
@@ -41,6 +42,7 @@ import {
 import { MESSAGES } from '@/constants/ConstantsMessages';
 import { Fonts, Radii, TabularNums } from '@/constants/ConstantsTheme';
 import { useTheme } from '@/hooks/use-theme';
+import { DriverCheckInCard } from '@/modules/booking/components/DriverCheckInCard';
 import { useBookingTimer } from '@/modules/booking/hooks/useBookingTimer';
 import { useAppStore } from '@/store/app.store';
 import { useRoleStore } from '@/store/role.store';
@@ -61,6 +63,7 @@ const SPOT_IMAGES = {
 export function BookingDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const theme = useTheme();
+  const [scannerOpen, setScannerOpen] = useState(false);
 
   const role = useRoleStore((s) => s.activeRole);
   const bookings = useAppStore((s) => s.bookings);
@@ -397,6 +400,15 @@ export function BookingDetailsScreen() {
             </Card>
           )}
 
+          {isConfirmed ? (
+            <DriverCheckInCard
+              bookingId={booking.id}
+              scannerOpen={scannerOpen}
+              onScannerOpenChange={setScannerOpen}
+              onVerified={() => checkInBooking(booking.id)}
+            />
+          ) : null}
+
           <Card style={styles.spotCard}>
             <Image
               source={SPOT_IMAGES[spot.imageKey]}
@@ -591,9 +603,9 @@ export function BookingDetailsScreen() {
                   style={styles.dockSecondaryBtn}
                 />
                 <AppButton
-                  label={MESSAGES.bookings.ACTION_CHECK_IN}
+                  label={MESSAGES.bookings.VERIFY_SCAN_QR_CTA}
                   tone="primary"
-                  onPress={() => checkInBooking(booking.id)}
+                  onPress={() => setScannerOpen(true)}
                   style={styles.dockPrimaryBtn}
                 />
               </View>

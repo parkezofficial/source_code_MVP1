@@ -6,12 +6,19 @@ import { Award, Star } from 'lucide-react-native';
 import { Card } from '@/components/Card';
 import { Pill } from '@/components/Pill';
 import { ScreenHeader } from '@/components/ScreenHeader';
-import { RATING_DIRECTIONS, REVIEW_SORT_OPTIONS } from '@/constants/ConstantsDomain';
+import {
+  RATING_TABS,
+  REVIEW_SORT_OPTIONS,
+} from '@/constants/ConstantsDomain';
 import { MESSAGES } from '@/constants/ConstantsMessages';
 import { Fonts, Radii, TabularNums } from '@/constants/ConstantsTheme';
 import { useTheme } from '@/hooks/use-theme';
+import {
+  filterAndSortUserRatings,
+  shouldShowRatingComment,
+} from '@/modules/profile/profileHelpers';
 import { useAppStore } from '@/store/app.store';
-import type { ReviewSortOption } from '@/types/TypesDomain';
+import type { RatingTab, ReviewSortOption } from '@/types/TypesDomain';
 
 const STAR_LEVELS = [5, 4, 3, 2, 1] as const;
 
@@ -24,27 +31,27 @@ export function MyRatingScreen() {
   const theme = useTheme();
   const profile = useAppStore((s) => s.profile);
   const ratings = useAppStore((s) => s.userRatings);
+  const [activeTab, setActiveTab] = useState<RatingTab>(RATING_TABS.TAKEN);
   const [sortBy, setSortBy] = useState<ReviewSortOption>(REVIEW_SORT_OPTIONS.RECENT);
 
-  const sortedRatings = useMemo(() => {
-    const copy = [...ratings];
-    if (sortBy === REVIEW_SORT_OPTIONS.HIGHEST) {
-      return copy.sort((a, b) => b.rating - a.rating);
-    }
-    if (sortBy === REVIEW_SORT_OPTIONS.LOWEST) {
-      return copy.sort((a, b) => a.rating - b.rating);
-    }
-    return copy;
-  }, [ratings, sortBy]);
+  const takenRatings = useMemo(
+    () => filterAndSortUserRatings(ratings, RATING_TABS.TAKEN, REVIEW_SORT_OPTIONS.RECENT),
+    [ratings],
+  );
+
+  const sortedRatings = useMemo(
+    () => filterAndSortUserRatings(ratings, activeTab, sortBy),
+    [ratings, activeTab, sortBy],
+  );
 
   const starCounts = useMemo(() => {
     const counts: Record<number, number> = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
-    for (const item of ratings) {
+    for (const item of takenRatings) {
       const bucket = Math.min(5, Math.max(1, Math.round(item.rating)));
       counts[bucket] = (counts[bucket] ?? 0) + 1;
     }
     return counts;
-  }, [ratings]);
+  }, [takenRatings]);
 
   const sortOptions: { key: ReviewSortOption; label: string }[] = [
     { key: REVIEW_SORT_OPTIONS.RECENT, label: MESSAGES.profile.RATING_SORT_RECENT },
@@ -106,7 +113,7 @@ export function MyRatingScreen() {
           <View style={styles.breakdownList}>
             {STAR_LEVELS.map((star) => {
               const count = starCounts[star] ?? 0;
-              const ratio = ratings.length > 0 ? count / ratings.length : 0;
+              const ratio = takenRatings.length > 0 ? count / takenRatings.length : 0;
               return (
                 <View key={star} style={styles.breakdownRow}>
                   <Text style={[styles.starLabel, TabularNums, { color: theme.text }]}>
@@ -140,10 +147,45 @@ export function MyRatingScreen() {
           </View>
         </Card>
 
+        {/* Ratings Taken vs Ratings Given Segmented Control */}
+        <View style={[styles.segmentTrack, { backgroundColor: theme.buttonSecondary }]}>
+          {(
+            [
+              { key: RATING_TABS.TAKEN, label: MESSAGES.profile.RATING_TAB_TAKEN },
+              { key: RATING_TABS.GIVEN, label: MESSAGES.profile.RATING_TAB_GIVEN },
+            ] as const
+          ).map((tab) => {
+            const active = activeTab === tab.key;
+            return (
+              <Pressable
+                key={tab.key}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: active }}
+                onPress={() => setActiveTab(tab.key)}
+                style={[
+                  styles.segmentBtn,
+                  active && { backgroundColor: theme.primary },
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.segmentText,
+                    { color: active ? theme.onPrimary : theme.textSecondary },
+                  ]}
+                >
+                  {tab.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+
         {/* Sort Chips */}
         <View style={styles.feedbackHeader}>
           <Text style={[styles.sectionTitle, { color: theme.text }]}>
-            {MESSAGES.profile.RATING_FEEDBACK_TITLE}
+            {activeTab === RATING_TABS.TAKEN
+              ? MESSAGES.profile.RATING_FEEDBACK_TITLE
+              : MESSAGES.profile.RATING_TOTAL_GIVEN(sortedRatings.length)}
           </Text>
           <View style={styles.sortRow}>
             {sortOptions.map((option) => {
@@ -178,7 +220,9 @@ export function MyRatingScreen() {
         {sortedRatings.length === 0 ? (
           <Card>
             <Text style={[styles.emptyText, { color: theme.textSecondary }]}>
-              {MESSAGES.profile.RATING_EMPTY}
+              {activeTab === RATING_TABS.TAKEN
+                ? MESSAGES.profile.RATING_EMPTY
+                : MESSAGES.profile.RATING_EMPTY_GIVEN}
             </Text>
           </Card>
         ) : (
@@ -209,7 +253,7 @@ export function MyRatingScreen() {
                 </View>
               ) : null}
 
-              {item.targetType !== RATING_DIRECTIONS.HOST && item.comment ? (
+              {shouldShowRatingComment(item.targetType, item.comment) ? (
                 <Text style={[styles.commentText, { color: theme.text }]}>
                   {item.comment}
                 </Text>
@@ -302,6 +346,23 @@ const styles = StyleSheet.create({
   feedbackHeader: {
     gap: 10,
     marginTop: 4,
+  },
+  segmentTrack: {
+    flexDirection: 'row',
+    padding: 4,
+    borderRadius: Radii.sm,
+    gap: 4,
+  },
+  segmentBtn: {
+    flex: 1,
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 10,
+  },
+  segmentText: {
+    fontFamily: Fonts.bodyBold,
+    fontSize: 13,
   },
   sortRow: {
     flexDirection: 'row',

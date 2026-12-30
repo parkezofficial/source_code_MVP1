@@ -2,14 +2,17 @@ import {
   ACCOUNT_SCOPES,
   BOOKING_STATUS,
   BOOKING_TABS,
+  CANCELLATION_RELIABILITY,
   CARD_BRANDS,
   CHAT_SENDERS,
   CONST_SETTLEMENT_CASH,
+  GOV_ID_DOC_TYPES,
   NOTICE_TONES,
   PARKING_TYPES,
   PAYMENT_METHOD_TYPES,
   PRICING_DURATIONS,
   RATING_DIRECTIONS,
+  RATING_TABS,
   RECORD_STATES,
   REFERRAL_STATUS,
   REVIEW_SORT_OPTIONS,
@@ -18,6 +21,7 @@ import {
   SPOT_IMAGE_KEYS,
   THEME_PREFERENCES,
   VEHICLE_TYPES,
+  VERIFICATION_STATUS,
 } from '@/constants/ConstantsDomain';
 
 export type Role = (typeof ROLES)[keyof typeof ROLES];
@@ -184,6 +188,20 @@ export type RatingDirection = (typeof RATING_DIRECTIONS)[keyof typeof RATING_DIR
 
 export type ReviewSortOption = (typeof REVIEW_SORT_OPTIONS)[keyof typeof REVIEW_SORT_OPTIONS];
 
+/** Tab discriminator for Ratings Taken (received) vs. Ratings Given views. */
+export type RatingTab = (typeof RATING_TABS)[keyof typeof RATING_TABS];
+
+/** Government ID document type submitted on `VerifyIdScreen` (`E1`). */
+export type GovIdDocType = (typeof GOV_ID_DOC_TYPES)[keyof typeof GOV_ID_DOC_TYPES];
+
+/** Government ID verification status badge state. */
+export type VerificationStatus =
+  (typeof VERIFICATION_STATUS)[keyof typeof VERIFICATION_STATUS];
+
+/** BlaBlaCar-style cancellation reliability badge tier. */
+export type CancellationReliability =
+  (typeof CANCELLATION_RELIABILITY)[keyof typeof CANCELLATION_RELIABILITY];
+
 export interface RatingTarget {
   name: string;
   place: string;
@@ -223,13 +241,21 @@ export interface UserProfileInfo {
   /** Optional short intro bio captured during onboarding (`A7`) or profile editing. */
   bio?: string;
   verified: boolean;
+  /** Granular Gov ID verification status (`unverified` | `pending` | `verified`). */
+  verificationStatus?: VerificationStatus;
+  /** BlaBlaCar-style cancellation reliability tier. */
+  cancellationReliability?: CancellationReliability;
+  /** Host response speed badge text (e.g., "Usually replies in 5 mins"). */
+  responseSpeedLabel?: string;
+  /** Percentage of incoming host requests accepted (0-100). */
+  acceptanceRate?: number;
   memberSince: string;
   rating: number;
   totalRatings: number;
   referralCode: string;
 }
 
-/** Individual rating/review item received by the user (respects host rating-only rule). */
+/** Individual rating/review item received or given by the user (respects host rating-only rule). */
 export interface UserRatingItem {
   id: string;
   reviewerName: string;
@@ -240,6 +266,8 @@ export interface UserRatingItem {
   comment?: string;
   date: string;
   targetType: RatingDirection;
+  /** Whether this rating was received (`taken`) or authored (`given`); defaults to `taken`. */
+  flow?: RatingTab;
 }
 
 /** Status of an invited friend in the Refer & Earn program. */

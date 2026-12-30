@@ -22,6 +22,9 @@ export const VALIDATION_RULES = {
   OTP_RESEND_FALLBACK_SECONDS: 30,
   MIN_VEHICLE_NAME_LENGTH: 2,
   MAX_DIMENSION_METERS: 15,
+  MIN_SPACE_NAME_LENGTH: 3,
+  MAX_RATE_INR: 100000,
+  MAX_RULE_LENGTH: 140,
 } as const;
 
 /** Strips non-numeric characters and optionally caps the resulting digit string length. */
@@ -95,3 +98,55 @@ export const otpFormSchema = z.object({
 });
 
 export type OtpFormValues = z.infer<typeof otpFormSchema>;
+
+/** Checks that a string represents a positive rupee rate within `MAX_RATE_INR`. */
+export function isPositiveRate(value: string): boolean {
+  const trimmed = value.trim();
+  if (!VALIDATION_RULES.DECIMAL_REGEX.test(trimmed)) {
+    return false;
+  }
+  const parsed = Number(trimmed);
+  return Number.isFinite(parsed) && parsed > 0 && parsed <= VALIDATION_RULES.MAX_RATE_INR;
+}
+
+/** Optional rupee rate field: empty string is allowed, otherwise must be a valid positive rate. */
+export const optionalRateField = z
+  .string()
+  .trim()
+  .refine((val) => val.length === 0 || isPositiveRate(val), MESSAGES.validation.INVALID_RATE);
+
+/** Required positive rupee rate field for hourly parking rates. */
+export const requiredRateField = z
+  .string()
+  .trim()
+  .refine(isPositiveRate, MESSAGES.validation.INVALID_RATE);
+
+/**
+ * Zod validation schema for the Private Space Owner's Home Space & Pricing form.
+ * Keeps numeric dimensions and rates as strings for `TextInput` binding.
+ */
+export const homeSpaceFormSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(VALIDATION_RULES.MIN_SPACE_NAME_LENGTH, MESSAGES.validation.REQUIRED_FIELD),
+  area: z.string().trim().min(2, MESSAGES.validation.REQUIRED_FIELD),
+  address: z.string().trim().min(4, MESSAGES.validation.REQUIRED_FIELD),
+  supportedVehicleTypes: z
+    .array(z.enum([VEHICLE_TYPES.CAR, VEHICLE_TYPES.BIKE]))
+    .min(1, MESSAGES.validation.SELECT_VEHICLE_TYPE),
+  maxLengthM: positiveDimensionField,
+  maxWidthM: positiveDimensionField,
+  maxHeightM: positiveDimensionField,
+  carHourlyRate: requiredRateField,
+  bikeHourlyRate: requiredRateField,
+  carDailyRate: optionalRateField,
+  bikeDailyRate: optionalRateField,
+  carMonthlyRate: optionalRateField,
+  bikeMonthlyRate: optionalRateField,
+  amenities: z.array(z.string()),
+  rules: z.array(z.string()),
+  photoUrls: z.array(z.string()),
+});
+
+export type HomeSpaceFormValues = z.infer<typeof homeSpaceFormSchema>;

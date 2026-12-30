@@ -58,6 +58,7 @@ export const API_PATH_SEGMENTS = {
     DECLINE: '/decline',
     CANCEL: '/cancel',
     CHECK_IN: '/check-in',
+    CHECK_IN_CODE: '/check-in-code',
     EXTEND: '/extend',
     CHECK_OUT: '/check-out',
   },
