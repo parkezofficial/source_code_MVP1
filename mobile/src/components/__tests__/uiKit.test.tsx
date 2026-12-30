@@ -13,7 +13,7 @@ import { useUiStore } from '@/store/ui.store';
 const mockBack = jest.fn();
 
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ back: mockBack }),
+  useRouter: () => ({ back: mockBack, canGoBack: () => true, replace: jest.fn() }),
 }));
 
 jest.mock('lucide-react-native', () => {

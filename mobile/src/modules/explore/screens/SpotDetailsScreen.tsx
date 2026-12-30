@@ -1,12 +1,21 @@
 import { Image } from 'expo-image';
-import { useLocalSearchParams } from 'expo-router';
-import { Alert, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
+import {
+  ActivityIndicator,
+  Alert,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
+  Car,
   CheckCircle2,
+  ChevronRight,
   Heart,
   MapPin,
-  Phone,
   ShieldAlert,
   ShieldCheck,
   Star,
@@ -23,41 +32,87 @@ import {
   VEHICLE_TYPES,
 } from '@/constants/ConstantsDomain';
 import { MESSAGES } from '@/constants/ConstantsMessages';
-import { Fonts } from '@/constants/ConstantsTheme';
+import { Fonts, Radii } from '@/constants/ConstantsTheme';
 import { useTheme } from '@/hooks/use-theme';
+import {
+  useExploreVehiclesQuery,
+  useSpotDetailQuery,
+} from '@/modules/explore/hooks/useExplore';
 import { useAppStore } from '@/store/app.store';
 import { useRoleStore } from '@/store/role.store';
-import { formatMoney, telHref } from '@/utils/formatters';
+import { formatMoney } from '@/utils/formatters';
 import { getSpotRate } from '@/utils/pricing';
 import { checkVehicleFit } from '@/utils/vehicleFit';
 
+/** Bundled local hero photos keyed by `SpotImageKey`. */
 const SPOT_IMAGES = {
   [SPOT_IMAGE_KEYS.HOME]: require('../../../../assets/images/spots/greenwood-driveway.png'),
   [SPOT_IMAGE_KEYS.COMMERCIAL]: require('../../../../assets/images/spots/metro-commercial-deck.png'),
 } as const;
 
+/**
+ * Spot Details screen (`B3`).
+ * Loads public spot details and driver vehicles via TanStack Query, runs Smart Vehicle Fit
+ * checks (or offers a Quick-Add Vehicle CTA when none is saved), links to the Host/Lot
+ * `PublicProfileScreen`, and enforces PullOver's privacy policy (no phone numbers exposed).
+ */
 export function SpotDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const router = useRouter();
   const theme = useTheme();
 
-  const spots = useAppStore((s) => s.spots);
-  const vehicles = useAppStore((s) => s.vehicles);
   const selectedVehicleId = useRoleStore((s) => s.selectedVehicleId);
+  // Favourite spot IDs remain in `useAppStore` until Module 4F migrates Favourites to Query.
   const savedSpotIds = useAppStore((s) => s.savedSpotIds);
   const toggleSavedSpot = useAppStore((s) => s.toggleSavedSpot);
 
-  const spot = spots.find((item) => item.id === id) ?? spots[0];
+  const {
+    data: spot,
+    isLoading: isSpotLoading,
+    isError: isSpotError,
+    refetch: refetchSpot,
+  } = useSpotDetailQuery(id);
+  const { data: vehicles = [], isLoading: isVehiclesLoading } = useExploreVehiclesQuery();
+
   const vehicle = vehicles.find((v) => v.id === selectedVehicleId) ?? vehicles[0];
 
-  if (!spot) {
+  // Loading state while fetching spot details from `spotsService`.
+  if (isSpotLoading) {
     return (
       <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.background }]}>
         <View style={styles.container}>
           <ScreenHeader title={MESSAGES.explore.DETAILS_TITLE} showBack />
-          <Card>
-            <Text style={[styles.sectionTitle, { color: theme.text }]}>
-              {MESSAGES.notFound.SPOT_NOT_FOUND}
+          <Card style={styles.stateCard}>
+            <ActivityIndicator size="small" color={theme.text} />
+            <Text style={[styles.stateSub, { color: theme.textSecondary }]}>
+              {MESSAGES.explore.LOADING_SPOTS}
             </Text>
+          </Card>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  // Error / Not-Found state with a retry button.
+  if (isSpotError || !spot) {
+    return (
+      <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.background }]}>
+        <View style={styles.container}>
+          <ScreenHeader title={MESSAGES.explore.DETAILS_TITLE} showBack />
+          <Card style={styles.stateCard}>
+            <Text style={[styles.sectionTitle, { color: theme.text }]}>
+              {isSpotError
+                ? MESSAGES.explore.ERROR_SPOTS_TITLE
+                : MESSAGES.notFound.SPOT_NOT_FOUND}
+            </Text>
+            {isSpotError ? (
+              <AppButton
+                label={MESSAGES.explore.RETRY_CTA}
+                tone="secondary"
+                onPress={() => void refetchSpot()}
+                style={styles.retryBtn}
+              />
+            ) : null}
           </Card>
         </View>
       </SafeAreaView>
@@ -67,14 +122,35 @@ export function SpotDetailsScreen() {
   const isSaved = savedSpotIds.includes(spot.id);
   const fit = vehicle ? checkVehicleFit(vehicle, spot) : null;
   const activeVehicleType = vehicle?.type ?? VEHICLE_TYPES.CAR;
+  const vehicleLabel =
+    activeVehicleType === VEHICLE_TYPES.BIKE
+      ? MESSAGES.vehicles.TYPE_BIKE_LABEL
+      : MESSAGES.vehicles.TYPE_CAR_LABEL;
+
+  // Client-side rate previews only; the backend owns the final cash settlement ledger.
   const hourly = getSpotRate(spot, activeVehicleType, PRICING_DURATIONS.HOUR);
   const daily = getSpotRate(spot, activeVehicleType, PRICING_DURATIONS.DAY);
   const monthly = getSpotRate(spot, activeVehicleType, PRICING_DURATIONS.MONTH);
 
-  const handleCall = () => {
-    Linking.openURL(telHref(spot.phone));
+  /** Opens the Host/Lot Public Profile screen (`B11`/`C6`/`D5`) without exposing phone numbers. */
+  const handleOpenPublicProfile = () => {
+    router.push(
+      `/host/${spot.id}?spotId=${encodeURIComponent(spot.id)}&spotType=${encodeURIComponent(
+        spot.type,
+      )}` as Href,
+    );
   };
 
+  /** Launches Module 4B's Quick-Add Vehicle form and returns directly to this spot after saving. */
+  const handleQuickAddVehicle = () => {
+    const returnTo = encodeURIComponent(`/spot/${spot.id}`);
+    router.push(`/vehicle/form?returnTo=${returnTo}` as Href);
+  };
+
+  /**
+   * Previews the locked cash rate until Module 5A adds the `/booking/summary` (`B6`) route.
+   * Keep this safe alert until `/booking/summary` exists so tapping Reserve never 404s.
+   */
   const handleReserve = () => {
     Alert.alert(
       MESSAGES.explore.CASH_BOOKING_PREVIEW_TITLE,
@@ -115,6 +191,7 @@ export function SpotDetailsScreen() {
             contentFit="cover"
           />
 
+          {/* Title, spot category pill, rating, and address */}
           <View style={styles.titleSection}>
             <View style={styles.pillRow}>
               <Pill
@@ -133,9 +210,7 @@ export function SpotDetailsScreen() {
               </View>
             </View>
 
-            <Text style={[styles.spotTitle, { color: theme.text }]}>
-              {spot.name}
-            </Text>
+            <Text style={[styles.spotTitle, { color: theme.text }]}>{spot.name}</Text>
 
             <View style={styles.addressRow}>
               <MapPin size={14} color={theme.textSecondary} />
@@ -145,6 +220,7 @@ export function SpotDetailsScreen() {
             </View>
           </View>
 
+          {/* Smart Vehicle Fit banner OR Quick-Add Vehicle prompt when driver has no saved vehicle */}
           {fit ? (
             <Card
               style={[
@@ -179,58 +255,90 @@ export function SpotDetailsScreen() {
                 </Text>
               </View>
             </Card>
+          ) : !isVehiclesLoading ? (
+            <Card style={styles.quickAddCard}>
+              <View style={styles.quickAddHeader}>
+                <Car size={18} color={theme.text} />
+                <Text style={[styles.sectionTitle, { color: theme.text }]}>
+                  {MESSAGES.explore.QUICK_ADD_VEHICLE_TITLE}
+                </Text>
+              </View>
+              <Text style={[styles.quickAddBody, { color: theme.textSecondary }]}>
+                {MESSAGES.explore.QUICK_ADD_VEHICLE_BODY}
+              </Text>
+              <AppButton
+                label={MESSAGES.explore.QUICK_ADD_VEHICLE_CTA}
+                tone="secondary"
+                onPress={handleQuickAddVehicle}
+              />
+            </Card>
           ) : null}
 
+          {/* Host / Commercial Lot card linking to PublicProfileScreen (no phone numbers exposed) */}
           <Card style={styles.hostCard}>
             <View style={styles.hostInfo}>
               <View style={styles.hostTitleRow}>
-                <Text style={[styles.hostName, { color: theme.text }]}>
-                  {spot.host}
-                </Text>
-                {spot.verified ? (
-                  <ShieldCheck size={16} color={theme.success} />
-                ) : null}
+                <Text style={[styles.hostName, { color: theme.text }]}>{spot.host}</Text>
+                {spot.verified ? <ShieldCheck size={16} color={theme.success} /> : null}
               </View>
               <Text style={[styles.hostSub, { color: theme.textSecondary }]}>
-                Verified PullOver Host · {spot.phone}
+                {spot.type === PARKING_TYPES.HOME
+                  ? MESSAGES.explore.VERIFIED_HOST_LABEL
+                  : MESSAGES.explore.VERIFIED_LOT_LABEL}
               </Text>
             </View>
 
             <Pressable
-              onPress={handleCall}
-              style={[styles.callBtn, { backgroundColor: theme.buttonSecondary }]}
+              accessibilityRole="button"
+              accessibilityLabel={MESSAGES.explore.VIEW_PROFILE_CTA}
+              onPress={handleOpenPublicProfile}
+              style={[styles.profileBtn, { backgroundColor: theme.buttonSecondary }]}
             >
-              <Phone size={16} color={theme.text} />
-              <Text style={[styles.callText, { color: theme.text }]}>Call</Text>
+              <Text style={[styles.profileBtnText, { color: theme.text }]}>
+                {MESSAGES.explore.VIEW_PROFILE_CTA}
+              </Text>
+              <ChevronRight size={16} color={theme.text} />
             </Pressable>
           </Card>
 
+          {/* Cash Pricing Breakdown */}
           <Card style={styles.sectionCard}>
             <Text style={[styles.sectionTitle, { color: theme.text }]}>
-              Cash Pricing (
-              {vehicle?.type === VEHICLE_TYPES.BIKE
-                ? MESSAGES.vehicles.TYPE_BIKE_LABEL
-                : MESSAGES.vehicles.TYPE_CAR_LABEL}
-              )
+              {MESSAGES.explore.CASH_PRICING_TITLE(vehicleLabel)}
             </Text>
             <View style={styles.pricingRow}>
               <View style={[styles.priceBox, { backgroundColor: theme.buttonSecondary }]}>
-                <Text style={[styles.priceLabel, { color: theme.textSecondary }]}>Hourly</Text>
-                <Text style={[styles.priceValue, { color: theme.text }]}>{formatMoney(hourly)}</Text>
+                <Text style={[styles.priceLabel, { color: theme.textSecondary }]}>
+                  {MESSAGES.explore.RATE_HOURLY_LABEL}
+                </Text>
+                <Text style={[styles.priceValue, { color: theme.text }]}>
+                  {formatMoney(hourly)}
+                </Text>
               </View>
               <View style={[styles.priceBox, { backgroundColor: theme.buttonSecondary }]}>
-                <Text style={[styles.priceLabel, { color: theme.textSecondary }]}>Daily</Text>
-                <Text style={[styles.priceValue, { color: theme.text }]}>{formatMoney(daily)}</Text>
+                <Text style={[styles.priceLabel, { color: theme.textSecondary }]}>
+                  {MESSAGES.explore.RATE_DAILY_LABEL}
+                </Text>
+                <Text style={[styles.priceValue, { color: theme.text }]}>
+                  {formatMoney(daily)}
+                </Text>
               </View>
               <View style={[styles.priceBox, { backgroundColor: theme.buttonSecondary }]}>
-                <Text style={[styles.priceLabel, { color: theme.textSecondary }]}>Monthly</Text>
-                <Text style={[styles.priceValue, { color: theme.text }]}>{formatMoney(monthly)}</Text>
+                <Text style={[styles.priceLabel, { color: theme.textSecondary }]}>
+                  {MESSAGES.explore.RATE_MONTHLY_LABEL}
+                </Text>
+                <Text style={[styles.priceValue, { color: theme.text }]}>
+                  {formatMoney(monthly)}
+                </Text>
               </View>
             </View>
           </Card>
 
+          {/* Amenities */}
           <Card style={styles.sectionCard}>
-            <Text style={[styles.sectionTitle, { color: theme.text }]}>Amenities</Text>
+            <Text style={[styles.sectionTitle, { color: theme.text }]}>
+              {MESSAGES.explore.AMENITIES_TITLE}
+            </Text>
             <View style={styles.amenitiesWrap}>
               {spot.amenities.map((amenity) => (
                 <Pill key={amenity} label={amenity} tone="soft" />
@@ -238,8 +346,11 @@ export function SpotDetailsScreen() {
             </View>
           </Card>
 
+          {/* Spot Rules */}
           <Card style={styles.sectionCard}>
-            <Text style={[styles.sectionTitle, { color: theme.text }]}>Spot Rules</Text>
+            <Text style={[styles.sectionTitle, { color: theme.text }]}>
+              {MESSAGES.explore.RULES_TITLE}
+            </Text>
             <View style={styles.rulesList}>
               {spot.rules.map((rule) => (
                 <Text key={rule} style={[styles.ruleItem, { color: theme.textSecondary }]}>
@@ -250,6 +361,7 @@ export function SpotDetailsScreen() {
           </Card>
         </ScrollView>
 
+        {/* Sticky Bottom Cash Reservation Dock */}
         <View
           style={[
             styles.bottomDock,
@@ -268,7 +380,7 @@ export function SpotDetailsScreen() {
             </Text>
           </View>
           <AppButton
-            label="Reserve with Cash"
+            label={MESSAGES.explore.RESERVE_CASH_CTA}
             tone="primary"
             disabled={fit ? !fit.fits : false}
             onPress={handleReserve}
@@ -293,17 +405,28 @@ const styles = StyleSheet.create({
     paddingBottom: 24,
     gap: 14,
   },
+  stateCard: {
+    alignItems: 'center',
+    gap: 10,
+  },
+  stateSub: {
+    fontFamily: Fonts.body,
+    fontSize: 13,
+  },
+  retryBtn: {
+    alignSelf: 'stretch',
+  },
   iconBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
+    width: 44,
+    height: 44,
+    borderRadius: Radii.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },
   heroImage: {
     width: '100%',
     height: 200,
-    borderRadius: 20,
+    borderRadius: Radii.card,
   },
   titleSection: {
     gap: 6,
@@ -354,6 +477,19 @@ const styles = StyleSheet.create({
     fontSize: 12,
     marginTop: 2,
   },
+  quickAddCard: {
+    gap: 10,
+  },
+  quickAddHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  quickAddBody: {
+    fontFamily: Fonts.body,
+    fontSize: 13,
+    lineHeight: 19,
+  },
   hostCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -377,15 +513,16 @@ const styles = StyleSheet.create({
     fontSize: 12,
     marginTop: 2,
   },
-  callBtn: {
+  profileBtn: {
+    minHeight: 44,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: 4,
     paddingHorizontal: 14,
     paddingVertical: 10,
-    borderRadius: 12,
+    borderRadius: Radii.sm,
   },
-  callText: {
+  profileBtnText: {
     fontFamily: Fonts.bodySemiBold,
     fontSize: 13,
   },
@@ -414,6 +551,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.heading,
     fontSize: 16,
     marginTop: 2,
+    fontVariant: ['tabular-nums'],
   },
   amenitiesWrap: {
     flexDirection: 'row',
@@ -444,6 +582,7 @@ const styles = StyleSheet.create({
   dockPrice: {
     fontFamily: Fonts.heading,
     fontSize: 20,
+    fontVariant: ['tabular-nums'],
   },
   dockBtn: {
     flex: 1,

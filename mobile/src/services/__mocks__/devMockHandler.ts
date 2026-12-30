@@ -12,6 +12,7 @@ import {
   hostMockStoreBridge,
   resetHostMockState,
 } from '@/services/__mocks__/handlers/hostMockHandler';
+import { handleSpotsMockRequests } from '@/services/__mocks__/handlers/spotsMockHandler';
 import {
   handleVehicleMockRequests,
   resetVehiclesMockState,
@@ -34,7 +35,7 @@ export function resetDevMockState(): void {
 
 /**
  * `__DEV__`-only API mock router that dispatches requests to domain-scoped mock handlers
- * (`auth`, `vehicles`, `check-in Redis TTL`, `host/logs/reviews/verifications`).
+ * (`auth`, `vehicles`, `check-in Redis TTL`, `spots/explore`, `host/logs/reviews/verifications`).
  * Metro tree-shakes this entire folder out of production builds because callers require it
  * strictly inside `if (__DEV__)`.
  */
@@ -56,6 +57,11 @@ export const devMockHandler: DevMockHandler = async (path, options) => {
   });
   if (checkInResult.matched) {
     return checkInResult;
+  }
+
+  const spotsResult = handleSpotsMockRequests(path, options);
+  if (spotsResult.matched) {
+    return spotsResult;
   }
 
   const hostResult = handleHostMockRequests(path, options);

@@ -4,43 +4,75 @@ import { CheckCircle2, Heart, MapPin, ShieldAlert, Star } from 'lucide-react-nat
 
 import { Card } from '@/components/Card';
 import { Pill } from '@/components/Pill';
-import { PARKING_TYPES, PRICING_DURATIONS, SPOT_IMAGE_KEYS, VEHICLE_TYPES } from '@/constants/ConstantsDomain';
+import {
+  PARKING_TYPES,
+  PRICING_DURATIONS,
+  SPOT_IMAGE_KEYS,
+  VEHICLE_TYPES,
+} from '@/constants/ConstantsDomain';
 import { MESSAGES } from '@/constants/ConstantsMessages';
 import { Fonts } from '@/constants/ConstantsTheme';
 import { useTheme } from '@/hooks/use-theme';
-import type { ParkingSpot, Vehicle } from '@/types/TypesDomain';
+import type { ParkingSpot, PricingDuration, Vehicle, VehicleType } from '@/types/TypesDomain';
 import { formatMoney } from '@/utils/formatters';
 import { getSpotRate } from '@/utils/pricing';
 import { checkVehicleFit } from '@/utils/vehicleFit';
 
+/** Local bundled fallback thumbnails keyed by `SpotImageKey`. */
 const SPOT_IMAGES = {
   [SPOT_IMAGE_KEYS.HOME]: require('../../../../assets/images/spots/greenwood-driveway.png'),
   [SPOT_IMAGE_KEYS.COMMERCIAL]: require('../../../../assets/images/spots/metro-commercial-deck.png'),
 } as const;
 
+/** Short unit labels paired with the active Explore `durationFilter`. */
+const DURATION_SUFFIX: Record<PricingDuration, string> = {
+  [PRICING_DURATIONS.HOUR]: '/hr',
+  [PRICING_DURATIONS.DAY]: '/day',
+  [PRICING_DURATIONS.MONTH]: '/mo',
+  [PRICING_DURATIONS.YEAR]: '/yr',
+};
+
 export interface SpotCardProps {
+  /** Public parking spot record rendered by this card. */
   spot: ParkingSpot;
+  /** Driver's active vehicle (optional; enables the Smart Vehicle Fit badge when present). */
   vehicle?: Vehicle;
+  /** Active Explore vehicle filter (`car` or `bike`) used for pricing when no vehicle is saved. */
+  vehicleType?: VehicleType;
+  /** Selected pricing duration (`Hour`, `Day`, `Month`, `Year`) from `useExploreFilterStore`. */
+  durationFilter?: PricingDuration;
+  /** Whether the driver has favourited this spot. */
   isSaved: boolean;
+  /** Toggles favourite status for this spot. */
   onToggleSave: () => void;
+  /** Navigates to `SpotDetailsScreen` when the card is tapped. */
   onPress: () => void;
 }
 
+/**
+ * Compact Explore list card displaying spot photo, rating, area/distance,
+ * Smart Vehicle Fit status, and locked cash rate.
+ * Intentionally omits phone numbers and Call buttons per PullOver's privacy policy.
+ */
 export function SpotCard({
   spot,
   vehicle,
+  vehicleType,
+  durationFilter = PRICING_DURATIONS.HOUR,
   isSaved,
   onToggleSave,
   onPress,
 }: SpotCardProps) {
   const theme = useTheme();
-  const vehicleType = vehicle?.type ?? VEHICLE_TYPES.CAR;
-  const hourlyRate = getSpotRate(spot, vehicleType, PRICING_DURATIONS.HOUR);
+  const resolvedVehicleType = vehicleType ?? vehicle?.type ?? VEHICLE_TYPES.CAR;
+  const displayRate = getSpotRate(spot, resolvedVehicleType, durationFilter);
   const fit = vehicle ? checkVehicleFit(vehicle, spot) : null;
   const isCovered = spot.amenities.some((a) => a.toLowerCase().includes('covered'));
+  const rateSuffix = DURATION_SUFFIX[durationFilter];
 
   return (
     <Pressable
+      accessibilityRole="button"
       onPress={onPress}
       style={({ pressed }) => [pressed && styles.pressed]}
     >
@@ -53,6 +85,7 @@ export function SpotCard({
           />
 
           <View style={styles.body}>
+            {/* Top row: spot type/covered badge, rating, and favourite heart */}
             <View style={styles.topRow}>
               <View style={styles.badgesRow}>
                 <Pill
@@ -77,9 +110,15 @@ export function SpotCard({
               </View>
 
               <Pressable
-                accessibilityLabel={isSaved ? 'Remove from saved' : 'Save spot'}
+                accessibilityRole="button"
+                accessibilityLabel={
+                  isSaved
+                    ? MESSAGES.explore.SAVE_SPOT_REMOVE_A11Y
+                    : MESSAGES.explore.SAVE_SPOT_ADD_A11Y
+                }
+                accessibilityState={{ selected: isSaved }}
                 onPress={onToggleSave}
-                hitSlop={8}
+                hitSlop={12}
               >
                 <Heart
                   size={18}
@@ -100,6 +139,7 @@ export function SpotCard({
               </Text>
             </View>
 
+            {/* Bottom row: Smart Vehicle Fit indicator + locked cash price */}
             <View style={styles.bottomRow}>
               {fit ? (
                 <View style={styles.fitBadge}>
@@ -115,7 +155,9 @@ export function SpotCard({
                       { color: fit.fits ? theme.success : theme.dangerText },
                     ]}
                   >
-                    {fit.fits ? 'Fits vehicle' : 'Too tight'}
+                    {fit.fits
+                      ? MESSAGES.explore.FIT_BADGE_CLEARED
+                      : MESSAGES.explore.FIT_BADGE_TIGHT}
                   </Text>
                 </View>
               ) : (
@@ -123,8 +165,10 @@ export function SpotCard({
               )}
 
               <Text style={[styles.price, { color: theme.text }]}>
-                {formatMoney(hourlyRate)}
-                <Text style={[styles.priceUnit, { color: theme.textSecondary }]}>/hr</Text>
+                {formatMoney(displayRate)}
+                <Text style={[styles.priceUnit, { color: theme.textSecondary }]}>
+                  {rateSuffix}
+                </Text>
               </Text>
             </View>
           </View>
@@ -211,6 +255,7 @@ const styles = StyleSheet.create({
   price: {
     fontFamily: Fonts.heading,
     fontSize: 16,
+    fontVariant: ['tabular-nums'],
   },
   priceUnit: {
     fontFamily: Fonts.body,

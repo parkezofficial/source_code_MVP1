@@ -4,6 +4,18 @@ A shared log for all developers and AI coding agents. Add a new entry at the top
 
 ---
 
+## 2026-12-31 — Module 4C: Driver Explore Query Migration, Opaque Filter Sheet, Map Preview, Public Profile & No-Phone Privacy Rule
+- **Author / Teammate:** Suraj
+- **Decision:**
+  - **Privacy Rule (No User Phone Exchange in Explore):** Removed phone numbers and `Call` buttons from Explore (`SpotCard`, `SpotDetailsScreen`, `PublicProfileScreen`, and `spotsMockHandler` public spot payloads). Drivers cannot view or exchange phone numbers in Explore or Explore's Public Profile.
+  - **TanStack Query Migration (`modules/explore/hooks/useExplore.ts`):** Added `useSpotsQuery`, `useSpotDetailQuery`, `useHostPublicProfileQuery`, `useSpotReviewsQuery`, and `useExploreVehiclesQuery` (sharing the `['vehicles']` cache key without cross-module imports), backed by `__DEV__`-only [`spotsMockHandler.ts`](../mobile/src/services/__mocks__/handlers/spotsMockHandler.ts) registered in `devMockHandler.ts` for `GET /api/v1/spots`, `GET /api/v1/spots/:id`, commercial lot profiles, and `spotId`-scoped `GET /api/v1/reviews`.
+  - **Opaque Filter Bottom Sheet (`B2`, `modules/explore/components/FilterBottomSheet.tsx`):** Built a solid opaque (`theme.surface`) `@gorhom/bottom-sheet` filter sheet wired to `useExploreFilterStore` (vehicle type, parking type, area, radius, empty now, amenities, price display duration) with active filter count badge on `ExploreScreen`.
+  - **Interactive Map Preview (`modules/explore/components/ExploreMapView.tsx`):** Added an Expo Go & Web-safe visual map preview plotting clickable price-pill pins by `latitude`/`longitude` with a selected-spot preview card (ready to swap for native `react-native-maps` `<MapView>` once Google Maps API keys & dev builds are configured).
+  - **SpotDetailsScreen & PublicProfileScreen (`B3`, `B11`/`C6`/`D5`):** Upgraded `SpotDetailsScreen` to TanStack Query with Loading/Error/Retry states, Quick-Add Vehicle prompt (`/vehicle/form?returnTo=/spot/${spot.id}`), and a **View profile** CTA routing to `/host/[id]?spotId=...&spotType=...`. Updated `mobile/src/app/host/[id].tsx` so Explore routes (`spotType` present) render `PublicProfileScreen` (no phone numbers, supports Home two-way & Commercial one-way reviews) while host self-preview (`/host/me`) continues rendering `HostPublicProfileScreen`.
+  - **Generic `filterSpots` & Unit Tests:** Made `filterSpots<T extends ParkingSpot>` generic in `mobile/src/utils/spotFilters.ts` and added Jest unit tests in `mobile/src/modules/explore/__tests__/explore.test.ts`.
+- **Why:** Completes Module 4C on production TanStack Query + service contracts without requiring a Google Maps API key during Expo Go development, enforces user phone privacy in Explore, and integrates cleanly with Sudhanshu's modular `services/__mocks__/handlers/` architecture and Module 4D/4F routes.
+- **Take Care Of:** Keep new Explore mock endpoints inside `services/__mocks__/handlers/spotsMockHandler.ts`. Never display user phone numbers or add `Call` buttons in Explore screens. Once Module 5A creates `/booking/summary` (`B6`), replace the safe preview `Alert` in `SpotDetailsScreen.tsx`'s `handleReserve` with `router.push('/booking/summary?spotId=...')`.
+
 ## 2026-12-30 — Layer Separation & Modular Cleanup (`Sudhanshu-Codebase-Cleanup`)
 - **Author / Teammate:** Sudhanshu Uttarwar
 - **Decision:**

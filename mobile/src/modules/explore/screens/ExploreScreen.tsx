@@ -1,14 +1,18 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import * as Location from 'expo-location';
 import { useRouter, type Href } from 'expo-router';
 import {
+  ActivityIndicator,
   FlatList,
   Pressable,
+  RefreshControl,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import type { BottomSheetModal } from '@gorhom/bottom-sheet';
 import {
   ArrowLeftRight,
   Calendar,
@@ -16,36 +20,47 @@ import {
   Check,
   Clock,
   List,
+  LocateFixed,
   Map as MapIcon,
   MapPin,
   Search,
   ShieldCheck,
+  SlidersHorizontal,
   User,
   Zap,
 } from 'lucide-react-native';
 
 import { AppButton } from '@/components/AppButton';
 import { Card } from '@/components/Card';
+import { AMENITY_KEYS, ROLE_NAMES } from '@/constants/ConstantsAppConfig';
 import {
+  NOTICE_TONES,
   PARKING_TYPES,
-  PRICING_DURATIONS,
   ROLES,
   SPOT_AVAILABILITY,
   VEHICLE_TYPES,
 } from '@/constants/ConstantsDomain';
 import { MESSAGES } from '@/constants/ConstantsMessages';
-import { AMENITY_KEYS, ROLE_NAMES } from '@/constants/ConstantsAppConfig';
-import { BottomTabInset, Colors, Fonts } from '@/constants/ConstantsTheme';
+import { BottomTabInset, Colors, Fonts, Radii } from '@/constants/ConstantsTheme';
 import { useTheme } from '@/hooks/use-theme';
+import { ExploreMapView } from '@/modules/explore/components/ExploreMapView';
+import { FilterBottomSheet } from '@/modules/explore/components/FilterBottomSheet';
 import { SpotCard } from '@/modules/explore/components/SpotCard';
+import {
+  countActiveExploreFilters,
+  useExploreVehiclesQuery,
+  useSpotsQuery,
+} from '@/modules/explore/hooks/useExplore';
 import { useAppStore } from '@/store/app.store';
 import { useExploreFilterStore } from '@/store/exploreFilter.store';
 import { useRoleStore } from '@/store/role.store';
-import { formatMoney } from '@/utils/formatters';
+import { useUiStore } from '@/store/ui.store';
 import { getSpotRate } from '@/utils/pricing';
 import { filterSpots } from '@/utils/spotFilters';
 
 type SortOption = 'recommended' | 'nearest' | 'price' | 'rating';
+
+/** Strategy map turning sort keys into localized user-facing labels. */
 const SORT_LABELS: Record<SortOption, string> = {
   recommended: MESSAGES.explore.SORT_RECOMMENDED,
   nearest: MESSAGES.explore.SORT_NEAREST,
@@ -53,25 +68,35 @@ const SORT_LABELS: Record<SortOption, string> = {
   rating: MESSAGES.explore.SORT_RATING,
 };
 
-const SORT_ORDER: SortOption[] = ['recommended', 'nearest', 'price', 'rating'];
+const SORT_ORDER: readonly SortOption[] = ['recommended', 'nearest', 'price', 'rating'];
 
+/**
+ * Driver Tab 1 — Explore & Spot Discovery (`B1`).
+ * Fetches spots and vehicles via TanStack Query (`useSpotsQuery`, `useExploreVehiclesQuery`),
+ * keeps client filter preferences in `useExploreFilterStore`, and supports List/Map views,
+ * the opaque `FilterBottomSheet` (`B2`), and optional GPS "Near me" lookup.
+ */
 export function ExploreScreen() {
   const router = useRouter();
   const theme = useTheme();
+  const filterSheetRef = useRef<BottomSheetModal>(null);
 
   const role = useRoleStore((s) => s.activeRole);
   const selectedVehicleId = useRoleStore((s) => s.selectedVehicleId);
-  const spots = useAppStore((s) => s.spots);
-  const vehicles = useAppStore((s) => s.vehicles);
+  const showNotice = useUiStore((s) => s.showNotice);
+
+  // Favourite spot IDs remain in `useAppStore` until Module 4F migrates Favourites to Query.
   const savedSpotIds = useAppStore((s) => s.savedSpotIds);
   const toggleSavedSpot = useAppStore((s) => s.toggleSavedSpot);
 
+  // Filter state owned by Zustand (`exploreFilter.store.ts`).
   const vehicleType = useExploreFilterStore((s) => s.vehicleType);
   const area = useExploreFilterStore((s) => s.area);
   const parkingType = useExploreFilterStore((s) => s.parkingType);
   const amenities = useExploreFilterStore((s) => s.amenities);
   const emptyNow = useExploreFilterStore((s) => s.emptyNow);
   const radiusKm = useExploreFilterStore((s) => s.radiusKm);
+  const durationFilter = useExploreFilterStore((s) => s.durationFilter);
   const query = useExploreFilterStore((s) => s.searchQuery);
   const setQuery = useExploreFilterStore((s) => s.setSearchQuery);
   const setVehicleType = useExploreFilterStore((s) => s.setVehicleType);
@@ -79,20 +104,56 @@ export function ExploreScreen() {
   const setEmptyNow = useExploreFilterStore((s) => s.setEmptyNow);
   const resetFilters = useExploreFilterStore((s) => s.resetFilters);
 
+  const [durationHours, setDurationHours] = useState(2);
+  const [viewMode, setViewMode] = useState<'list' | 'map'>('list');
+  const [sortBy, setSortBy] = useState<SortOption>('recommended');
+  const [userCoords, setUserCoords] = useState<{ lat: number; lng: number } | undefined>(
+    undefined,
+  );
+  const [locating, setLocating] = useState(false);
+
+  // Server-side query parameters passed to `spotsService.getSpots`.
+  const queryParams = useMemo(
+    () => ({
+      lat: userCoords?.lat,
+      lng: userCoords?.lng,
+      radiusMeters: radiusKm !== undefined ? Math.round(radiusKm * 1000) : undefined,
+      vehicleType,
+      parkingType: parkingType === PARKING_TYPES.ALL ? undefined : parkingType,
+      emptyNow: emptyNow || undefined,
+    }),
+    [userCoords, radiusKm, vehicleType, parkingType, emptyNow],
+  );
+
+  const {
+    data: spotsResponse,
+    isLoading,
+    isError,
+    isRefetching,
+    refetch,
+  } = useSpotsQuery(queryParams);
+  const { data: vehicles = [] } = useExploreVehiclesQuery();
+
+  const spots = useMemo(() => spotsResponse?.items ?? [], [spotsResponse]);
+
   const filters = useMemo(
     () => ({ vehicleType, area, parkingType, amenities, emptyNow, radiusKm }),
     [vehicleType, area, parkingType, amenities, emptyNow, radiusKm],
   );
 
-  const [durationHours, setDurationHours] = useState(2);
-  const [viewMode, setViewMode] = useState<'list' | 'map'>('list');
-  const [sortBy, setSortBy] = useState<SortOption>('recommended');
+  /** Distinct area list passed into `FilterBottomSheet` so users can pick any available locality. */
+  const availableAreas = useMemo(
+    () => Array.from(new Set(spots.map((spot) => spot.area))),
+    [spots],
+  );
 
+  /** Active default vehicle used for Smart Vehicle Fit badges on cards and map preview. */
   const activeVehicle = useMemo(
     () => vehicles.find((v) => v.id === selectedVehicleId) ?? vehicles[0],
     [vehicles, selectedVehicleId],
   );
 
+  /** Applies client-side text search, pure `filterSpots` rules, and selected sort order. */
   const filteredSpots = useMemo(() => {
     const base = filterSpots(spots, filters).filter((spot) => {
       if (!query.trim()) return true;
@@ -110,39 +171,45 @@ export function ExploreScreen() {
     } else if (sortBy === 'price') {
       sorted.sort(
         (a, b) =>
-          getSpotRate(a, filters.vehicleType, PRICING_DURATIONS.HOUR) -
-          getSpotRate(b, filters.vehicleType, PRICING_DURATIONS.HOUR),
+          getSpotRate(a, filters.vehicleType, durationFilter) -
+          getSpotRate(b, filters.vehicleType, durationFilter),
       );
     } else if (sortBy === 'rating') {
       sorted.sort((a, b) => b.rating - a.rating);
     }
     return sorted;
-  }, [spots, filters, query, sortBy]);
+  }, [spots, filters, query, sortBy, durationFilter]);
 
+  /** Computes total open bays across matching private driveways and commercial quotas. */
   const totalSpacesAvailable = useMemo(() => {
     return filteredSpots.reduce((sum, spot) => {
       if (spot.type === PARKING_TYPES.HOME) {
         return sum + (spot.availability === SPOT_AVAILABILITY.EMPTY ? 1 : 0);
       }
-      const total =
+      const available =
         filters.vehicleType === VEHICLE_TYPES.CAR
-          ? (spot.carTotalBays ?? 0)
-          : (spot.bikeTotalBays ?? 0);
-      const occupied =
-        filters.vehicleType === VEHICLE_TYPES.CAR
-          ? (spot.carOccupiedBays ?? 0)
-          : (spot.bikeOccupiedBays ?? 0);
-      return sum + Math.max(0, total - occupied);
+          ? (spot.carAvailableBays ?? 0)
+          : (spot.bikeAvailableBays ?? 0);
+      return sum + Math.max(0, available);
     }, 0);
   }, [filteredSpots, filters.vehicleType]);
 
+  const activeFilterCount = useMemo(
+    () =>
+      countActiveExploreFilters({
+        area,
+        parkingType,
+        amenities,
+        emptyNow,
+        radiusKm,
+        durationFilter,
+      }),
+    [area, parkingType, amenities, emptyNow, radiusKm, durationFilter],
+  );
+
   const isCoveredActive = filters.amenities.includes(AMENITY_KEYS.COVERED_ROOF);
   const isEvActive = filters.amenities.includes(AMENITY_KEYS.EV_FAST_CHARGING);
-  const isAllActive =
-    !isCoveredActive &&
-    !isEvActive &&
-    !filters.emptyNow &&
-    filters.parkingType === PARKING_TYPES.ALL;
+  const isAllActive = activeFilterCount === 0;
 
   const cycleSort = () => {
     const idx = SORT_ORDER.indexOf(sortBy);
@@ -154,6 +221,44 @@ export function ExploreScreen() {
     const idx = options.indexOf(durationHours);
     setDurationHours(options[(idx + 1) % options.length]);
   };
+
+  /** Requests foreground GPS permission and centers geo-queries on the driver's location. */
+  const handleNearMe = useCallback(async () => {
+    setLocating(true);
+    try {
+      const permission = await Location.requestForegroundPermissionsAsync();
+      if (!permission.granted) {
+        showNotice(MESSAGES.explore.NEAR_ME_DENIED, NOTICE_TONES.INFO);
+        return;
+      }
+      const position = await Location.getCurrentPositionAsync({
+        accuracy: Location.Accuracy.Balanced,
+      });
+      setUserCoords({
+        lat: position.coords.latitude,
+        lng: position.coords.longitude,
+      });
+      setSortBy('nearest');
+    } catch {
+      showNotice(MESSAGES.explore.NEAR_ME_DENIED, NOTICE_TONES.INFO);
+    } finally {
+      setLocating(false);
+    }
+  }, [showNotice]);
+
+  const handleOpenFilters = useCallback(() => {
+    filterSheetRef.current?.present();
+  }, []);
+
+  const vehicleDisplayLabel = activeVehicle
+    ? `${activeVehicle.name} (${
+        filters.vehicleType === VEHICLE_TYPES.CAR
+          ? MESSAGES.vehicles.TYPE_CAR_LABEL
+          : MESSAGES.vehicles.TYPE_BIKE_LABEL
+      })`
+    : filters.vehicleType === VEHICLE_TYPES.CAR
+      ? MESSAGES.vehicles.TYPE_CAR_LABEL
+      : MESSAGES.vehicles.TYPE_BIKE_LABEL;
 
   const listHeader = (
     <>
@@ -220,6 +325,38 @@ export function ExploreScreen() {
               style={[styles.locationInput, { color: theme.text }]}
             />
           </View>
+
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={MESSAGES.explore.NEAR_ME_CTA}
+            disabled={locating}
+            onPress={handleNearMe}
+            style={[
+              styles.nearMeBtn,
+              {
+                backgroundColor: userCoords ? theme.primary : theme.buttonSecondary,
+              },
+            ]}
+          >
+            {locating ? (
+              <ActivityIndicator size="small" color={theme.text} />
+            ) : (
+              <>
+                <LocateFixed
+                  size={14}
+                  color={userCoords ? theme.onPrimary : theme.text}
+                />
+                <Text
+                  style={[
+                    styles.nearMeText,
+                    { color: userCoords ? theme.onPrimary : theme.text },
+                  ]}
+                >
+                  {userCoords ? MESSAGES.explore.NEAR_ME_ACTIVE : MESSAGES.explore.NEAR_ME_CTA}
+                </Text>
+              </>
+            )}
+          </Pressable>
         </View>
 
         <View style={[styles.divider, { backgroundColor: theme.backgroundElement }]} />
@@ -281,10 +418,11 @@ export function ExploreScreen() {
               {MESSAGES.explore.VEHICLE_LABEL}
             </Text>
             <View style={styles.valueRow}>
-              <Text style={[styles.fieldValue, { color: theme.text }]}>
-                {filters.vehicleType === VEHICLE_TYPES.CAR
-                  ? MESSAGES.vehicles.TYPE_CAR_LABEL
-                  : MESSAGES.vehicles.TYPE_BIKE_LABEL}
+              <Text
+                numberOfLines={1}
+                style={[styles.fieldValue, styles.vehicleValueText, { color: theme.text }]}
+              >
+                {vehicleDisplayLabel}
               </Text>
               <Car size={16} color={theme.textSecondary} />
             </View>
@@ -300,8 +438,36 @@ export function ExploreScreen() {
         />
       </Card>
 
-      {/* Filter Chips */}
+      {/* Quick Filter Chips + Full Filter Sheet Trigger */}
       <View style={styles.chipsWrap}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={MESSAGES.explore.FILTERS_BUTTON}
+          onPress={handleOpenFilters}
+          style={[
+            styles.chip,
+            {
+              backgroundColor: activeFilterCount > 0 ? theme.primary : theme.surface,
+              borderColor: activeFilterCount > 0 ? theme.primary : theme.backgroundElement,
+            },
+          ]}
+        >
+          <SlidersHorizontal
+            size={14}
+            color={activeFilterCount > 0 ? theme.onPrimary : theme.text}
+          />
+          <Text
+            style={[
+              styles.chipText,
+              { color: activeFilterCount > 0 ? theme.onPrimary : theme.text },
+            ]}
+          >
+            {activeFilterCount > 0
+              ? `${MESSAGES.explore.FILTERS_BUTTON} (${activeFilterCount})`
+              : MESSAGES.explore.FILTERS_BUTTON}
+          </Text>
+        </Pressable>
+
         <Pressable
           accessibilityRole="button"
           accessibilityState={{ selected: isAllActive }}
@@ -397,7 +563,7 @@ export function ExploreScreen() {
         </Pressable>
       </View>
 
-      {/* Results Header + Sort + View Toggle */}
+      {/* Results Header + Sort + List/Map Toggle */}
       <Text style={[styles.resultsTitle, { color: theme.text }]}>
         {MESSAGES.explore.RESULTS_TITLE}
       </Text>
@@ -465,10 +631,66 @@ export function ExploreScreen() {
     </>
   );
 
+  /** Renders Loading, Error + Retry, Empty, or Map view inside `FlatList`'s empty slot. */
+  const renderEmptyOrAlternativeView = () => {
+    if (isLoading) {
+      return (
+        <Card style={styles.stateCard}>
+          <ActivityIndicator size="small" color={theme.text} />
+          <Text style={[styles.emptySub, { color: theme.textSecondary }]}>
+            {MESSAGES.explore.LOADING_SPOTS}
+          </Text>
+        </Card>
+      );
+    }
+
+    if (isError) {
+      return (
+        <Card style={styles.stateCard}>
+          <Text style={[styles.emptyTitle, { color: theme.text }]}>
+            {MESSAGES.explore.ERROR_SPOTS_TITLE}
+          </Text>
+          <Text style={[styles.emptySub, { color: theme.textSecondary }]}>
+            {MESSAGES.network.GENERIC_ERROR}
+          </Text>
+          <AppButton
+            label={MESSAGES.explore.RETRY_CTA}
+            tone="secondary"
+            onPress={() => void refetch()}
+            style={styles.retryBtn}
+          />
+        </Card>
+      );
+    }
+
+    if (viewMode === 'map') {
+      return (
+        <ExploreMapView
+          spots={filteredSpots}
+          vehicle={activeVehicle}
+          vehicleType={filters.vehicleType}
+          durationFilter={durationFilter}
+          onSelectSpot={(spotId) => router.push(`/spot/${spotId}` as Href)}
+        />
+      );
+    }
+
+    return (
+      <Card>
+        <Text style={[styles.emptyTitle, { color: theme.text }]}>
+          {MESSAGES.explore.EMPTY_TITLE}
+        </Text>
+        <Text style={[styles.emptySub, { color: theme.textSecondary }]}>
+          {MESSAGES.explore.EMPTY_SUBTITLE}
+        </Text>
+      </Card>
+    );
+  };
+
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: theme.background }]}>
       <FlatList
-        data={viewMode === 'list' ? filteredSpots : []}
+        data={viewMode === 'list' && !isLoading && !isError ? filteredSpots : []}
         keyExtractor={(item) => item.id}
         contentContainerStyle={[
           styles.container,
@@ -478,58 +700,33 @@ export function ExploreScreen() {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         removeClippedSubviews
-        ListHeaderComponent={listHeader}
-        ListEmptyComponent={
-          viewMode === 'list' ? (
-            <Card>
-              <Text style={[styles.emptyTitle, { color: theme.text }]}>
-                {MESSAGES.explore.EMPTY_TITLE}
-              </Text>
-              <Text style={[styles.emptySub, { color: theme.textSecondary }]}>
-                {MESSAGES.explore.EMPTY_SUBTITLE}
-              </Text>
-            </Card>
-          ) : (
-            <Card style={styles.mapCard}>
-              <Text style={[styles.mapTitle, { color: theme.text }]}>
-                {MESSAGES.explore.MAP_PINS_TITLE}
-              </Text>
-              <Text style={[styles.mapSub, { color: theme.textSecondary }]}>
-                {MESSAGES.explore.MAP_PINS_SUBTITLE}
-              </Text>
-              <View style={styles.pinsGrid}>
-                {filteredSpots.map((spot) => {
-                  const rate = getSpotRate(spot, filters.vehicleType, PRICING_DURATIONS.HOUR);
-                  return (
-                    <Pressable
-                      key={spot.id}
-                      accessibilityRole="button"
-                      onPress={() => router.push(`/spot/${spot.id}` as Href)}
-                      style={[
-                        styles.mapPin,
-                        { backgroundColor: theme.primary },
-                      ]}
-                    >
-                      <MapPin size={14} color={theme.onPrimary} />
-                      <Text style={styles.mapPinText}>
-                        {spot.area} · {formatMoney(rate)}/hr
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            </Card>
-          )
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefetching}
+            onRefresh={() => void refetch()}
+            tintColor={theme.text}
+          />
         }
+        ListHeaderComponent={listHeader}
+        ListEmptyComponent={renderEmptyOrAlternativeView()}
         renderItem={({ item: spot }) => (
           <SpotCard
             spot={spot}
             vehicle={activeVehicle}
+            vehicleType={filters.vehicleType}
+            durationFilter={durationFilter}
             isSaved={savedSpotIds.includes(spot.id)}
             onToggleSave={() => toggleSavedSpot(spot.id)}
             onPress={() => router.push(`/spot/${spot.id}` as Href)}
           />
         )}
+      />
+
+      {/* Opaque Filter Bottom Sheet (B2) */}
+      <FilterBottomSheet
+        ref={filterSheetRef}
+        availableAreas={availableAreas}
+        resultCount={filteredSpots.length}
       />
     </SafeAreaView>
   );
@@ -582,7 +779,7 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 999,
+    borderRadius: Radii.pill,
   },
   modeText: {
     fontFamily: Fonts.bodySemiBold,
@@ -622,6 +819,19 @@ const styles = StyleSheet.create({
   locationInputWrap: {
     flex: 1,
   },
+  nearMeBtn: {
+    minHeight: 36,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    borderRadius: Radii.pill,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  nearMeText: {
+    fontFamily: Fonts.bodySemiBold,
+    fontSize: 12,
+  },
   fieldLabel: {
     fontFamily: Fonts.bodyMedium,
     fontSize: 11,
@@ -645,12 +855,16 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 6,
     marginTop: 4,
   },
   fieldValue: {
     fontFamily: Fonts.bodySemiBold,
     fontSize: 15,
     marginTop: 2,
+  },
+  vehicleValueText: {
+    flex: 1,
   },
   searchBtn: {
     marginTop: 4,
@@ -662,12 +876,13 @@ const styles = StyleSheet.create({
     marginTop: 16,
   },
   chip: {
+    minHeight: 38,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
     paddingHorizontal: 14,
     paddingVertical: 9,
-    borderRadius: 999,
+    borderRadius: Radii.pill,
     borderWidth: 1,
   },
   chipText: {
@@ -695,10 +910,11 @@ const styles = StyleSheet.create({
   },
   sortSelect: {
     flex: 1,
+    minHeight: 44,
     borderWidth: 1,
     borderRadius: 14,
     paddingHorizontal: 14,
-    paddingVertical: 10,
+    justifyContent: 'center',
   },
   sortText: {
     fontFamily: Fonts.bodySemiBold,
@@ -712,6 +928,7 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   segmentBtn: {
+    minHeight: 38,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
@@ -726,6 +943,14 @@ const styles = StyleSheet.create({
   separator: {
     height: 12,
   },
+  stateCard: {
+    alignItems: 'center',
+    gap: 8,
+  },
+  retryBtn: {
+    marginTop: 6,
+    alignSelf: 'stretch',
+  },
   emptyTitle: {
     fontFamily: Fonts.bodyBold,
     fontSize: 15,
@@ -734,35 +959,5 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.body,
     fontSize: 13,
     marginTop: 4,
-  },
-  mapCard: {
-    gap: 10,
-  },
-  mapTitle: {
-    fontFamily: Fonts.bodyBold,
-    fontSize: 16,
-  },
-  mapSub: {
-    fontFamily: Fonts.body,
-    fontSize: 13,
-  },
-  pinsGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    marginTop: 4,
-  },
-  mapPin: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 999,
-  },
-  mapPinText: {
-    color: Colors.light.onPrimary,
-    fontFamily: Fonts.bodyBold,
-    fontSize: 12,
   },
 });

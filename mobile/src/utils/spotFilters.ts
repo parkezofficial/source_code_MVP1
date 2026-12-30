@@ -26,8 +26,15 @@ function hasAvailableQuota(spot: ParkingSpot, vehicleType: SpotFilters['vehicleT
     : (spot.bikeTotalBays ?? 0) > (spot.bikeOccupiedBays ?? 0);
 }
 
-/** Filters parking spots by vehicle quota, area, type, live availability, amenities, and radius. */
-export function filterSpots(spots: readonly ParkingSpot[], filters: SpotFilters): ParkingSpot[] {
+/**
+ * Filters parking spots by vehicle quota, area, type, live availability, amenities, and radius.
+ * Generic over `T extends ParkingSpot` so callers passing enriched subtypes (e.g. `ExploreSpotItem`)
+ * keep their extra fields without unsafe type assertions.
+ */
+export function filterSpots<T extends ParkingSpot>(
+  spots: readonly T[],
+  filters: SpotFilters,
+): T[] {
   return spots.filter((spot) => {
     const hasVehicleQuota = hasAvailableQuota(spot, filters.vehicleType);
     const matchesArea =
