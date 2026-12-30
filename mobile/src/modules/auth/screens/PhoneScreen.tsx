@@ -41,12 +41,14 @@ export function PhoneScreen() {
   const {
     control,
     handleSubmit,
-    formState: { isValid },
+    formState: { isValid, errors, touchedFields },
   } = useForm<PhoneFormValues>({
     resolver: zodResolver(phoneFormSchema),
     mode: 'onChange',
     defaultValues: { phone: '' },
   });
+
+  const phoneError = touchedFields.phone ? errors.phone?.message : undefined;
 
   const onSubmit = async ({ phone }: PhoneFormValues) => {
     if (submitting) return;
@@ -106,7 +108,7 @@ export function PhoneScreen() {
             style={[
               styles.inputContainer,
               {
-                borderColor: theme.backgroundElement,
+                borderColor: phoneError ? theme.dangerBorder : theme.backgroundElement,
                 backgroundColor: theme.buttonSecondary,
               },
             ]}
@@ -133,6 +135,15 @@ export function PhoneScreen() {
               )}
             />
           </View>
+
+          {phoneError ? (
+            <Text
+              accessibilityRole="alert"
+              style={[styles.errorText, { color: theme.dangerText }]}
+            >
+              {phoneError}
+            </Text>
+          ) : null}
 
           <Pressable
             accessibilityRole="button"
@@ -213,6 +224,12 @@ const styles = StyleSheet.create({
     flex: 1,
     fontFamily: Fonts.body,
     fontSize: 16,
+  },
+  errorText: {
+    fontFamily: Fonts.bodyMedium,
+    fontSize: 12,
+    lineHeight: 18,
+    marginTop: 8,
   },
   button: {
     height: 58,
