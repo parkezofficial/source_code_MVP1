@@ -15,6 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ACCOUNT_SCOPES, NOTICE_TONES, ROLES } from '@/constants/ConstantsDomain';
 import { MESSAGES } from '@/constants/ConstantsMessages';
+import { Fonts } from '@/constants/ConstantsTheme';
 import { stripNonDigits, VALIDATION_RULES } from '@/constants/ConstantsValidation';
 import { useScreenOwnership } from '@/hooks/use-screen-ownership';
 import { useTheme } from '@/hooks/use-theme';
@@ -276,33 +277,34 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   backText: {
+    fontFamily: Fonts.bodySemiBold,
     fontSize: 15,
-    fontWeight: '600',
   },
   step: {
+    fontFamily: Fonts.bodyBold,
     fontSize: 12,
-    fontWeight: '700',
     letterSpacing: 1,
     marginBottom: 24,
   },
   title: {
+    fontFamily: Fonts.heading,
     fontSize: 32,
-    fontWeight: '800',
   },
   description: {
+    fontFamily: Fonts.body,
     fontSize: 15,
     lineHeight: 23,
     marginTop: 14,
   },
   phone: {
+    fontFamily: Fonts.bodyBold,
     fontSize: 17,
-    fontWeight: '700',
     marginTop: 8,
     marginBottom: 42,
   },
   label: {
+    fontFamily: Fonts.bodyBold,
     fontSize: 11,
-    fontWeight: '700',
     letterSpacing: 1,
     marginBottom: 14,
   },
@@ -320,8 +322,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   otpDigit: {
+    fontFamily: Fonts.bodyBold,
     fontSize: 23,
-    fontWeight: '700',
   },
   hiddenInput: {
     position: 'absolute',
@@ -336,11 +338,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   resendText: {
+    fontFamily: Fonts.body,
     fontSize: 13,
   },
   resendLink: {
+    fontFamily: Fonts.bodyBold,
     fontSize: 14,
-    fontWeight: '700',
   },
   button: {
     height: 58,
@@ -353,10 +356,11 @@ const styles = StyleSheet.create({
     opacity: 0.4,
   },
   buttonText: {
+    fontFamily: Fonts.bodyBold,
     fontSize: 16,
-    fontWeight: '700',
   },
   privacy: {
+    fontFamily: Fonts.body,
     fontSize: 12,
     textAlign: 'center',
     marginTop: 20,

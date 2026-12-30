@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useRouter } from 'expo-router';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Fonts } from '@/constants/ConstantsTheme';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -172,25 +173,26 @@ const styles = StyleSheet.create({
     paddingBottom: 32,
   },
   step: {
+    fontFamily: Fonts.bodyBold,
     fontSize: 12,
-    fontWeight: '700',
     letterSpacing: 1,
     marginBottom: 24,
   },
   title: {
+    fontFamily: Fonts.heading,
     fontSize: 32,
-    fontWeight: '800',
     lineHeight: 39,
   },
   description: {
+    fontFamily: Fonts.body,
     fontSize: 15,
     lineHeight: 23,
     marginTop: 14,
     marginBottom: 42,
   },
   label: {
+    fontFamily: Fonts.bodyBold,
     fontSize: 11,
-    fontWeight: '700',
     letterSpacing: 1,
     marginBottom: 12,
   },
@@ -203,12 +205,13 @@ const styles = StyleSheet.create({
     height: 60,
   },
   countryCode: {
+    fontFamily: Fonts.bodySemiBold,
     fontSize: 16,
-    fontWeight: '600',
     marginRight: 14,
   },
   input: {
     flex: 1,
+    fontFamily: Fonts.body,
     fontSize: 16,
   },
   button: {
@@ -222,10 +225,11 @@ const styles = StyleSheet.create({
     opacity: 0.4,
   },
   buttonText: {
+    fontFamily: Fonts.bodyBold,
     fontSize: 16,
-    fontWeight: '700',
   },
   privacy: {
+    fontFamily: Fonts.body,
     fontSize: 12,
     textAlign: 'center',
     marginTop: 20,
