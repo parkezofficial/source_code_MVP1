@@ -1,21 +1,14 @@
-import { useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { AlertCircle, KeyRound, QrCode, ShieldCheck } from 'lucide-react-native';
 
 import { AppButton } from '@/components/AppButton';
 import { Card } from '@/components/Card';
-import {
-  CHECK_IN_CHALLENGE_DEFAULTS,
-  NOTICE_TONES,
-} from '@/constants/ConstantsDomain';
+import { CHECK_IN_CHALLENGE_DEFAULTS } from '@/constants/ConstantsDomain';
 import { MESSAGES } from '@/constants/ConstantsMessages';
 import { Fonts, Radii, TabularNums } from '@/constants/ConstantsTheme';
-import { stripNonDigits } from '@/constants/ConstantsValidation';
 import { useTheme } from '@/hooks/use-theme';
-import { AppApiError } from '@/middlewares/error.interceptor';
 import { QrScannerModal } from '@/modules/booking/components/QrScannerModal';
-import { bookingsService } from '@/services/bookings.service';
-import { useUiStore } from '@/store/ui.store';
+import { useDriverCheckIn } from '@/modules/booking/hooks/useDriverCheckIn';
 
 interface DriverCheckInCardProps {
   bookingId: string;
@@ -27,9 +20,8 @@ interface DriverCheckInCardProps {
 }
 
 /**
- * Driver-side arrival verification card shown on a `CONFIRMED` booking:
- * lets the driver verify parking by scanning the owner's short-lived QR code
- * or typing the 6-digit OTP shown on the owner's Verify Booking screen.
+ * Pure presentation card shown on a Driver's `CONFIRMED` booking screen.
+ * Delegates all API calls, validation, and error/notice handling to `useDriverCheckIn`.
  */
 export function DriverCheckInCard({
   bookingId,
@@ -38,66 +30,19 @@ export function DriverCheckInCard({
   onVerified,
 }: DriverCheckInCardProps) {
   const theme = useTheme();
-  const showNotice = useUiStore((s) => s.showNotice);
-
-  const [otpInput, setOtpInput] = useState('');
-  const [submitting, setSubmitting] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
-  /**
-   * Sends either the typed 6-digit OTP (`pin`) or scanned QR string (`qrToken`)
-   * to the check-in verification API. On success, clears input and triggers `onVerified`
-   * so the live session timer starts immediately.
-   */
-  const submitVerification = async (payload: { pin?: string; qrToken?: string }) => {
-    setSubmitting(true);
-    setErrorMessage(null);
-    try {
-      await bookingsService.checkInBooking(bookingId, payload);
-      setOtpInput('');
-      showNotice(MESSAGES.bookings.VERIFY_SUCCESS_NOTICE, NOTICE_TONES.SUCCESS);
-      onVerified();
-    } catch (error) {
-      const msg =
-        error instanceof AppApiError
-          ? error.userMessage
-          : MESSAGES.bookings.VERIFY_CODE_MISMATCH_ERROR;
-      setErrorMessage(msg);
-      showNotice(msg, NOTICE_TONES.ERROR);
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  /** Validates that the manual OTP has all 6 digits before calling the verification API. */
-  const handleOtpSubmit = () => {
-    const clean = stripNonDigits(otpInput, CHECK_IN_CHALLENGE_DEFAULTS.OTP_LENGTH);
-    if (clean.length !== CHECK_IN_CHALLENGE_DEFAULTS.OTP_LENGTH) {
-      setErrorMessage(MESSAGES.bookings.VERIFY_INVALID_OTP_LENGTH);
-      return;
-    }
-    void submitVerification({ pin: clean });
-  };
-
-  /** Closes the camera modal immediately after a QR scan and submits the raw QR token. */
-  const handleQrScanned = (rawQr: string) => {
-    onScannerOpenChange(false);
-    void submitVerification({ qrToken: rawQr });
-  };
-
-  /** `__DEV__`-only helper to simulate scanning the owner's active QR in Expo Go / simulators. */
-  const handleSimulateScan = () => {
-    if (!__DEV__) return;
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { getDevActiveCheckInChallenge } = require('@/services/__mocks__/devMockHandler') as {
-      getDevActiveCheckInChallenge: (id: string) => { qrToken: string } | undefined;
-    };
-    const active = getDevActiveCheckInChallenge(bookingId);
-    onScannerOpenChange(false);
-    void submitVerification({
-      qrToken: active?.qrToken ?? `${CHECK_IN_CHALLENGE_DEFAULTS.QR_SCHEME}?b=${bookingId}&n=DEV&exp=0&sig=0`,
-    });
-  };
+  const {
+    otpInput,
+    submitting,
+    errorMessage,
+    handleOtpChange,
+    handleOtpSubmit,
+    handleQrScanned,
+    handleSimulateScan,
+  } = useDriverCheckIn({
+    bookingId,
+    onVerified,
+    onCloseScanner: () => onScannerOpenChange(false),
+  });
 
   return (
     <>
@@ -135,10 +80,7 @@ export function DriverCheckInCard({
         <View style={styles.otpRow}>
           <TextInput
             value={otpInput}
-            onChangeText={(text) => {
-              setOtpInput(stripNonDigits(text, CHECK_IN_CHALLENGE_DEFAULTS.OTP_LENGTH));
-              if (errorMessage) setErrorMessage(null);
-            }}
+            onChangeText={handleOtpChange}
             keyboardType="number-pad"
             maxLength={CHECK_IN_CHALLENGE_DEFAULTS.OTP_LENGTH}
             placeholder={MESSAGES.bookings.VERIFY_OTP_PLACEHOLDER}

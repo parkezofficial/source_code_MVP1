@@ -12,6 +12,7 @@ import { MESSAGES } from '@/constants/ConstantsMessages';
 import type { HomeSpaceFormValues } from '@/constants/ConstantsValidation';
 import { AppApiError } from '@/middlewares/error.interceptor';
 import { bookingsService } from '@/services/bookings.service';
+import { checkInService } from '@/services/checkin.service';
 import { hostService } from '@/services/host.service';
 import { logsService } from '@/services/logs.service';
 import { useUiStore } from '@/store/ui.store';
@@ -301,7 +302,7 @@ export function useExportHostLogsMutation() {
  */
 export function useGenerateCheckInCodeMutation() {
   return useMutation({
-    mutationFn: (bookingId: string) => bookingsService.generateCheckInCode(bookingId),
+    mutationFn: (bookingId: string) => checkInService.generateCode(bookingId),
     onSuccess: () => {
       useUiStore
         .getState()

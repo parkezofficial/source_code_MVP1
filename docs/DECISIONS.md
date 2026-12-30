@@ -4,6 +4,19 @@ A shared log for all developers and AI coding agents. Add a new entry at the top
 
 ---
 
+## 2026-12-30 — Layer Separation & Modular Cleanup (`Sudhanshu-Codebase-Cleanup`)
+- **Author / Teammate:** Sudhanshu Uttarwar
+- **Decision:**
+  - Created separate branch `Sudhanshu-Codebase-Cleanup` off `Sudhanshu-CheckIn-Verification` (`9e78c7c`) so the cleanup can be reviewed or purged independently without losing any verification work.
+  - **Separated API, Simulated Backend/Redis, and Frontend layers cleanly:**
+    - Added [`checkin.service.ts`](../mobile/src/services/checkin.service.ts) (`generateCode`, `verifyArrival`, `__DEV__`-only `getDevSimulatedQrToken`) as the dedicated REST client facade for dynamic QR + 6-digit OTP verification.
+    - Split the monolithic `devMockHandler.ts` into domain-scoped simulated backend handlers under [`mobile/src/services/__mocks__/handlers/`](../mobile/src/services/__mocks__/handlers/): `authMockHandler.ts`, `vehiclesMockHandler.ts`, `hostMockHandler.ts`, and `checkInRedisMockHandler.ts` (which owns all server-side OTP/QR creation, signature verification, 5-min Redis TTL simulation, and 5-attempt lockout), turning [`devMockHandler.ts`](../mobile/src/services/__mocks__/devMockHandler.ts) into a thin 68-line router.
+    - Replaced mixed `utils/checkInChallenge.ts` with pure frontend-only [`checkInFormatters.ts`](../mobile/src/utils/checkInFormatters.ts) (`formatOtpGroups`, `getCheckInRemainingSeconds`, `parseCheckInQrPayload`) — zero OTP generation or signature logic in frontend `utils/`.
+    - Extracted [`useDriverCheckIn.ts`](../mobile/src/modules/booking/hooks/useDriverCheckIn.ts) ViewModel hook so [`DriverCheckInCard.tsx`](../mobile/src/modules/booking/components/DriverCheckInCard.tsx) stays purely presentational with zero direct service or `__mocks__` imports.
+    - Kept global domain constants in `src/constants/ConstantsDomain.ts` and file-local implementation constants (`NONCE_ALPHABET`, `DEFAULT_NONCE_LENGTH`, `DEV_DEMO_OTP`, `STAR_LEVELS`, etc.) inside their respective files.
+- **Why:** Eliminates the 760-line mock-handler monolith, keeps simulated backend/Redis logic strictly inside `services/__mocks__/handlers/` for easy deletion once the Node/Redis backend ships, and enforces strict MVVM + layer boundaries across `app/` → `modules/` → `hooks/` → `services/` → `__mocks__/`.
+- **Take Care Of:** Add any new `__DEV__` mock endpoints to the matching domain file under `mobile/src/services/__mocks__/handlers/` rather than bloating `devMockHandler.ts`. Keep UI components in `modules/*/components/` free of direct `apiClient` or `__mocks__` imports.
+
 ## 2026-12-30 — On-Demand Parking Arrival Verification (Custom Free QR + 6-Digit OTP, 5-Min Redis TTL) (`Sudhanshu-CheckIn-Verification`)
 - **Author / Teammate:** Sudhanshu Uttarwar
 - **Decision:**

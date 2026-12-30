@@ -31,20 +31,14 @@ import {
 } from '@/modules/homeowner/hooks/useHomeowner';
 import { useUiStore } from '@/store/ui.store';
 import type { CheckInChallengeDTO } from '@/types/TypesApi';
-import { getCheckInRemainingSeconds } from '@/utils/checkInChallenge';
+import {
+  formatOtpGroups,
+  getCheckInRemainingSeconds,
+} from '@/utils/checkInFormatters';
 import { formatDuration, formatShortTime } from '@/utils/formatters';
 
 interface HostBookingVerifyScreenProps {
   bookingId: string;
-}
-
-/** Formats a 6-digit OTP as `123 456` for easy visual reading at the driveway gate. */
-function formatOtpGroups(otp: string): string {
-  const clean = otp.trim();
-  if (clean.length === 6) {
-    return `${clean.slice(0, 3)} ${clean.slice(3)}`;
-  }
-  return clean;
 }
 
 /**

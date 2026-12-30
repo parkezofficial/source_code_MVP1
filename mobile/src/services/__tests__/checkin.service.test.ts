@@ -9,14 +9,17 @@ import {
   installDevMockHandler,
   resetDevMockState,
 } from '@/services/__mocks__/devMockHandler';
-import { bookingsService } from '@/services/bookings.service';
 import {
   createCheckInChallenge,
   generateSixDigitOtp,
+  verifyCheckInChallenge,
+} from '@/services/__mocks__/handlers/checkInRedisMockHandler';
+import { checkInService } from '@/services/checkin.service';
+import {
+  formatOtpGroups,
   getCheckInRemainingSeconds,
   parseCheckInQrPayload,
-  verifyCheckInChallenge,
-} from '@/utils/checkInChallenge';
+} from '@/utils/checkInFormatters';
 
 jest.mock('react-native', () => ({
   Platform: { OS: 'ios' },
@@ -34,27 +37,34 @@ jest.mock('expo-secure-store', () => ({
   deleteItemAsync: jest.fn(async () => undefined),
 }));
 
-describe('checkInChallenge pure utility', () => {
-  it('generates a 6-digit numeric OTP', () => {
-    const otp = generateSixDigitOtp();
-    expect(otp).toMatch(/^\d{6}$/);
+describe('checkInFormatters (frontend-only helpers)', () => {
+  it('formats 6-digit OTP into readable 3-digit groups', () => {
+    expect(formatOtpGroups('482913')).toBe('482 913');
+    expect(formatOtpGroups('1234')).toBe('1234');
   });
 
-  it('creates a unique signed QR payload with 5-min TTL and does not leak raw OTP in QR', () => {
+  it('parses valid PullOver check-in QR payloads and rejects foreign URLs', () => {
     const now = 1_700_000_000_000;
     const challenge = createCheckInChallenge('bk-102', now);
-
-    expect(challenge.bookingId).toBe('bk-102');
-    expect(challenge.otp).toMatch(/^\d{6}$/);
-    expect(challenge.ttlSeconds).toBe(CHECK_IN_CHALLENGE_DEFAULTS.TTL_SECONDS);
-    expect(challenge.qrToken.startsWith(`${CHECK_IN_CHALLENGE_DEFAULTS.QR_SCHEME}?`)).toBe(true);
-    expect(challenge.qrToken.includes(`otp=${challenge.otp}`)).toBe(false);
 
     const parsed = parseCheckInQrPayload(challenge.qrToken);
     expect(parsed).not.toBeNull();
     expect(parsed?.bookingId).toBe('bk-102');
     expect(parsed?.nonce).toBe(challenge.nonce);
     expect(getCheckInRemainingSeconds(challenge.expiresAt, now)).toBe(300);
+
+    expect(parseCheckInQrPayload('https://example.com/qr')).toBeNull();
+  });
+});
+
+describe('checkInRedisMockHandler (simulated backend Redis TTL layer)', () => {
+  it('generates a 6-digit numeric OTP and does not expose raw OTP in QR URL', () => {
+    const now = 1_700_000_000_000;
+    expect(generateSixDigitOtp()).toMatch(/^\d{6}$/);
+
+    const challenge = createCheckInChallenge('bk-102', now);
+    expect(challenge.ttlSeconds).toBe(CHECK_IN_CHALLENGE_DEFAULTS.TTL_SECONDS);
+    expect(challenge.qrToken.includes(`otp=${challenge.otp}`)).toBe(false);
   });
 
   it('verifies valid 6-digit OTP and signed QR, and rejects wrong, tampered, or expired codes', () => {
@@ -68,24 +78,19 @@ describe('checkInChallenge pure utility', () => {
       valid: true,
     });
 
-    // Wrong OTP
     const wrongOtp = challenge.otp === '000000' ? '111111' : '000000';
     expect(verifyCheckInChallenge(challenge, { pin: wrongOtp }, now + 10_000)).toEqual({
       valid: false,
       reason: 'invalid_otp',
     });
 
-    // Tampered QR signature
-    const tamperedQr = `${challenge.qrToken}0`;
-    expect(verifyCheckInChallenge(challenge, { qrToken: tamperedQr }, now + 10_000)).toEqual({
+    expect(
+      verifyCheckInChallenge(challenge, { qrToken: `${challenge.qrToken}0` }, now + 10_000),
+    ).toEqual({
       valid: false,
       reason: 'invalid_qr',
     });
 
-    // Foreign QR string
-    expect(parseCheckInQrPayload('https://example.com/qr')).toBeNull();
-
-    // Expired after 5 minutes
     expect(verifyCheckInChallenge(challenge, { pin: challenge.otp }, now + 300_000)).toEqual({
       valid: false,
       reason: 'expired',
@@ -93,7 +98,7 @@ describe('checkInChallenge pure utility', () => {
   });
 });
 
-describe('check-in verification Redis-TTL devMockHandler flow', () => {
+describe('checkInService end-to-end API flow', () => {
   beforeEach(() => {
     resetDevMockState();
     installDevMockHandler();
@@ -101,41 +106,39 @@ describe('check-in verification Redis-TTL devMockHandler flow', () => {
 
   it('rejects driver check-in before owner taps Verify Booking', async () => {
     await expect(
-      bookingsService.checkInBooking('bk-102', { pin: '123456' }),
+      checkInService.verifyArrival('bk-102', { pin: '123456' }),
     ).rejects.toBeInstanceOf(AppApiError);
   });
 
-  it('verifies driver check-in via 6-digit OTP and evicts one-time challenge', async () => {
-    const generated = await bookingsService.generateCheckInCode('bk-102');
+  it('verifies arrival via 6-digit OTP and evicts one-time challenge from Redis store', async () => {
+    const generated = await checkInService.generateCode('bk-102');
     expect(getDevActiveCheckInChallenge('bk-102')?.otp).toBe(generated.otp);
 
-    const activeBooking = await bookingsService.checkInBooking('bk-102', {
+    const activeBooking = await checkInService.verifyArrival('bk-102', {
       pin: generated.otp,
     });
     expect(activeBooking.status).toBe(BOOKING_STATUS.ACTIVE);
     expect(activeBooking.checkedIn).toBe(true);
-    // One-time challenge evicted after use
     expect(getDevActiveCheckInChallenge('bk-102')).toBeUndefined();
   });
 
-  it('verifies driver check-in via signed QR token and enforces lockout after 5 bad attempts', async () => {
-    const generated = await bookingsService.generateCheckInCode('bk-201');
-    const activeBooking = await bookingsService.checkInBooking('bk-201', {
+  it('verifies arrival via signed QR token and enforces lockout after 5 bad attempts', async () => {
+    const generated = await checkInService.generateCode('bk-201');
+    const activeBooking = await checkInService.verifyArrival('bk-201', {
       qrToken: generated.qrToken,
     });
     expect(activeBooking.status).toBe(BOOKING_STATUS.ACTIVE);
 
-    // Trigger lockout on a fresh booking
-    const lockedChallenge = await bookingsService.generateCheckInCode('bk-lock');
+    const lockedChallenge = await checkInService.generateCode('bk-lock');
     const wrongOtp = lockedChallenge.otp === '000000' ? '999999' : '000000';
     for (let i = 0; i < CHECK_IN_CHALLENGE_DEFAULTS.MAX_VERIFY_ATTEMPTS; i += 1) {
       await expect(
-        bookingsService.checkInBooking('bk-lock', { pin: wrongOtp }),
+        checkInService.verifyArrival('bk-lock', { pin: wrongOtp }),
       ).rejects.toBeInstanceOf(AppApiError);
     }
 
     try {
-      await bookingsService.checkInBooking('bk-lock', { pin: lockedChallenge.otp });
+      await checkInService.verifyArrival('bk-lock', { pin: lockedChallenge.otp });
       throw new Error('Expected PIN_LOCKED_OUT error');
     } catch (err) {
       expect(err).toBeInstanceOf(AppApiError);
