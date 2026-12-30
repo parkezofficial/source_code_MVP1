@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+  import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ChevronRight } from 'lucide-react-native';
 

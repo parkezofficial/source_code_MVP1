@@ -64,6 +64,8 @@ export const ENDPOINTS = {
       `${V1}${API_PATH_SEGMENTS.BOOKINGS}/${bookingId}${API_PATH_SEGMENTS.BOOKING_SUFFIXES.CANCEL}`,
     CHECK_IN: (bookingId: string): string =>
       `${V1}${API_PATH_SEGMENTS.BOOKINGS}/${bookingId}${API_PATH_SEGMENTS.BOOKING_SUFFIXES.CHECK_IN}`,
+    CHECK_IN_CODE: (bookingId: string): string =>
+      `${V1}${API_PATH_SEGMENTS.BOOKINGS}/${bookingId}${API_PATH_SEGMENTS.BOOKING_SUFFIXES.CHECK_IN_CODE}`,
     EXTEND: (bookingId: string): string =>
       `${V1}${API_PATH_SEGMENTS.BOOKINGS}/${bookingId}${API_PATH_SEGMENTS.BOOKING_SUFFIXES.EXTEND}`,
     CHECK_OUT: (bookingId: string): string =>

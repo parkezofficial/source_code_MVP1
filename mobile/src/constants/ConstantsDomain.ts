@@ -118,7 +118,31 @@ export const BOOKING_TIMER_DEFAULTS = {
   PRE_EXPIRY_WARNING_SECONDS: 15 * 60,
   EXTENSION_STEP_MINUTES: 30,
   ARRIVAL_GRACE_SECONDS: 20 * 60,
+  HOST_REQUEST_URGENT_SECONDS: 15 * 60,
+  HOST_REQUEST_WARNING_SECONDS: 3 * 60,
 } as const;
+
+/**
+ * Configuration for the short-lived check-in verification challenge (Redis TTL style):
+ * 6-digit OTP + unique signed QR payload generated only when the owner clicks "Verify Booking".
+ */
+export const CHECK_IN_CHALLENGE_DEFAULTS = {
+  OTP_LENGTH: 6,
+  TTL_SECONDS: 5 * 60,
+  MAX_VERIFY_ATTEMPTS: 5,
+  QR_SCHEME: 'pullover://checkin/v1',
+} as const;
+
+/** Upload categories sent to `POST /uploads/presign` for direct-to-storage uploads. */
+export const UPLOAD_PURPOSES = {
+  HOST_SPACE_PHOTO: 'host_space_photo',
+  GOV_ID: 'gov_id',
+  DISPUTE_EVIDENCE: 'dispute_evidence',
+  PROFILE_AVATAR: 'profile_avatar',
+} as const;
+
+/** Maximum number of photos a Private Space Owner can attach to a driveway listing. */
+export const HOST_SPACE_MAX_PHOTOS = 8;
 
 export const RECORD_STATES = {
   COMPLETED: 'completed',
@@ -143,6 +167,36 @@ export const REVIEW_SORT_OPTIONS = {
   HIGHEST: 'highest',
   LOWEST: 'lowest',
 } as const;
+
+/** Segmented tabs for BlaBlaCar-style Ratings Taken vs. Ratings Given views (`E4`, `C6`). */
+export const RATING_TABS = {
+  TAKEN: 'taken',
+  GIVEN: 'given',
+} as const;
+
+/** Supported Government ID document types for post-signup verification (`E1`). */
+export const GOV_ID_DOC_TYPES = {
+  AADHAAR: 'aadhaar',
+  DRIVING_LICENSE: 'driving_license',
+  PASSPORT: 'passport',
+} as const;
+
+/** Post-signup Government ID verification lifecycle states. */
+export const VERIFICATION_STATUS = {
+  UNVERIFIED: 'unverified',
+  PENDING: 'pending',
+  VERIFIED: 'verified',
+} as const;
+
+/** BlaBlaCar-style cancellation reliability levels displayed on profiles. */
+export const CANCELLATION_RELIABILITY = {
+  RARELY: 'rarely',
+  SOMETIMES: 'sometimes',
+  FREQUENTLY: 'frequently',
+} as const;
+
+/** Maximum character length for a user's profile bio (`A7` & `EditProfileScreen`). */
+export const PROFILE_BIO_MAX_LENGTH = 140;
 
 export const NOTICE_TONES = {
   INFO: 'info',

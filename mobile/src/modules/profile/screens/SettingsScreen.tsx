@@ -22,6 +22,7 @@ import { PROFILE_DEFAULTS, THEME_PREFERENCES } from '@/constants/ConstantsDomain
 import { MESSAGES } from '@/constants/ConstantsMessages';
 import { Fonts, Radii } from '@/constants/ConstantsTheme';
 import { useTheme } from '@/hooks/use-theme';
+import { getVerificationStatusInfo } from '@/modules/profile/profileHelpers';
 import { authService } from '@/services/auth.service';
 import { useAppStore } from '@/store/app.store';
 import { useUiStore } from '@/store/ui.store';
@@ -42,7 +43,9 @@ export function SettingsScreen() {
   const setThemePreference = useUiStore((s) => s.setThemePreference);
   const notificationPrefs = useUiStore((s) => s.notificationPrefs);
   const updateNotificationPref = useUiStore((s) => s.updateNotificationPref);
+  const profile = useAppStore((s) => s.profile);
   const resetLocalProfileData = useAppStore((s) => s.resetLocalProfileData);
+  const verification = getVerificationStatusInfo(profile);
 
   const themeOptions: {
     key: ThemePreference;
@@ -227,21 +230,26 @@ export function SettingsScreen() {
             </Text>
           </View>
 
-          <View
-            style={[
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={MESSAGES.profile.SETTINGS_GOV_ID_LABEL}
+            onPress={() => router.push('/profile/verify' as Href)}
+            style={({ pressed }) => [
               styles.infoRow,
               {
                 borderBottomWidth: StyleSheet.hairlineWidth,
                 borderBottomColor: theme.line,
               },
+              pressed && styles.pressed,
             ]}
           >
             <BadgeCheck size={19} color={theme.success} />
             <Text style={[styles.infoLabel, { color: theme.text }]}>
               {MESSAGES.profile.SETTINGS_GOV_ID_LABEL}
             </Text>
-            <Pill label={MESSAGES.profile.SETTINGS_GOV_ID_STATUS_VERIFIED} tone="good" />
-          </View>
+            <Pill label={verification.label} tone={verification.tone} />
+            <ChevronRight size={18} color={theme.textSecondary} />
+          </Pressable>
 
           <Pressable
             onPress={() => router.push('/profile/terms' as Href)}

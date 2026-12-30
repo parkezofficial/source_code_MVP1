@@ -23,6 +23,7 @@ export interface StoredAuthUser {
   phone: string;
   email?: string;
   city?: string;
+  bio?: string;
   avatarUri?: string;
   verified: boolean;
   role: Role;
