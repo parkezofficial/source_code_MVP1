@@ -150,3 +150,37 @@ export const homeSpaceFormSchema = z.object({
 });
 
 export type HomeSpaceFormValues = z.infer<typeof homeSpaceFormSchema>;
+
+/**
+ * Runtime Zod schema validating a single week's aggregated host analytics entry.
+ * Enforces non-negative numeric bounds so malformed API payloads cannot corrupt charts.
+ */
+export const hostWeeklyEarningSchema = z.object({
+  weekNumber: z.number().int().min(1).max(5),
+  label: z.string().min(1),
+  dateRange: z.string().min(1),
+  cashEarned: z.number().nonnegative(),
+  occupiedCount: z.number().int().nonnegative(),
+  emptyDays: z.number().int().nonnegative(),
+});
+
+/** Runtime Zod schema validating a single month's aggregated host analytics entry. */
+export const hostMonthlyAnalyticsSchema = z.object({
+  monthKey: z.string().min(1),
+  label: z.string().min(1),
+  shortLabel: z.string().min(1),
+  occupiedCount: z.number().int().nonnegative(),
+  emptyDays: z.number().int().nonnegative(),
+  totalDays: z.number().int().min(1).max(31),
+  cashEarned: z.number().nonnegative(),
+  weeklyBreakdown: z.array(hostWeeklyEarningSchema),
+});
+
+/**
+ * Runtime Zod schema validating `GET /api/v1/host/analytics` responses at the service boundary.
+ * Guards the UI against unexpected/hostile server payloads (`SECURITY_REVIEW.md` M1).
+ */
+export const hostAnalyticsSchema = z.object({
+  months: z.array(hostMonthlyAnalyticsSchema),
+  generatedAt: z.string().min(1),
+});

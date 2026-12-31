@@ -253,6 +253,7 @@ export function HostBookingVerifyScreen({ bookingId }: HostBookingVerifyScreenPr
                   </View>
                 </Card>
               ) : (
+                // Slightly compact QR (200px) so OTP card, QR, and Regenerate button fit comfortably.
                 <QRCodeDisplay
                   value={challenge.qrToken}
                   size={200}
@@ -307,11 +308,13 @@ const styles = StyleSheet.create({
   },
   bookingCard: {
     gap: 8,
+    // Prevent child pills or text from spilling past the card border on narrow screens.
     overflow: 'hidden',
   },
   bookingTop: {
     flexDirection: 'row',
     alignItems: 'center',
+    // Wrap the status pill onto the next line if booking ID + vehicle name need more width.
     flexWrap: 'wrap',
     gap: 12,
   },
@@ -386,6 +389,7 @@ const styles = StyleSheet.create({
   otpHeader: {
     width: '100%',
     flexDirection: 'row',
+    // Wrap the expiry countdown pill inside the OTP box instead of overflowing horizontally.
     flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -395,6 +399,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.bodyBold,
     fontSize: 11,
     letterSpacing: 0.8,
+    // Allow the OTP label to yield width to the countdown pill on compact devices.
     flexShrink: 1,
   },
   otpDigits: {

@@ -26,6 +26,7 @@ import { ScreenHeader } from '@/components/ScreenHeader';
 import {
   RATING_TABS,
   REVIEW_SORT_OPTIONS,
+  ROLES,
 } from '@/constants/ConstantsDomain';
 import { MESSAGES } from '@/constants/ConstantsMessages';
 import { Fonts, Radii, TabularNums } from '@/constants/ConstantsTheme';
@@ -39,6 +40,7 @@ import {
   shouldShowRatingComment,
 } from '@/modules/profile/profileHelpers';
 import { useAppStore } from '@/store/app.store';
+import { useRoleStore } from '@/store/role.store';
 import type { RatingTab, ReviewSortOption } from '@/types/TypesDomain';
 import { telHref } from '@/utils/formatters';
 
@@ -57,13 +59,19 @@ interface HostPublicProfileScreenProps {
 export function HostPublicProfileScreen({ hostId }: HostPublicProfileScreenProps) {
   const theme = useTheme();
   const localProfile = useAppStore((s) => s.profile);
+  const activeRole = useRoleStore((s) => s.activeRole);
+  const isSelfPreview = hostId === 'me';
+
+  // Drivers viewing a host listing may ONLY view feedback received by the owner (`TAKEN`),
+  // never the feedback the owner gave to other drivers (`GIVEN`).
+  const canViewGivenRatings = isSelfPreview && activeRole !== ROLES.DRIVER;
   const [activeTab, setActiveTab] = useState<RatingTab>(RATING_TABS.TAKEN);
   const [sortBy, setSortBy] = useState<ReviewSortOption>(REVIEW_SORT_OPTIONS.RECENT);
+  const effectiveTab: RatingTab = canViewGivenRatings ? activeTab : RATING_TABS.TAKEN;
 
   const profileQuery = useHostPublicProfileQuery(hostId);
-  const reviewsQuery = useHostPublicReviewsQuery(hostId, activeTab, sortBy);
+  const reviewsQuery = useHostPublicReviewsQuery(hostId, effectiveTab, sortBy);
 
-  const isSelfPreview = hostId === 'me';
   const hostData = profileQuery.data;
   const displayName = isSelfPreview ? localProfile.name : hostData?.name ?? '';
   const displayPhone = isSelfPreview ? localProfile.phone : hostData?.phone;
@@ -243,40 +251,42 @@ export function HostPublicProfileScreen({ hostId }: HostPublicProfileScreenProps
             </Card>
           ) : null}
 
-          {/* Ratings Taken vs Ratings Given Segmented Tabs */}
-          <View style={[styles.segmentTrack, { backgroundColor: theme.buttonSecondary }]}>
-            {(
-              [
-                { key: RATING_TABS.TAKEN, label: MESSAGES.profile.RATING_TAB_TAKEN },
-                { key: RATING_TABS.GIVEN, label: MESSAGES.profile.RATING_TAB_GIVEN },
-              ] as const
-            ).map((tab) => {
-              const active = activeTab === tab.key;
-              return (
-                <Pressable
-                  key={tab.key}
-                  accessibilityRole="tab"
-                  accessibilityState={{ selected: active }}
-                  onPress={() => setActiveTab(tab.key)}
-                  style={[
-                    styles.segmentBtn,
-                    active && { backgroundColor: theme.primary },
-                  ]}
-                >
-                  <Text
+          {/* Ratings Taken vs Ratings Given tabs — hidden from drivers checking a listing */}
+          {canViewGivenRatings ? (
+            <View style={[styles.segmentTrack, { backgroundColor: theme.buttonSecondary }]}>
+              {(
+                [
+                  { key: RATING_TABS.TAKEN, label: MESSAGES.profile.RATING_TAB_TAKEN },
+                  { key: RATING_TABS.GIVEN, label: MESSAGES.profile.RATING_TAB_GIVEN },
+                ] as const
+              ).map((tab) => {
+                const active = effectiveTab === tab.key;
+                return (
+                  <Pressable
+                    key={tab.key}
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected: active }}
+                    onPress={() => setActiveTab(tab.key)}
                     style={[
-                      styles.segmentText,
-                      { color: active ? theme.onPrimary : theme.textSecondary },
+                      styles.segmentBtn,
+                      active && { backgroundColor: theme.primary },
                     ]}
                   >
-                    {tab.label}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
+                    <Text
+                      style={[
+                        styles.segmentText,
+                        { color: active ? theme.onPrimary : theme.textSecondary },
+                      ]}
+                    >
+                      {tab.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          ) : null}
 
-          {activeTab === RATING_TABS.TAKEN ? (
+          {effectiveTab === RATING_TABS.TAKEN ? (
             <Text style={[styles.hostOnlyNote, { color: theme.textSecondary }]}>
               {MESSAGES.profile.RATING_HOST_ONLY_NOTE}
             </Text>

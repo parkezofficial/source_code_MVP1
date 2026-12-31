@@ -42,6 +42,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'flex-start',
+    // Clamp pill width to its parent container so long labels never overflow cards.
     maxWidth: '100%',
     gap: 5,
     paddingHorizontal: 10,
@@ -52,6 +53,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.bodySemiBold,
     fontSize: 12,
     lineHeight: 16,
+    // Allow pill text to shrink/wrap cleanly inside narrow flex rows.
     flexShrink: 1,
   },
 });

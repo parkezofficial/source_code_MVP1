@@ -333,6 +333,7 @@ const styles = StyleSheet.create({
   },
   roleHeader: {
     flexDirection: 'row',
+    // Wrap long role pills (e.g. "Private Space Owner") so they stay inside the card box.
     flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -341,6 +342,7 @@ const styles = StyleSheet.create({
   sectionLabel: {
     fontFamily: Fonts.bodySemiBold,
     fontSize: 15,
+    // Let section headings shrink instead of pushing the adjacent pill past the right border.
     flexShrink: 1,
   },
   roleNote: {

@@ -555,6 +555,8 @@ export const MESSAGES = {
     HOST_PROFILE_MENU_SPACE_SUB: 'Dimensions, photos & cash rates',
     HOST_PROFILE_MENU_LOG: 'Parking Log & Cash Ledger',
     HOST_PROFILE_MENU_LOG_SUB: 'Monthly cash collected & CSV export',
+    HOST_PROFILE_MENU_ANALYTICS: 'Earnings & Occupancy Analytics',
+    HOST_PROFILE_MENU_ANALYTICS_SUB: 'Monthly cash, weekly breakdown & empty days',
     HOST_PROFILE_MENU_RATINGS: 'My Ratings (Taken & Given)',
     HOST_PROFILE_MENU_VERIFY: 'Government ID Verification',
     HOST_PROFILE_MENU_TERMS: 'Community Terms & Cash Rules',
@@ -767,6 +769,32 @@ export const MESSAGES = {
     VERIFY_CHECKED_IN_BODY: 'Parking arrival is verified and the live session is currently active.',
     VERIFY_OPEN_CARD_CTA: 'Verify Arrival',
     VERIFY_VIEW_SESSION_CTA: 'View Stay',
+    ANALYTICS_TITLE: 'Host Analytics',
+    ANALYTICS_SUBTITLE: 'Monthly cash earnings, occupancy & weekly breakdown',
+    ANALYTICS_TAB_OVERVIEW: 'All Months',
+    ANALYTICS_TAB_MONTHLY: 'Monthly View',
+    ANALYTICS_TOTAL_EARNED: 'Total Cash Earned',
+    ANALYTICS_TOTAL_OCCUPIED: 'Times Occupied',
+    ANALYTICS_TOTAL_EMPTY_DAYS: 'Empty Days',
+    ANALYTICS_OCCUPANCY_RATE: 'Avg Occupancy',
+    ANALYTICS_MONTHLY_CHART_TITLE: 'Monthly Cash Earnings',
+    ANALYTICS_MONTHLY_LIST_TITLE: 'Monthly Breakdown',
+    ANALYTICS_MONTH_TAP_HINT: 'Tap any month to inspect its weekly earnings',
+    ANALYTICS_WEEKLY_CHART_TITLE: (monthLabel: string): string =>
+      `${monthLabel} · Weekly Cash Earnings`,
+    ANALYTICS_WEEKLY_LIST_TITLE: 'Week-by-Week Breakdown',
+    ANALYTICS_PEAK_WEEK_BADGE: (weekLabel: string): string => `Best: ${weekLabel}`,
+    ANALYTICS_OCCUPIED_STAT: (count: number): string =>
+      count === 1 ? '1 stay occupied' : `${count} stays occupied`,
+    ANALYTICS_EMPTY_DAYS_STAT: (days: number): string =>
+      days === 1 ? '1 empty day' : `${days} empty days`,
+    ANALYTICS_LOADING: 'Loading your parking analytics...',
+    ANALYTICS_ERROR_TITLE: 'Could not load analytics right now.',
+    ANALYTICS_EMPTY_TITLE: 'No analytics data yet',
+    ANALYTICS_EMPTY_BODY:
+      'Completed cash stays in your driveway will appear here with monthly and weekly insights.',
+    ANALYTICS_PRIVACY_NOTE:
+      'Aggregated strictly for your account — no driver personal details are stored here.',
   },
 } as const;
 

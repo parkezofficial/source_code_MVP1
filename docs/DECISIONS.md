@@ -4,6 +4,18 @@ A shared log for all developers and AI coding agents. Add a new entry at the top
 
 ---
 
+## 2026-12-31 — Private Space Owner Analytics (`/(homeowner)/analytics`) & Driver Listing Feedback Privacy
+- **Author / Teammate:** Sudhanshu Uttarwar
+- **Decision:**
+  - Built a modular Private Space Owner **Earnings & Occupancy Analytics** feature accessible from [`HomeProfileScreen.tsx`](../mobile/src/modules/profile/screens/HomeProfileScreen.tsx) via hidden tab route [`(homeowner)/analytics.tsx`](../mobile/src/app/(homeowner)/analytics.tsx) (`href: null` in `(homeowner)/_layout.tsx` so it inherits the Personal-scope auth guard without adding a 5th bottom tab):
+    - **API & Security:** Added session-scoped `GET /api/v1/host/analytics` (`ENDPOINTS.HOST.ANALYTICS`, no client-supplied ownerId to prevent IDOR), `HostAnalyticsDTO` / `HostMonthlyAnalyticsDTO` / `HostWeeklyEarningDTO` in `TypesApi.ts` (strictly aggregated non-PII counters), runtime Zod response validation (`hostAnalyticsSchema` in `ConstantsValidation.ts` parsed inside `hostService.getHostAnalytics()`), and `__DEV__` mock data in `hostMockHandler.ts`.
+    - **Pure Utils & ViewModel Hook:** Separated pure calculations into [`hostAnalytics.ts`](../mobile/src/utils/hostAnalytics.ts) (`computeOccupancyPercent`, `summarizeAnalyticsOverview`, `getPeakWeek`, `computeBarRatio`) and TanStack Query + mode/month state into [`useHostAnalytics.ts`](../mobile/src/modules/homeowner/hooks/useHostAnalytics.ts).
+    - **Focused UI Components & Screen:** Built [`AnalyticsBarChart.tsx`](../mobile/src/modules/homeowner/components/AnalyticsBarChart.tsx), [`AnalyticsMonthCard.tsx`](../mobile/src/modules/homeowner/components/AnalyticsMonthCard.tsx), and [`HostAnalyticsScreen.tsx`](../mobile/src/modules/homeowner/screens/HostAnalyticsScreen.tsx) with **All Months** overview (total cash, occupancy %, times occupied, empty days, monthly bar chart) and **Monthly View** drill-down (week-by-week cash earnings bar chart & rows + peak week highlight).
+  - **Driver Listing Feedback Privacy:** Updated [`PublicProfileScreen.tsx`](../mobile/src/modules/explore/screens/PublicProfileScreen.tsx) and [`HostPublicProfileScreen.tsx`](../mobile/src/modules/profile/screens/HostPublicProfileScreen.tsx) so drivers inspecting a listing can **only** view feedback received by the owner/spot (`taken`) and can never view feedback the owner gave to other drivers (`given`).
+  - Added Jest tests in [`hostAnalytics.test.ts`](../mobile/src/utils/__tests__/hostAnalytics.test.ts) covering calculations and Zod payload rejection.
+- **Why:** Gives Private Space Owners clear monthly and weekly cash/occupancy visibility with strict session scoping, zero driver PII, and runtime schema validation, while protecting driver privacy on public listing profiles.
+- **Take Care Of:** Keep `GET /api/v1/host/analytics` derived solely from the authenticated JWT session on the backend (never accept a query `hostId`), and keep `PublicProfileScreen` locked to received feedback (`taken`) when viewed by drivers.
+
 ## 2026-12-31 — Module 4C: Driver Explore Query Migration, Opaque Filter Sheet, Map Preview, Public Profile & No-Phone Privacy Rule
 - **Author / Teammate:** Suraj
 - **Decision:**

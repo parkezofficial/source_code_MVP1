@@ -5,6 +5,7 @@ import { useRouter, type Href } from 'expo-router';
 import {
   BadgeCheck,
   Banknote,
+  BarChart3,
   ChevronRight,
   CircleHelp,
   Clock,
@@ -264,6 +265,13 @@ export function HomeProfileScreen() {
             subtitle={MESSAGES.profile.HOST_PROFILE_MENU_LOG_SUB}
             onPress={() => navigateTo('/(homeowner)/home-log')}
           />
+          {/* Opens the Private Space Owner's monthly & weekly occupancy/earnings analytics */}
+          <ProfileMenuRow
+            icon={<BarChart3 size={20} color={theme.textSecondary} />}
+            title={MESSAGES.profile.HOST_PROFILE_MENU_ANALYTICS}
+            subtitle={MESSAGES.profile.HOST_PROFILE_MENU_ANALYTICS_SUB}
+            onPress={() => navigateTo('/(homeowner)/analytics')}
+          />
           <ProfileMenuRow
             icon={<Star size={20} color={theme.textSecondary} />}
             title={MESSAGES.profile.HOST_PROFILE_MENU_RATINGS}
@@ -437,6 +445,7 @@ const styles = StyleSheet.create({
   },
   trustHeader: {
     flexDirection: 'row',
+    // Wrap verification status pill cleanly inside the card on narrower screens.
     flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -492,6 +501,7 @@ const styles = StyleSheet.create({
   },
   roleHeader: {
     flexDirection: 'row',
+    // Wrap long role pills (e.g. "Private Space Owner") so they stay inside the card box.
     flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -500,6 +510,7 @@ const styles = StyleSheet.create({
   sectionLabel: {
     fontFamily: Fonts.bodySemiBold,
     fontSize: 15,
+    // Let section headings shrink instead of pushing the adjacent pill past the right border.
     flexShrink: 1,
   },
   roleNote: {

@@ -278,8 +278,16 @@ export function SpotDetailsScreen() {
           <Card style={styles.hostCard}>
             <View style={styles.hostInfo}>
               <View style={styles.hostTitleRow}>
-                <Text style={[styles.hostName, { color: theme.text }]}>{spot.host}</Text>
-                {spot.verified ? <ShieldCheck size={16} color={theme.success} /> : null}
+                {/* Shrink long commercial lot names (e.g. "Metro Deck Attendant") so the verified icon stays directly beside the name. */}
+                <Text
+                  numberOfLines={1}
+                  style={[styles.hostName, { color: theme.text }]}
+                >
+                  {spot.host}
+                </Text>
+                {spot.verified ? (
+                  <ShieldCheck size={16} color={theme.success} style={styles.verifiedIcon} />
+                ) : null}
               </View>
               <Text style={[styles.hostSub, { color: theme.textSecondary }]}>
                 {spot.type === PARKING_TYPES.HOME
@@ -498,6 +506,8 @@ const styles = StyleSheet.create({
   },
   hostInfo: {
     flex: 1,
+    // Allow flex child to shrink below intrinsic text width so the verified badge never gets pushed under the View profile button.
+    minWidth: 0,
   },
   hostTitleRow: {
     flexDirection: 'row',
@@ -507,6 +517,10 @@ const styles = StyleSheet.create({
   hostName: {
     fontFamily: Fonts.bodyBold,
     fontSize: 15,
+    flexShrink: 1,
+  },
+  verifiedIcon: {
+    flexShrink: 0,
   },
   hostSub: {
     fontFamily: Fonts.body,
@@ -514,6 +528,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   profileBtn: {
+    flexShrink: 0,
     minHeight: 44,
     flexDirection: 'row',
     alignItems: 'center',

@@ -30,8 +30,6 @@ import {
 } from '@/modules/explore/hooks/useExplore';
 import type { ReviewSortOption } from '@/types/TypesDomain';
 
-type ReviewTab = 'taken' | 'given';
-
 /** Sort selector choices backed by `REVIEW_SORT_OPTIONS` domain constants. */
 const SORT_CHOICES: readonly { value: ReviewSortOption; label: string }[] = [
   { value: REVIEW_SORT_OPTIONS.RECENT, label: MESSAGES.explore.PUBLIC_PROFILE_SORT_RECENT },
@@ -57,8 +55,10 @@ function formatReviewDate(isoDate: string): string {
  * Public Profile screen (`B11` / `C6` / `D5`) for Private Space Owners and Commercial Lots.
  * - Displays verified badge, bio, join date, reliability badges, and sortable ratings/reviews.
  * - Enforces PullOver's privacy policy (never displays phone numbers or Call buttons).
+ * - Enforces driver-view feedback privacy: drivers checking a listing can ONLY view feedback
+ *   received by the owner/spot (`taken`) — feedback the owner gave to other drivers is hidden.
  * - Enforces the rating rule: `host` (owner) ratings display stars + tags only (no written comment);
- *   commercial lots display one-way facility reviews only (no `Ratings given` tab).
+ *   commercial lots display one-way facility reviews only.
  */
 export function PublicProfileScreen() {
   const { id, spotId, spotType } = useLocalSearchParams<{
@@ -69,7 +69,6 @@ export function PublicProfileScreen() {
   const theme = useTheme();
 
   const isCommercial = spotType === PARKING_TYPES.COMMERCIAL;
-  const [activeTab, setActiveTab] = useState<ReviewTab>('taken');
   const [sortBy, setSortBy] = useState<ReviewSortOption>(REVIEW_SORT_OPTIONS.RECENT);
 
   const {
@@ -90,9 +89,10 @@ export function PublicProfileScreen() {
     sort: sortBy,
   });
 
+  // Always lock listing public profiles to `'taken'` so drivers never see feedback the owner gave to other drivers.
   const visibleReviews = useMemo(
-    () => filterPublicProfileReviews(reviewsResponse?.items ?? [], isCommercial, activeTab),
-    [reviewsResponse, isCommercial, activeTab],
+    () => filterPublicProfileReviews(reviewsResponse?.items ?? [], isCommercial, 'taken'),
+    [reviewsResponse, isCommercial],
   );
 
   const screenTitle = isCommercial
@@ -150,8 +150,20 @@ export function PublicProfileScreen() {
 
             <View style={styles.identityCopy}>
               <View style={styles.nameRow}>
-                <Text style={[styles.name, { color: theme.text }]}>{profile.name}</Text>
-                {profile.verified ? <ShieldCheck size={18} color={theme.success} /> : null}
+                {/* Shrink long commercial lot names so the verified icon always stays beside the name inside the card. */}
+                <Text
+                  numberOfLines={2}
+                  style={[styles.name, { color: theme.text }]}
+                >
+                  {profile.name}
+                </Text>
+                {profile.verified ? (
+                  <ShieldCheck
+                    size={18}
+                    color={theme.success}
+                    style={styles.verifiedIcon}
+                  />
+                ) : null}
               </View>
               <Text style={[styles.memberSince, { color: theme.textSecondary }]}>
                 {MESSAGES.explore.PUBLIC_PROFILE_MEMBER_SINCE(profile.joinedAt)}
@@ -196,47 +208,7 @@ export function PublicProfileScreen() {
           </Text>
         </View>
 
-        {/* Two-way Ratings Taken vs Ratings Given tabs (Home hosts only) */}
-        {!isCommercial ? (
-          <View
-            style={[
-              styles.segmented,
-              { backgroundColor: theme.surface, borderColor: theme.line },
-            ]}
-          >
-            {(
-              [
-                { key: 'taken', label: MESSAGES.explore.PUBLIC_PROFILE_TAKEN_TAB },
-                { key: 'given', label: MESSAGES.explore.PUBLIC_PROFILE_GIVEN_TAB },
-              ] as const
-            ).map((tab) => {
-              const selected = activeTab === tab.key;
-              return (
-                <Pressable
-                  key={tab.key}
-                  accessibilityRole="tab"
-                  accessibilityState={{ selected }}
-                  onPress={() => setActiveTab(tab.key)}
-                  style={[
-                    styles.segmentBtn,
-                    selected && { backgroundColor: theme.primary },
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.segmentText,
-                      { color: selected ? theme.onPrimary : theme.text },
-                    ]}
-                  >
-                    {tab.label}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
-        ) : null}
-
-        {/* Sort Chips (Newest / Highest / Lowest) */}
+        {/* Sort Chips (Newest / Highest / Lowest) — only owner/listing received feedback is shown to drivers */}
         <View style={styles.sortRow}>
           {SORT_CHOICES.map((option) => {
             const selected = sortBy === option.value;
@@ -373,6 +345,8 @@ const styles = StyleSheet.create({
   },
   identityCopy: {
     flex: 1,
+    // Allow flex child to shrink below intrinsic text width so long lot names never push the badge out.
+    minWidth: 0,
     gap: 2,
   },
   nameRow: {
@@ -384,6 +358,10 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.heading,
     fontSize: 19,
     letterSpacing: -0.3,
+    flexShrink: 1,
+  },
+  verifiedIcon: {
+    flexShrink: 0,
   },
   memberSince: {
     fontFamily: Fonts.body,

@@ -1,6 +1,8 @@
+import { hostAnalyticsSchema } from '@/constants/ConstantsValidation';
 import { apiClient } from '@/services/api/client';
 import { ENDPOINTS } from '@/services/api/endpoints';
 import type {
+  HostAnalyticsDTO,
   HostDashboardDTO,
   HostPublicProfileDTO,
   HostSpaceDTO,
@@ -37,5 +39,15 @@ export const hostService = {
     return apiClient.patch<HostSpaceDTO>(ENDPOINTS.HOST.AVAILABILITY, {
       availability,
     });
+  },
+
+  /**
+   * Fetches aggregated monthly & weekly occupancy and cash earnings analytics
+   * scoped strictly to the authenticated Private Space Owner's session (no ownerId param).
+   * Validates the API response with `hostAnalyticsSchema` at the service boundary.
+   */
+  async getHostAnalytics(): Promise<HostAnalyticsDTO> {
+    const raw = await apiClient.get<unknown>(ENDPOINTS.HOST.ANALYTICS);
+    return hostAnalyticsSchema.parse(raw);
   },
 };

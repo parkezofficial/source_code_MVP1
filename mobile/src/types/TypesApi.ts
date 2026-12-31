@@ -255,6 +255,43 @@ export interface HostDashboardDTO {
 }
 
 /**
+ * Single week's aggregated cash earnings and occupancy count within a calendar month.
+ * Contains strictly aggregated counters — never driver PII (names, phones, or plates).
+ */
+export interface HostWeeklyEarningDTO {
+  weekNumber: number;
+  label: string;
+  dateRange: string;
+  cashEarned: number;
+  occupiedCount: number;
+  emptyDays: number;
+}
+
+/**
+ * Single month's aggregated occupancy and cash earnings record for a Private Space Owner.
+ */
+export interface HostMonthlyAnalyticsDTO {
+  monthKey: string;
+  label: string;
+  shortLabel: string;
+  occupiedCount: number;
+  emptyDays: number;
+  totalDays: number;
+  cashEarned: number;
+  weeklyBreakdown: HostWeeklyEarningDTO[];
+}
+
+/**
+ * Server-scoped analytics payload returned by `GET /api/v1/host/analytics`.
+ * Derived strictly from the authenticated owner's JWT session (no client-supplied owner ID)
+ * to prevent horizontal privilege escalation / IDOR.
+ */
+export interface HostAnalyticsDTO {
+  months: HostMonthlyAnalyticsDTO[];
+  generatedAt: string;
+}
+
+/**
  * Payload for saving homeowner space settings (`PUT /host/space`).
  * Omits server-owned `id` and `updatedAt` so the client cannot forge or overwrite them.
  */

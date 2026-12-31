@@ -40,6 +40,7 @@ export const API_PATH_SEGMENTS = {
     DASHBOARD: '/host/dashboard',
     SPACE: '/host/space',
     AVAILABILITY: '/host/space/availability',
+    ANALYTICS: '/host/analytics',
   },
   LOTS: '/lots',
   LOT_SUFFIXES: {

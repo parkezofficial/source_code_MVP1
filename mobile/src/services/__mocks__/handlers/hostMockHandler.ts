@@ -22,7 +22,9 @@ import {
 import { createUuid, type ApiRequestOptions } from '@/services/api/client';
 import { ENDPOINTS } from '@/services/api/endpoints';
 import type {
+  HostAnalyticsDTO,
   HostDashboardDTO,
+  HostMonthlyAnalyticsDTO,
   HostPublicProfileDTO,
   HostSpaceDTO,
   PresignUploadInput,
@@ -161,6 +163,87 @@ function buildInitialHostLogs(): ParkingRecord[] {
   ];
 }
 
+/** Builds 6 months of realistic aggregated monthly + weekly host analytics for `__DEV__` mode. */
+function buildInitialHostAnalyticsMonths(): HostMonthlyAnalyticsDTO[] {
+  return [
+    {
+      monthKey: '2026-12',
+      label: 'December 2026',
+      shortLabel: 'Dec',
+      occupiedCount: 28,
+      emptyDays: 7,
+      totalDays: 31,
+      cashEarned: 4680,
+      weeklyBreakdown: [
+        { weekNumber: 1, label: 'Week 1', dateRange: 'Dec 1 – 7', cashEarned: 1120, occupiedCount: 7, emptyDays: 2 },
+        { weekNumber: 2, label: 'Week 2', dateRange: 'Dec 8 – 14', cashEarned: 1340, occupiedCount: 8, emptyDays: 1 },
+        { weekNumber: 3, label: 'Week 3', dateRange: 'Dec 15 – 21', cashEarned: 980, occupiedCount: 6, emptyDays: 2 },
+        { weekNumber: 4, label: 'Week 4', dateRange: 'Dec 22 – 31', cashEarned: 1240, occupiedCount: 7, emptyDays: 2 },
+      ],
+    },
+    {
+      monthKey: '2026-11',
+      label: 'November 2026',
+      shortLabel: 'Nov',
+      occupiedCount: 24,
+      emptyDays: 9,
+      totalDays: 30,
+      cashEarned: 3920,
+      weeklyBreakdown: [
+        { weekNumber: 1, label: 'Week 1', dateRange: 'Nov 1 – 7', cashEarned: 860, occupiedCount: 5, emptyDays: 3 },
+        { weekNumber: 2, label: 'Week 2', dateRange: 'Nov 8 – 14', cashEarned: 1080, occupiedCount: 7, emptyDays: 2 },
+        { weekNumber: 3, label: 'Week 3', dateRange: 'Nov 15 – 21', cashEarned: 1020, occupiedCount: 6, emptyDays: 2 },
+        { weekNumber: 4, label: 'Week 4', dateRange: 'Nov 22 – 30', cashEarned: 960, occupiedCount: 6, emptyDays: 2 },
+      ],
+    },
+    {
+      monthKey: '2026-10',
+      label: 'October 2026',
+      shortLabel: 'Oct',
+      occupiedCount: 22,
+      emptyDays: 11,
+      totalDays: 31,
+      cashEarned: 3560,
+      weeklyBreakdown: [
+        { weekNumber: 1, label: 'Week 1', dateRange: 'Oct 1 – 7', cashEarned: 780, occupiedCount: 5, emptyDays: 3 },
+        { weekNumber: 2, label: 'Week 2', dateRange: 'Oct 8 – 14', cashEarned: 940, occupiedCount: 6, emptyDays: 2 },
+        { weekNumber: 3, label: 'Week 3', dateRange: 'Oct 15 – 21', cashEarned: 1040, occupiedCount: 6, emptyDays: 3 },
+        { weekNumber: 4, label: 'Week 4', dateRange: 'Oct 22 – 31', cashEarned: 800, occupiedCount: 5, emptyDays: 3 },
+      ],
+    },
+    {
+      monthKey: '2026-09',
+      label: 'September 2026',
+      shortLabel: 'Sep',
+      occupiedCount: 19,
+      emptyDays: 13,
+      totalDays: 30,
+      cashEarned: 2980,
+      weeklyBreakdown: [
+        { weekNumber: 1, label: 'Week 1', dateRange: 'Sep 1 – 7', cashEarned: 680, occupiedCount: 4, emptyDays: 4 },
+        { weekNumber: 2, label: 'Week 2', dateRange: 'Sep 8 – 14', cashEarned: 760, occupiedCount: 5, emptyDays: 3 },
+        { weekNumber: 3, label: 'Week 3', dateRange: 'Sep 15 – 21', cashEarned: 840, occupiedCount: 5, emptyDays: 3 },
+        { weekNumber: 4, label: 'Week 4', dateRange: 'Sep 22 – 30', cashEarned: 700, occupiedCount: 5, emptyDays: 3 },
+      ],
+    },
+    {
+      monthKey: '2026-08',
+      label: 'August 2026',
+      shortLabel: 'Aug',
+      occupiedCount: 15,
+      emptyDays: 17,
+      totalDays: 31,
+      cashEarned: 2340,
+      weeklyBreakdown: [
+        { weekNumber: 1, label: 'Week 1', dateRange: 'Aug 1 – 7', cashEarned: 520, occupiedCount: 3, emptyDays: 5 },
+        { weekNumber: 2, label: 'Week 2', dateRange: 'Aug 8 – 14', cashEarned: 640, occupiedCount: 4, emptyDays: 4 },
+        { weekNumber: 3, label: 'Week 3', dateRange: 'Aug 15 – 21', cashEarned: 620, occupiedCount: 4, emptyDays: 4 },
+        { weekNumber: 4, label: 'Week 4', dateRange: 'Aug 22 – 31', cashEarned: 560, occupiedCount: 4, emptyDays: 4 },
+      ],
+    },
+  ];
+}
+
 let mockHostSpace: HostSpaceDTO = buildInitialHostSpace();
 let mockHostPendingRequests: Booking[] = buildInitialHostPendingRequests();
 let mockHostActiveBookings: Booking[] = buildInitialHostActiveBookings();
@@ -223,6 +306,14 @@ export function handleHostMockRequests(
       updatedAt: new Date().toISOString(),
     };
     return { matched: true, data: { ...mockHostSpace } };
+  }
+
+  if (path === ENDPOINTS.HOST.ANALYTICS && method === HTTP_METHODS.GET) {
+    const payload: HostAnalyticsDTO = {
+      months: buildInitialHostAnalyticsMonths(),
+      generatedAt: new Date().toISOString(),
+    };
+    return { matched: true, data: payload };
   }
 
   if (path === ENDPOINTS.HOST.SPACE && method === HTTP_METHODS.PUT) {

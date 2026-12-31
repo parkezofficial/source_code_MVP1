@@ -35,6 +35,8 @@ export default function HomeownerTabsLayout() {
       <Tabs.Screen name="home-profile" options={{ title: HOMEOWNER_TABS[3].label }} />
       <Tabs.Screen name="incoming-requests" options={{ href: null }} />
       <Tabs.Screen name="booking-verify" options={{ href: null }} />
+      {/* Hidden tab route so Analytics inherits the Personal-scope guard without adding a 5th tab. */}
+      <Tabs.Screen name="analytics" options={{ href: null }} />
     </Tabs>
   );
 }
