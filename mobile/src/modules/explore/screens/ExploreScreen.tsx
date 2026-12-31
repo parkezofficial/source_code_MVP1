@@ -32,6 +32,7 @@ import {
 
 import { AppButton } from '@/components/AppButton';
 import { Card } from '@/components/Card';
+import { LiquidSegmentedControl } from '@/components/LiquidSegmentedControl';
 import { AMENITY_KEYS, ROLE_NAMES } from '@/constants/ConstantsAppConfig';
 import {
   NOTICE_TONES,
@@ -588,45 +589,25 @@ export function ExploreScreen() {
           </Text>
         </Pressable>
 
-        <View
-          style={[
-            styles.segmented,
+        <LiquidSegmentedControl
+          trackTone="surface"
+          compact
+          value={viewMode}
+          onChange={setViewMode}
+          style={styles.segmented}
+          options={[
             {
-              backgroundColor: theme.surface,
-              borderColor: theme.backgroundElement,
+              key: 'list',
+              label: MESSAGES.explore.VIEW_LIST,
+              icon: (color) => <List size={15} color={color} />,
+            },
+            {
+              key: 'map',
+              label: MESSAGES.explore.VIEW_MAP,
+              icon: (color) => <MapIcon size={15} color={color} />,
             },
           ]}
-        >
-          <Pressable
-            accessibilityRole="tab"
-            accessibilityState={{ selected: viewMode === 'list' }}
-            onPress={() => setViewMode('list')}
-            style={[
-              styles.segmentBtn,
-              viewMode === 'list' && { backgroundColor: theme.buttonSecondary },
-            ]}
-          >
-            <List size={15} color={theme.text} />
-            <Text style={[styles.segmentText, { color: theme.text }]}>
-              {MESSAGES.explore.VIEW_LIST}
-            </Text>
-          </Pressable>
-
-          <Pressable
-            accessibilityRole="tab"
-            accessibilityState={{ selected: viewMode === 'map' }}
-            onPress={() => setViewMode('map')}
-            style={[
-              styles.segmentBtn,
-              viewMode === 'map' && { backgroundColor: theme.buttonSecondary },
-            ]}
-          >
-            <MapIcon size={15} color={theme.text} />
-            <Text style={[styles.segmentText, { color: theme.text }]}>
-              {MESSAGES.explore.VIEW_MAP}
-            </Text>
-          </Pressable>
-        </View>
+        />
       </View>
     </>
   );
@@ -921,11 +902,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   segmented: {
-    flexDirection: 'row',
-    borderWidth: 1,
-    borderRadius: 14,
-    padding: 3,
-    gap: 2,
+    minWidth: 164,
   },
   segmentBtn: {
     minHeight: 38,

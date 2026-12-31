@@ -16,6 +16,7 @@ import {
 import { AppButton } from '@/components/AppButton';
 import { AppSwitch } from '@/components/AppSwitch';
 import { Card } from '@/components/Card';
+import { LiquidSegmentedControl } from '@/components/LiquidSegmentedControl';
 import { Pill } from '@/components/Pill';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { PROFILE_DEFAULTS, THEME_PREFERENCES } from '@/constants/ConstantsDomain';
@@ -163,29 +164,11 @@ export function SettingsScreen() {
             </Text>
           </View>
 
-          <View style={[styles.themeSelector, { backgroundColor: theme.buttonSecondary }]}>
-            {themeOptions.map((option) => {
-              const active = themePreference === option.key;
-              const fg = active ? theme.onPrimary : theme.textSecondary;
-              return (
-                <Pressable
-                  key={option.key}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: active }}
-                  onPress={() => setThemePreference(option.key)}
-                  style={[
-                    styles.themeOption,
-                    active && { backgroundColor: theme.primary },
-                  ]}
-                >
-                  {option.icon(fg)}
-                  <Text style={[styles.themeOptionText, { color: fg }]}>
-                    {option.label}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
+          <LiquidSegmentedControl
+            value={themePreference}
+            onChange={setThemePreference}
+            options={themeOptions}
+          />
         </Card>
 
         {/* Notification Preferences */}

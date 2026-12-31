@@ -4,6 +4,16 @@ A shared log for all developers and AI coding agents. Add a new entry at the top
 
 ---
 
+## 2026-12-31 — App-Wide Liquid Sliding Pill Navigation (`FloatingTabBar` & `LiquidSegmentedControl`) + `SpotCard` Web Fix
+- **Author / Teammate:** Sudhanshu Uttarwar
+- **Decision:**
+  - Upgraded [`FloatingTabBar.tsx`](../mobile/src/components/FloatingTabBar.tsx) with a 60fps `react-native-reanimated` **Liquid Sliding Pill** indicator (spring glide + distance-scaled horizontal stretch / vertical squish + focused icon spring lift, respecting `useReducedMotion()`) across all 3 role workspaces (Driver, Private Space Owner, Commercial Lot).
+  - Created reusable design-system primitive [`LiquidSegmentedControl.tsx`](../mobile/src/components/LiquidSegmentedControl.tsx) supporting labels, optional icons, optional count badges, compact mode, and `surface`/`secondary` track tones with the same Reanimated liquid pill physics.
+  - Wired `LiquidSegmentedControl` across all 7 segmented tab/toggle bars: `BookingsScreen` (`Active`/`Completed`/`Cancelled`), `ExploreScreen` (`List`/`Map`), `HostAnalyticsScreen` (`All Months`/`Monthly View`), `ParkingLogScreen` (`All`/`Car`/`Bike`), `MyRatingScreen` (`Ratings Taken`/`Ratings Given`), `HostPublicProfileScreen` (`Ratings Taken`/`Ratings Given`), and `SettingsScreen` (`System`/`Light`/`Dark`).
+  - Fixed the React Native Web nested `<button>` DOM error in [`SpotCard.tsx`](../mobile/src/modules/explore/components/SpotCard.tsx) by rendering the card body `Pressable` and favourite heart `Pressable` as siblings inside a non-interactive `<Card>`.
+- **Why:** Gives the entire app consistent, fluid 60fps tactile navigation without duplicating animation logic across screens, and resolves React 19 Web hydration/nesting errors on Explore cards.
+- **Take Care Of:** Use `<LiquidSegmentedControl>` from `@/components/LiquidSegmentedControl` for any new segmented tab bar or mode switcher rather than building static `Pressable` rows. Never nest a `<Pressable accessibilityRole="button">` inside another `<Pressable accessibilityRole="button">`.
+
 ## 2026-12-31 — Private Space Owner Analytics (`/(homeowner)/analytics`) & Driver Listing Feedback Privacy
 - **Author / Teammate:** Sudhanshu Uttarwar
 - **Decision:**

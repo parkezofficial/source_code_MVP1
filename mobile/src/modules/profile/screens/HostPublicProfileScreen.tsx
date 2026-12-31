@@ -21,6 +21,7 @@ import {
 
 import { AppButton } from '@/components/AppButton';
 import { Card } from '@/components/Card';
+import { LiquidSegmentedControl } from '@/components/LiquidSegmentedControl';
 import { Pill } from '@/components/Pill';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import {
@@ -253,37 +254,14 @@ export function HostPublicProfileScreen({ hostId }: HostPublicProfileScreenProps
 
           {/* Ratings Taken vs Ratings Given tabs — hidden from drivers checking a listing */}
           {canViewGivenRatings ? (
-            <View style={[styles.segmentTrack, { backgroundColor: theme.buttonSecondary }]}>
-              {(
-                [
-                  { key: RATING_TABS.TAKEN, label: MESSAGES.profile.RATING_TAB_TAKEN },
-                  { key: RATING_TABS.GIVEN, label: MESSAGES.profile.RATING_TAB_GIVEN },
-                ] as const
-              ).map((tab) => {
-                const active = effectiveTab === tab.key;
-                return (
-                  <Pressable
-                    key={tab.key}
-                    accessibilityRole="tab"
-                    accessibilityState={{ selected: active }}
-                    onPress={() => setActiveTab(tab.key)}
-                    style={[
-                      styles.segmentBtn,
-                      active && { backgroundColor: theme.primary },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.segmentText,
-                        { color: active ? theme.onPrimary : theme.textSecondary },
-                      ]}
-                    >
-                      {tab.label}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
+            <LiquidSegmentedControl
+              value={effectiveTab}
+              onChange={setActiveTab}
+              options={[
+                { key: RATING_TABS.TAKEN, label: MESSAGES.profile.RATING_TAB_TAKEN },
+                { key: RATING_TABS.GIVEN, label: MESSAGES.profile.RATING_TAB_GIVEN },
+              ]}
+            />
           ) : null}
 
           {effectiveTab === RATING_TABS.TAKEN ? (

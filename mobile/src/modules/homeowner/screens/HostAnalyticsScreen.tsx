@@ -18,6 +18,7 @@ import {
 
 import { AppButton } from '@/components/AppButton';
 import { Card } from '@/components/Card';
+import { LiquidSegmentedControl } from '@/components/LiquidSegmentedControl';
 import { Pill } from '@/components/Pill';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { SectionTitle } from '@/components/SectionTitle';
@@ -141,32 +142,11 @@ export function HostAnalyticsScreen() {
           }
         >
           {/* Segmented Mode Switch: All Months vs. Monthly View (Weekly Breakdown) */}
-          <View style={[styles.segmentTrack, { backgroundColor: theme.buttonSecondary }]}>
-            {viewTabs.map((tab) => {
-              const active = viewMode === tab.key;
-              return (
-                <Pressable
-                  key={tab.key}
-                  accessibilityRole="tab"
-                  accessibilityState={{ selected: active }}
-                  onPress={() => setViewMode(tab.key)}
-                  style={[
-                    styles.segmentBtn,
-                    active && { backgroundColor: theme.primary },
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.segmentText,
-                      { color: active ? theme.onPrimary : theme.textSecondary },
-                    ]}
-                  >
-                    {tab.label}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
+          <LiquidSegmentedControl
+            value={viewMode}
+            onChange={setViewMode}
+            options={viewTabs}
+          />
 
           {viewMode === 'overview' ? (
             <>

@@ -15,6 +15,7 @@ import { Download } from 'lucide-react-native';
 
 import { AppButton } from '@/components/AppButton';
 import { Card } from '@/components/Card';
+import { LiquidSegmentedControl } from '@/components/LiquidSegmentedControl';
 import { Pill } from '@/components/Pill';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { CONST_VEHICLE_ALL, VEHICLE_TYPES } from '@/constants/ConstantsDomain';
@@ -169,38 +170,13 @@ export function ParkingLogScreen() {
                 </View>
               </Card>
 
-              {/* All / Car / Bike Filter Chips */}
-              <View style={styles.filterRow}>
-                {FILTER_OPTIONS.map((option) => {
-                  const active = vehicleFilter === option.key;
-                  return (
-                    <Pressable
-                      key={option.key}
-                      accessibilityRole="tab"
-                      accessibilityState={{ selected: active }}
-                      onPress={() => setVehicleFilter(option.key)}
-                      style={[
-                        styles.filterChip,
-                        {
-                          backgroundColor: active
-                            ? theme.chipActiveBg
-                            : theme.surface,
-                          borderColor: active ? theme.chipActiveBg : theme.line,
-                        },
-                      ]}
-                    >
-                      <Text
-                        style={[
-                          styles.filterText,
-                          { color: active ? theme.chipActiveText : theme.text },
-                        ]}
-                      >
-                        {option.label}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
+              {/* All / Car / Bike Liquid Filter Bar */}
+              <LiquidSegmentedControl
+                trackTone="surface"
+                value={vehicleFilter}
+                onChange={setVehicleFilter}
+                options={FILTER_OPTIONS}
+              />
             </View>
           }
           ListEmptyComponent={

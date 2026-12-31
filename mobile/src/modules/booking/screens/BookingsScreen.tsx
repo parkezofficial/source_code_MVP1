@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
 import { useRouter, type Href } from 'expo-router';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CalendarCheck, CheckCircle2, XCircle } from 'lucide-react-native';
 
 import { AppButton } from '@/components/AppButton';
 import { Card } from '@/components/Card';
+import { LiquidSegmentedControl } from '@/components/LiquidSegmentedControl';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { BOOKING_TABS } from '@/constants/ConstantsDomain';
 import { MESSAGES } from '@/constants/ConstantsMessages';
@@ -108,65 +109,16 @@ export function BookingsScreen() {
               subtitle={MESSAGES.bookings.ACTIVE_OR_UPCOMING(activeCount)}
             />
 
-            <View
-              style={[
-                styles.tabBar,
-                {
-                  backgroundColor: theme.surface,
-                  borderColor: theme.backgroundElement,
-                },
-              ]}
-            >
-              {TAB_ORDER.map((tab) => {
-                const isSelected = selectedTab === tab;
-                const count = groupedBookings[tab].length;
-                return (
-                  <Pressable
-                    key={tab}
-                    accessibilityRole="tab"
-                    accessibilityState={{ selected: isSelected }}
-                    onPress={() => setSelectedTab(tab)}
-                    style={[
-                      styles.tabButton,
-                      isSelected && { backgroundColor: theme.primary },
-                    ]}
-                  >
-                    <Text
-                      numberOfLines={1}
-                      adjustsFontSizeToFit
-                      minimumFontScale={0.85}
-                      style={[
-                        styles.tabLabel,
-                        { color: isSelected ? theme.onPrimary : theme.textSecondary },
-                      ]}
-                    >
-                      {getTabLabel(tab)}
-                    </Text>
-                    <View
-                      style={[
-                        styles.countBadge,
-                        {
-                          backgroundColor: isSelected
-                            ? theme.darkCard
-                            : theme.buttonSecondary,
-                        },
-                      ]}
-                    >
-                      <Text
-                        style={[
-                          styles.countText,
-                          {
-                            color: isSelected ? theme.primary : theme.textSecondary,
-                          },
-                        ]}
-                      >
-                        {count}
-                      </Text>
-                    </View>
-                  </Pressable>
-                );
-              })}
-            </View>
+            <LiquidSegmentedControl
+              trackTone="surface"
+              value={selectedTab}
+              onChange={setSelectedTab}
+              options={TAB_ORDER.map((tab) => ({
+                key: tab,
+                label: getTabLabel(tab),
+                badge: groupedBookings[tab].length,
+              }))}
+            />
           </>
         }
         ListEmptyComponent={

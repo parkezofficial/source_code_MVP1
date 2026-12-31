@@ -71,126 +71,136 @@ export function SpotCard({
   const rateSuffix = DURATION_SUFFIX[durationFilter];
 
   return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={onPress}
-      style={({ pressed }) => [pressed && styles.pressed]}
-    >
-      <Card padded={false} style={styles.card}>
-        <View style={styles.row}>
+    // Keep the outer container a non-interactive Card so the card body Pressable and
+    // favourite Heart Pressable are siblings (avoids nested <button> DOM errors on Web).
+    <Card padded={false} style={styles.card}>
+      <Pressable
+        accessibilityRole="button"
+        onPress={onPress}
+        style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      >
+        <View style={styles.thumbWrap}>
           <Image
             source={SPOT_IMAGES[spot.imageKey]}
             style={styles.thumb}
             contentFit="cover"
           />
+        </View>
 
-          <View style={styles.body}>
-            {/* Top row: spot type/covered badge, rating, and favourite heart */}
-            <View style={styles.topRow}>
-              <View style={styles.badgesRow}>
-                <Pill
-                  label={
-                    isCovered
-                      ? MESSAGES.explore.COVERED_BADGE
-                      : spot.type === PARKING_TYPES.HOME
-                        ? MESSAGES.explore.DRIVEWAY_BADGE
-                        : MESSAGES.explore.LOT_BADGE
-                  }
-                  tone="soft"
-                />
-                <View style={styles.ratingRow}>
-                  <Star size={13} color={theme.star} fill={theme.star} />
-                  <Text style={[styles.ratingText, { color: theme.text }]}>
-                    {spot.rating.toFixed(1)}
-                  </Text>
-                  <Text style={[styles.reviewCount, { color: theme.textSecondary }]}>
-                    ({spot.reviews})
-                  </Text>
-                </View>
-              </View>
-
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={
-                  isSaved
-                    ? MESSAGES.explore.SAVE_SPOT_REMOVE_A11Y
-                    : MESSAGES.explore.SAVE_SPOT_ADD_A11Y
+        <View style={styles.body}>
+          {/* Top row: spot type/covered badge and rating (leaves room on right for sibling heart button) */}
+          <View style={styles.topRow}>
+            <View style={styles.badgesRow}>
+              <Pill
+                label={
+                  isCovered
+                    ? MESSAGES.explore.COVERED_BADGE
+                    : spot.type === PARKING_TYPES.HOME
+                      ? MESSAGES.explore.DRIVEWAY_BADGE
+                      : MESSAGES.explore.LOT_BADGE
                 }
-                accessibilityState={{ selected: isSaved }}
-                onPress={onToggleSave}
-                hitSlop={12}
-              >
-                <Heart
-                  size={18}
-                  color={isSaved ? theme.danger : theme.textSecondary}
-                  fill={isSaved ? theme.danger : 'transparent'}
-                />
-              </Pressable>
-            </View>
-
-            <Text numberOfLines={1} style={[styles.title, { color: theme.text }]}>
-              {spot.name}
-            </Text>
-
-            <View style={styles.metaRow}>
-              <MapPin size={12} color={theme.textSecondary} />
-              <Text numberOfLines={1} style={[styles.metaText, { color: theme.textSecondary }]}>
-                {spot.area} · {spot.distanceKm.toFixed(2)} km
-              </Text>
-            </View>
-
-            {/* Bottom row: Smart Vehicle Fit indicator + locked cash price */}
-            <View style={styles.bottomRow}>
-              {fit ? (
-                <View style={styles.fitBadge}>
-                  {fit.fits ? (
-                    <CheckCircle2 size={13} color={theme.success} />
-                  ) : (
-                    <ShieldAlert size={13} color={theme.dangerText} />
-                  )}
-                  <Text
-                    numberOfLines={1}
-                    style={[
-                      styles.fitText,
-                      { color: fit.fits ? theme.success : theme.dangerText },
-                    ]}
-                  >
-                    {fit.fits
-                      ? MESSAGES.explore.FIT_BADGE_CLEARED
-                      : MESSAGES.explore.FIT_BADGE_TIGHT}
-                  </Text>
-                </View>
-              ) : (
-                <View />
-              )}
-
-              <Text style={[styles.price, { color: theme.text }]}>
-                {formatMoney(displayRate)}
-                <Text style={[styles.priceUnit, { color: theme.textSecondary }]}>
-                  {rateSuffix}
+                tone="soft"
+              />
+              <View style={styles.ratingRow}>
+                <Star size={13} color={theme.star} fill={theme.star} />
+                <Text style={[styles.ratingText, { color: theme.text }]}>
+                  {spot.rating.toFixed(1)}
                 </Text>
-              </Text>
+                <Text style={[styles.reviewCount, { color: theme.textSecondary }]}>
+                  ({spot.reviews})
+                </Text>
+              </View>
             </View>
           </View>
+
+          <Text numberOfLines={1} style={[styles.title, { color: theme.text }]}>
+            {spot.name}
+          </Text>
+
+          <View style={styles.metaRow}>
+            <MapPin size={12} color={theme.textSecondary} />
+            <Text numberOfLines={1} style={[styles.metaText, { color: theme.textSecondary }]}>
+              {spot.area} · {spot.distanceKm.toFixed(2)} km
+            </Text>
+          </View>
+
+          {/* Bottom row: Smart Vehicle Fit indicator + locked cash price */}
+          <View style={styles.bottomRow}>
+            {fit ? (
+              <View style={styles.fitBadge}>
+                {fit.fits ? (
+                  <CheckCircle2 size={13} color={theme.success} />
+                ) : (
+                  <ShieldAlert size={13} color={theme.dangerText} />
+                )}
+                <Text
+                  numberOfLines={1}
+                  style={[
+                    styles.fitText,
+                    { color: fit.fits ? theme.success : theme.dangerText },
+                  ]}
+                >
+                  {fit.fits
+                    ? MESSAGES.explore.FIT_BADGE_CLEARED
+                    : MESSAGES.explore.FIT_BADGE_TIGHT}
+                </Text>
+              </View>
+            ) : (
+              <View />
+            )}
+
+            <Text style={[styles.price, { color: theme.text }]}>
+              {formatMoney(displayRate)}
+              <Text style={[styles.priceUnit, { color: theme.textSecondary }]}>
+                {rateSuffix}
+              </Text>
+            </Text>
+          </View>
         </View>
-      </Card>
-    </Pressable>
+      </Pressable>
+
+      {/* Sibling favourite button positioned over top-right so it never nests inside the card button. */}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={
+          isSaved
+            ? MESSAGES.explore.SAVE_SPOT_REMOVE_A11Y
+            : MESSAGES.explore.SAVE_SPOT_ADD_A11Y
+        }
+        accessibilityState={{ selected: isSaved }}
+        onPress={onToggleSave}
+        hitSlop={10}
+        style={({ pressed }) => [styles.heartBtn, pressed && styles.pressed]}
+      >
+        <Heart
+          size={18}
+          color={isSaved ? theme.danger : theme.textSecondary}
+          fill={isSaved ? theme.danger : 'transparent'}
+        />
+      </Pressable>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
   card: {
     overflow: 'hidden',
+    position: 'relative',
   },
   row: {
     flexDirection: 'row',
     padding: 12,
     gap: 12,
   },
-  thumb: {
+  thumbWrap: {
     width: 96,
     height: 104,
     borderRadius: 14,
+    overflow: 'hidden',
+  },
+  thumb: {
+    width: '100%',
+    height: '100%',
   },
   body: {
     flex: 1,
@@ -201,6 +211,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 6,
+    // Reserve space on the right for the sibling heart button overlay.
+    paddingRight: 32,
+  },
+  heartBtn: {
+    position: 'absolute',
+    top: 12,
+    right: 12,
+    width: 28,
+    height: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   badgesRow: {
     flexDirection: 'row',
