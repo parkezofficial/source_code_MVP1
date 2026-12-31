@@ -333,6 +333,7 @@ const styles = StyleSheet.create({
   },
   roleHeader: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 8,
@@ -340,6 +341,7 @@ const styles = StyleSheet.create({
   sectionLabel: {
     fontFamily: Fonts.bodySemiBold,
     fontSize: 15,
+    flexShrink: 1,
   },
   roleNote: {
     fontFamily: Fonts.body,

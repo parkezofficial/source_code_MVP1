@@ -42,6 +42,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'flex-start',
+    maxWidth: '100%',
     gap: 5,
     paddingHorizontal: 10,
     paddingVertical: 5,
@@ -51,5 +52,6 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.bodySemiBold,
     fontSize: 12,
     lineHeight: 16,
+    flexShrink: 1,
   },
 });

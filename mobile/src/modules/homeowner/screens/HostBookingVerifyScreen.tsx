@@ -255,7 +255,7 @@ export function HostBookingVerifyScreen({ bookingId }: HostBookingVerifyScreenPr
               ) : (
                 <QRCodeDisplay
                   value={challenge.qrToken}
-                  size={220}
+                  size={200}
                   label={MESSAGES.homeowner.VERIFY_QR_LABEL}
                   caption={MESSAGES.homeowner.VERIFY_QR_CAPTION}
                 />
@@ -301,15 +301,18 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: 20,
     paddingTop: 8,
-    paddingBottom: 40,
+    // Keep the Regenerate QR & OTP button clear of the overlaid FloatingTabBar.
+    paddingBottom: 140,
     gap: 16,
   },
   bookingCard: {
     gap: 8,
+    overflow: 'hidden',
   },
   bookingTop: {
     flexDirection: 'row',
     alignItems: 'center',
+    flexWrap: 'wrap',
     gap: 12,
   },
   vehicleIcon: {
@@ -383,6 +386,7 @@ const styles = StyleSheet.create({
   otpHeader: {
     width: '100%',
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 8,
@@ -391,6 +395,7 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.bodyBold,
     fontSize: 11,
     letterSpacing: 0.8,
+    flexShrink: 1,
   },
   otpDigits: {
     fontFamily: Fonts.heading,
