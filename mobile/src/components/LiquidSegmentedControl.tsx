@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   Platform,
   Pressable,
@@ -9,16 +9,10 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
-import Animated, {
-  useAnimatedStyle,
-  useReducedMotion,
-  useSharedValue,
-  withSequence,
-  withSpring,
-  withTiming,
-} from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 
 import { Fonts, Radii, TabularNums } from '@/constants/ConstantsTheme';
+import { useLiquidPill } from '@/hooks/use-liquid-pill';
 import { useTheme } from '@/hooks/use-theme';
 
 /** Single segment item rendered inside `LiquidSegmentedControl`. */
@@ -44,21 +38,14 @@ export interface LiquidSegmentedControlProps<T extends string> {
 
 const TRACK_PADDING = 4;
 
-/** Tuned spring physics matching `FloatingTabBar` for consistent app-wide fluidity. */
-const LIQUID_SPRING = {
-  damping: 18,
-  stiffness: 230,
-  mass: 0.8,
-} as const;
-
 /**
  * Reusable 60fps Reanimated **Liquid Sliding Pill** segmented control.
  * Used across Bookings (`Active/Completed/Cancelled`), Explore (`List/Map`),
  * Host Analytics (`All Months/Monthly`), Parking Log (`All/Car/Bike`),
  * Ratings (`Taken/Given`), and Settings (`System/Light/Dark`).
  *
- * Glides smoothly with subtle horizontal stretch & vertical squish during transitions
- * and automatically respects the OS Reduce Motion accessibility setting.
+ * Delegates spring glide & squash-and-stretch math to `useLiquidPill` so
+ * segmented controls stay 100% in sync with `FloatingTabBar`.
  */
 export function LiquidSegmentedControl<T extends string>({
   options,
@@ -69,11 +56,7 @@ export function LiquidSegmentedControl<T extends string>({
   style,
 }: LiquidSegmentedControlProps<T>) {
   const theme = useTheme();
-  const reducedMotion = Boolean(useReducedMotion());
-
   const [trackWidth, setTrackWidth] = useState(0);
-  const lastIndexRef = useRef(0);
-  const hasInitializedRef = useRef(false);
 
   const selectedIndex = Math.max(
     0,
@@ -83,49 +66,10 @@ export function LiquidSegmentedControl<T extends string>({
   const innerWidth = Math.max(0, trackWidth - TRACK_PADDING * 2);
   const segmentWidth = innerWidth / segmentCount;
 
-  const pillX = useSharedValue(0);
-  const pillScaleX = useSharedValue(1);
-  const pillScaleY = useSharedValue(1);
-
-  useEffect(() => {
-    if (segmentWidth <= 0) return;
-
-    const targetX = selectedIndex * segmentWidth;
-    const prevIndex = lastIndexRef.current;
-    lastIndexRef.current = selectedIndex;
-
-    if (!hasInitializedRef.current || reducedMotion) {
-      hasInitializedRef.current = true;
-      pillX.value = targetX;
-      pillScaleX.value = 1;
-      pillScaleY.value = 1;
-      return;
-    }
-
-    pillX.value = withSpring(targetX, LIQUID_SPRING);
-
-    const distance = Math.abs(selectedIndex - prevIndex);
-    if (distance > 0) {
-      const stretchX = Math.min(1.16, 1.08 + (distance - 1) * 0.04);
-      const squishY = Math.max(0.91, 0.94 - (distance - 1) * 0.015);
-      pillScaleX.value = withSequence(
-        withTiming(stretchX, { duration: 105 }),
-        withSpring(1, LIQUID_SPRING),
-      );
-      pillScaleY.value = withSequence(
-        withTiming(squishY, { duration: 105 }),
-        withSpring(1, LIQUID_SPRING),
-      );
-    }
-  }, [selectedIndex, segmentWidth, reducedMotion, pillX, pillScaleX, pillScaleY]);
-
-  const liquidPillStyle = useAnimatedStyle(() => ({
-    transform: [
-      { translateX: pillX.value },
-      { scaleX: pillScaleX.value },
-      { scaleY: pillScaleY.value },
-    ],
-  }));
+  const { animatedStyle: liquidPillStyle } = useLiquidPill({
+    activeIndex: selectedIndex,
+    slotWidth: segmentWidth,
+  });
 
   const handleLayout = (event: LayoutChangeEvent) => {
     const nextWidth = event.nativeEvent.layout.width;

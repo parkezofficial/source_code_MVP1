@@ -4,6 +4,15 @@ A shared log for all developers and AI coding agents. Add a new entry at the top
 
 ---
 
+## 2027-01-02 — Shared `useLiquidPill` Hook Refactor & Native Stack Transition Lessons
+- **Author / Teammate:** Sudhanshu Uttarwar
+- **Decision:**
+  - Extracted the duplicated Reanimated liquid-pill physics shared by [`FloatingTabBar.tsx`](../mobile/src/components/FloatingTabBar.tsx) and [`LiquidSegmentedControl.tsx`](../mobile/src/components/LiquidSegmentedControl.tsx) into a single shared hook [`use-liquid-pill.ts`](../mobile/src/hooks/use-liquid-pill.ts) (`useLiquidPill`, `LIQUID_PILL_SPRING`, and pure `computeLiquidStretch(distance)`), removing ~115 lines of duplicated shared-value/effect boilerplate.
+  - Added Jest unit tests in [`use-liquid-pill.test.ts`](../mobile/src/hooks/__tests__/use-liquid-pill.test.ts) covering zero-distance neutral scaling, distance-scaled stretch/squish, and safe visual clamping.
+  - **Documented Cross-Route Morph Constraint (Android Native Stack):** Recorded why we intentionally reverted the JS `measureInWindow` overlay experiment for `Explore -> SpotDetails` and kept standard Expo Router stack transitions for now: on Android `react-native-screens` (`NativeStack`), `measureInWindow` coordinates differ from root overlay coordinates by the status-bar inset, `animation: 'none'` causes a pop flash, and Android's system swipe-back gesture bypasses JS back handlers. Future shared-element transitions should either use native Reanimated shared element transitions once stable on our Expo SDK / dev-build target, or an in-screen sheet/modal container rather than cross-fragment JS coordinate overlays.
+- **Why:** Keeps PullOver's tactile 60fps liquid navigation physics in one testable place (single source of truth, React Compiler safe with zero ref reads during render) and prevents teammates from hitting the same Android Native Stack coordinate/back-gesture pitfalls.
+- **Take Care Of:** Tune `LIQUID_PILL_SPRING` or `computeLiquidStretch` in `mobile/src/hooks/use-liquid-pill.ts` to adjust app-wide tab/segment fluidity in one place. Always pass `activeIndex: -1` when a tab group is displaying a hidden sub-route (`href: null`) so the pill stays parked cleanly on its last visible tab.
+
 ## 2026-12-31 — App-Wide Liquid Sliding Pill Navigation (`FloatingTabBar` & `LiquidSegmentedControl`) + `SpotCard` Web Fix
 - **Author / Teammate:** Sudhanshu Uttarwar
 - **Decision:**

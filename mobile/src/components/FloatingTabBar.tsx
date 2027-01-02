@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ComponentProps } from 'react';
+import { useEffect, useMemo, useState, type ComponentProps } from 'react';
 import {
   Platform,
   Pressable,
@@ -9,11 +9,8 @@ import {
 } from 'react-native';
 import Animated, {
   useAnimatedStyle,
-  useReducedMotion,
   useSharedValue,
-  withSequence,
   withSpring,
-  withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Tabs } from 'expo-router';
@@ -28,6 +25,7 @@ import {
 } from 'lucide-react-native';
 
 import { Colors, Fonts } from '@/constants/ConstantsTheme';
+import { useLiquidPill } from '@/hooks/use-liquid-pill';
 import { useTheme } from '@/hooks/use-theme';
 
 type TabBarFn = Exclude<ComponentProps<typeof Tabs>['tabBar'], undefined>;
@@ -35,13 +33,6 @@ type FloatingTabBarProps = Parameters<TabBarFn>[0];
 
 /** Inner padding of the floating dock bar used to align the sliding pill precisely. */
 const BAR_PADDING = 6;
-
-/** Spring physics tuned for a fluid, liquid-like glide without excessive oscillation. */
-const LIQUID_SPRING = {
-  damping: 18,
-  stiffness: 220,
-  mass: 0.82,
-} as const;
 
 /** Icon lookup map shared across Driver, Private Space Owner, and Commercial Lot workspaces. */
 const TAB_ICONS: Record<string, typeof Compass> = {
@@ -149,11 +140,7 @@ export function FloatingTabBar({
 }: FloatingTabBarProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
-  const reducedMotion = Boolean(useReducedMotion());
-
   const [barWidth, setBarWidth] = useState(0);
-  const lastVisibleIndexRef = useRef(0);
-  const hasInitializedRef = useRef(false);
 
   // Filter out hidden routes (e.g., `incoming-requests`, `booking-verify`, `analytics`)
   // so the liquid pill width and target index match the 4 visible bottom tabs.
@@ -183,55 +170,10 @@ export function FloatingTabBar({
   const innerWidth = Math.max(0, barWidth - BAR_PADDING * 2);
   const tabWidth = innerWidth / visibleCount;
 
-  // Shared values driving the liquid pill horizontal glide and squash-and-stretch.
-  const pillX = useSharedValue(0);
-  const pillScaleX = useSharedValue(1);
-  const pillScaleY = useSharedValue(1);
-
-  useEffect(() => {
-    if (tabWidth <= 0) return;
-
-    const targetIndex =
-      matchedVisibleIndex >= 0 ? matchedVisibleIndex : lastVisibleIndexRef.current;
-    const targetX = targetIndex * tabWidth;
-    const prevIndex = lastVisibleIndexRef.current;
-    lastVisibleIndexRef.current = targetIndex;
-
-    // Snap immediately on first layout or when Reduce Motion is enabled.
-    if (!hasInitializedRef.current || reducedMotion) {
-      hasInitializedRef.current = true;
-      pillX.value = targetX;
-      pillScaleX.value = 1;
-      pillScaleY.value = 1;
-      return;
-    }
-
-    // Glide the pill smoothly to the target tab using spring physics.
-    pillX.value = withSpring(targetX, LIQUID_SPRING);
-
-    // Add a subtle liquid stretch when travelling across tabs (stronger for multi-tab jumps).
-    const distance = Math.abs(targetIndex - prevIndex);
-    if (distance > 0) {
-      const stretchX = Math.min(1.18, 1.09 + (distance - 1) * 0.04);
-      const squishY = Math.max(0.9, 0.94 - (distance - 1) * 0.015);
-      pillScaleX.value = withSequence(
-        withTiming(stretchX, { duration: 110 }),
-        withSpring(1, LIQUID_SPRING),
-      );
-      pillScaleY.value = withSequence(
-        withTiming(squishY, { duration: 110 }),
-        withSpring(1, LIQUID_SPRING),
-      );
-    }
-  }, [matchedVisibleIndex, tabWidth, reducedMotion, pillX, pillScaleX, pillScaleY]);
-
-  const liquidPillStyle = useAnimatedStyle(() => ({
-    transform: [
-      { translateX: pillX.value },
-      { scaleX: pillScaleX.value },
-      { scaleY: pillScaleY.value },
-    ],
-  }));
+  const { animatedStyle: liquidPillStyle, reducedMotion } = useLiquidPill({
+    activeIndex: matchedVisibleIndex,
+    slotWidth: tabWidth,
+  });
 
   const handleBarLayout = (event: LayoutChangeEvent) => {
     const nextWidth = event.nativeEvent.layout.width;
